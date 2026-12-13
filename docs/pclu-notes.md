@@ -20,6 +20,7 @@ October 1979), cited below as "the manual".
 | 0005 | `int$div`, `int$mod`: correct for `leastint` and the divisor -1 |
 | 0006 | `int$from_to`, `int$from_to_by`: stop at the end of the range; step 0 yields forever |
 | 0007 | Compiler: exact overflow checks in the inline code for `+`, `-` and `for` loops over `int$from_to(_by)`; `code/cmp/*.c` regenerated |
+| 0008 | Bit operations of `useful.lib` (`i_get`, `i_shift`, ...) and `hash`, `hash_int`: see "Bit operations" below |
 
 Patch 0007 changes the compiler, which is written in CLU (`cmpclu/`) and
 shipped as generated C (`code/cmp/`). The C files were regenerated in two
@@ -32,7 +33,7 @@ then `cd code/cmp && make` and move `pclu` to `exe/`.
 `oracle64-jon` is jon2allen/pclu `64_bit_branch` (8d10308) plus
 `oracle-patches/oracle64-jon/`: patches 0002 to 0007 of oracle32 in a different
 order (0001 is not needed on x86-64, which always uses SSE2), with `code/cmp/*.c`
-regenerated in the same way.
+regenerated in the same way, and 0008 of oracle32 as 0007.
 
 `oracle64-oclu` is OpenCLU/pclu (5211b19) plus `oracle-patches/oracle64-oclu/`:
 the same changes, rewritten for OpenCLU's reformatted sources, and one more
@@ -40,7 +41,8 @@ patch (0005). In OpenCLU `int` is 64 bits wide, but `intOPleastint`,
 `intOPmaxint` and `intOPsqrtmax` had their 32-bit values: -2147483648 counted
 as the smallest `int`, so `-(-2147483648)`, `abs(-2147483648)` and
 `-2147483648 * 2` signalled `overflow`, and `real$r2i` signalled `overflow`
-above 2147483647. Patch 0005 gives them their 64-bit values. In OpenCLU,
+above 2147483647. Patch 0005 gives them their 64-bit values. Patch 0008 is
+0008 of oracle32. In OpenCLU,
 `cd cmpclu && make lib regen` regenerates the compiler's C files.
 
 ## Integers
@@ -212,7 +214,9 @@ Then `plink -opt -o prog src.o`. The flags each golden case needed are in its
 code is in `libpclu`. Most of it is written in CLU (`lib/clu/`), the rest in
 C (`code/libasm/`, `code/sysasm/`). `tests/lib` and `tests/lib64` check them
 (`scripts/make_lib_tests.py`); their expected output comes from `oracle32` and
-`oracle64-jon`, as the manual does not describe these libraries.
+`oracle64-jon`, as the manual does not describe these libraries. The bit
+operations and hash routines are patched (see "Bit operations" below) and
+also have conformance tests (`tests/spec*/int_bits`, `tests/spec*/hash`).
 
 - `sqrt`, `exp` and `sin` are declared in `lib/etc.spc` but implemented
   nowhere in PCLU. The calls link to the C library functions of the same name,
@@ -220,24 +224,61 @@ C (`code/libasm/`, `code/sysasm/`). `tests/lib` and `tests/lib64` check them
   `exp(1.0)` fails with `failure: anyize`. `cos` and `tan` (`lib/clu/`) call
   `sin` and are wrong as well. `log` works. An implementation should compute
   them correctly (in single precision); the corpus does not use them.
-- The bit operations (`i_and`, `i_shift`, `i_get`, ..., `libasm/mint.c`)
-  assume a 32-bit word (`WORD_BIT`). Several do not do what their comments
-  say: `i_get(i, start, cnt)` takes `start + 1` bits, not `cnt`;
-  `i_set(i, start, cnt, val)` signals `bounds` unless `cnt > start` and then
-  copies bits `start..cnt` of `val` into bits `0..cnt-start` of `i`;
-  `i_first1` signals `none` for negative numbers; shift counts of 32 or more
-  in `1 << j` wrap around (x86). On the 64-bit builds the same code computes
-  with 64-bit operands but 32-bit intermediate results, so most results are
-  truncated to 32 bits and sign-extended. `tests/lib*/lib*_bits` record this
-  behavior.
-- `hash(s, n)` adds the characters in pairs, the first of each pair shifted
-  left by 16 bits; characters are signed bytes, and the NUL after a string of
-  odd length is the second of the last pair. `hash_int(i, n)` is the remainder
-  of `i` and `n` as unsigned integers. The order in which `table$elements`
-  yields the pairs follows from these hash values: bucket by bucket, newest
-  pair first.
+- `hash` and `hash_int` determine the order in which `table$elements` yields
+  the pairs: bucket by bucket, newest pair first.
 - `maybe[int]$make` fails for the least 32-bit integer, which `maybe` uses to
   represent `none` (also on the 64-bit builds).
+
+## Bit operations
+
+The bit operations of `useful.lib` (`lib/mint.spc`, `code/libasm/mint.c`)
+are specified by little more than "low order bit is numbered 0". The original
+C code was written for a 32-bit word and did not do what its own comments
+describe:
+
+- `i_get(i, start, cnt)` took `start + 1` bits instead of `cnt`:
+  `i_get(4095, 7, 4)` was 255.
+- `i_set(i, start, cnt, val)` signalled `bounds` unless `cnt > start` and then
+  copied bits `start..cnt` of `val` into bits `0..cnt-start` of `i`.
+- `i_first1` signalled `none` for every negative number.
+- `i_shift` detected an overflow only by comparing with the operand, so
+  `i_shift(5, 30)` returned 1073741824.
+- Negative bit numbers were not rejected; `1 << -1` is `1 << 31` on x86.
+- On the 64-bit builds all of them worked with 32-bit intermediate values and
+  masks: `i_set1(2**40, 0, true)` was 1, `i_rotate` rotated 32 bits,
+  `i_last1(2**40)` was 31.
+- `hash` could return a negative number and crashed with SIGFPE for a size of
+  -1 when the sum of a string was the most negative 32-bit value;
+  `hash_int` returned negative numbers for a negative size.
+
+Patch 0008 (0007 for oracle64-jon) replaces `mint.c`, `hash.c` and
+`hash_int.c` in all three oracles with code for an `int` of W = 32 or 64 bits,
+two's complement, bits numbered 0 (least significant) to W-1 (the sign bit).
+Bit fields are given by their highest bit, as in the original bounds checks;
+calls whose field starts at bit 0 (`start = cnt - 1`) return what they
+returned before.
+
+| Operation | Result |
+|---|---|
+| `i_and`, `i_or`, `i_xor`, `i_not` | bitwise (unchanged) |
+| `i_shift(i, n)` | `n >= 0`: i * 2^n, `overflow` if that is not an `int`; `n < 0`: i / 2^-n rounded toward negative infinity (0 or -1 for -n >= W) |
+| `i_rotate(i, n)` | the W bits of i rotated left by n mod W (right for negative n) |
+| `i_get(i, start, cnt)` | bits `start-cnt+1 .. start` of i, shifted to bit 0 and padded with zeros (for `cnt = W` the bit pattern of i, which may be negative) |
+| `i_set(i, start, cnt, val)` | i with bits `start-cnt+1 .. start` replaced by the low `cnt` bits of val; the other bits of val are ignored |
+| `i_get`, `i_set` errors | `illegal_size` if `cnt <= 0`; `bounds` if `start` is not in 0..W-1 or `cnt > start + 1` |
+| `i_get1(i, b)`, `i_set1(i, b, x)` | bit b of i; `bounds` if b is not in 0..W-1 |
+| `i_first1(i)` | number of the highest 1 bit, W-1 for a negative i; `none` for 0 |
+| `i_last1(i)` | number of the lowest 1 bit; `none` for 0 |
+| `hash(s, n)` | the same mixing as before (characters as signed bytes, added in pairs in 32-bit arithmetic, the first of each pair shifted left by 16 bits), then \|sum\| mod \|n\|; 0 for n = 0. The same for both widths |
+| `hash_int(i, n)` | i as an unsigned W-bit number mod \|n\|; 0 for n = 0 |
+
+Only `i_shift` signals `overflow`, although most specifications list it.
+`tests/spec/gen_bit_tests.py` generates conformance tests from this
+description (`int_bits`, `hash`; `--bits 64` for `tests/spec64`). In
+`oracle32`, the changes affect only the cases listed above. For a positive
+size, `hash_int` returns what it returned before, and so does `hash` except
+for a string whose sum is the most negative 32-bit value; the order of
+`table$elements` is unchanged.
 
 ## Equates
 

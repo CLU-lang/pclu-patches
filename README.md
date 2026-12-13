@@ -6,8 +6,8 @@ differential testing of an independent CLU implementation on the JVM.
 
 The reference semantics are those of the CLU Reference Manual (MIT/LCS/TR-225,
 1979) with a 32-bit `int`. Where PCLU deviates from the manual in `int`
-arithmetic, `oracle32` is patched (`oracle-patches/oracle32/`, see
-`docs/pclu-notes.md`). The 64-bit builds carry the same fixes
+arithmetic, and in the bit operations of its library, `oracle32` is patched
+(`oracle-patches/oracle32/`, see `docs/pclu-notes.md`). The 64-bit builds carry the same fixes
 (`oracle-patches/oracle64-*/`); `oracle64-jon` is the reference for a 64-bit
 `int` (`golden64/`).
 
@@ -21,8 +21,8 @@ arithmetic, `oracle32` is patched (`oracle-patches/oracle32/`, see
 | `corpus/input/` | input prepared for single programs: `stdin.txt`, `args.txt` (one argument per line), `files/` | yes |
 | `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
 | `golden64/` | the same from `oracle64-jon`, for a 64-bit `int` | yes |
-| `tests/spec/` | conformance tests whose expected output comes from the manual, not from an implementation (`gen_int_tests.py`) | yes |
-| `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`) | yes |
+| `tests/spec/` | conformance tests whose expected output comes from a specification, not from an implementation: the manual (`gen_int_tests.py`) and, for the bit operations and hash routines, `docs/pclu-notes.md` (`gen_bit_tests.py`) | yes |
+| `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`, `gen_bit_tests.py --bits 64`) | yes |
 | `tests/lib/`, `tests/lib64/` | tests of the libraries `misc.lib` and `useful.lib` and of `stream`; expected output from `oracle32` and `oracle64-jon` (`make_lib_tests.py`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |

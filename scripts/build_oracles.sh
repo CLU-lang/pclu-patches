@@ -22,8 +22,8 @@ done
 build_oracle32() {
   rm -rf oracle32 && git clone -q -b master https://github.com/jon2allen/pclu oracle32 || return 1
   # Local branch "oracle" = master + oracle-patches/oracle32/*.patch: SSE2 instead of
-  # x87 floating point, and int arithmetic as specified by the CLU reference manual
-  # (see docs/pclu-notes.md). The patches are based on master 8951bc7.
+  # x87 floating point, int arithmetic as specified by the CLU reference manual, and
+  # bit operations that work as documented (see docs/pclu-notes.md). The patches are based on master 8951bc7.
   ( cd oracle32 && git checkout -q -b oracle 8951bc71cab3ca5dcf3f4ab66d19de4f26afb1b2 &&
     git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle32/*.patch ) || return 1
   (cd oracle32 && export CLUHOME=$PWD && make all) > logs/oracle32.log 2>&1
@@ -31,7 +31,7 @@ build_oracle32() {
 build_oracle64_jon() {
   rm -rf oracle64-jon && git clone -q -b 64_bit_branch https://github.com/jon2allen/pclu oracle64-jon || return 1
   # Local branch "oracle" = 64_bit_branch 8d10308 + oracle-patches/oracle64-jon/*.patch:
-  # the int arithmetic patches of oracle32, ported to the 64-bit branch.
+  # the int arithmetic and bit operation patches of oracle32, ported to the 64-bit branch.
   ( cd oracle64-jon && git checkout -q -b oracle 8d1030837cb17d1c440c1b32cf2f6d4cf51f5a1a &&
     git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle64-jon/*.patch ) || return 1
   (cd oracle64-jon && export CLUHOME=$PWD && make all) > logs/oracle64-jon.log 2>&1
@@ -50,7 +50,8 @@ build_oracle64_oclu() {
   fi
   rm -rf oracle64-oclu && git clone -q https://github.com/OpenCLU/pclu oracle64-oclu || return 1
   # Local branch "oracle" = default 5211b19 + oracle-patches/oracle64-oclu/*.patch: the int
-  # arithmetic patches of oracle32, plus the 64-bit range for leastint, maxint and sqrtmax.
+  # arithmetic and bit operation patches of oracle32, plus the 64-bit range for leastint,
+  # maxint and sqrtmax.
   ( cd oracle64-oclu && git checkout -q -b oracle 5211b19eab2aa77698a26ec5d95ccfbd3f0206bc &&
     git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle64-oclu/*.patch ) || return 1
   (cd oracle64-oclu && export CLUHOME=$PWD HOME="$HOME_OCLU" PATH="$R/deps/bin:$PATH" && make && make test) > logs/oracle64-oclu.log 2>&1
