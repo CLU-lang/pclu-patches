@@ -1,0 +1,68 @@
+From 5b03f591207079bd44df1678e9053042b12e5ec7 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 22:00:39 +0100
+Subject: [PATCH] sys: print the least int, and close an elided oneof or
+ variant with >
+
+int$print negated the int in a signed long, which overflows for the least
+int and printed garbage. oneof$print and variant$print closed a value that
+is too deep to be printed with < instead of >.
+---
+ code/sysasm/Opt/int.c     | 5 +++--
+ code/sysasm/Opt/oneof.c   | 3 +++
+ code/sysasm/Opt/variant.c | 3 +++
+ 3 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/code/sysasm/Opt/int.c b/code/sysasm/Opt/int.c
+index 4612d6b..43fc961 100644
+--- a/code/sysasm/Opt/int.c
++++ b/code/sysasm/Opt/int.c
+@@ -424,14 +424,15 @@ intOPprint(CLUREF i, CLUREF pst)
+     errcode err;
+ 
+     bool positive;
+-    long temp, j, k;
++    unsigned long temp; /* the magnitude, also of the least int */
++    long j, k;
+     char digits[20];
+     CLUREF ch, ans;
+ 
+     temp = i.num;
+     if (i.num < 0 ) {
+ 	positive = false;
+-	temp = -i.num;
++	temp = -(unsigned long)i.num;
+     }
+     else
+ 	positive = true;
+diff --git a/code/sysasm/Opt/oneof.c b/code/sysasm/Opt/oneof.c
+index ad84ddb..2b72d05 100644
+--- a/code/sysasm/Opt/oneof.c
++++ b/code/sysasm/Opt/oneof.c
+@@ -249,6 +249,9 @@ oneofOPprint(CLUREF one, CLUREF pst)
+     err = pstreamOPstart(pst, temp_str, &ans);
+     if (err != ERR_ok) resignal(err);
+     if (ans.tf == false) {
++	/* close with ">" */
++	err = stringOPcons(">", CLU_1, CLU_1, &temp_str);
++	if (err != ERR_ok) resignal(err);
+ 	err = pstreamOPstop(pst, temp_str, &ans);
+ 	if (err != ERR_ok) resignal(err);
+ 	signal(ERR_ok);
+diff --git a/code/sysasm/Opt/variant.c b/code/sysasm/Opt/variant.c
+index 7e50c57..c3b2d1b 100644
+--- a/code/sysasm/Opt/variant.c
++++ b/code/sysasm/Opt/variant.c
+@@ -151,6 +151,9 @@ variantOPprint(CLUREF vnt, CLUREF pst)
+     err = pstreamOPstart(pst, temp_str, &ans);
+     if (err != ERR_ok) resignal(err);
+     if (ans.tf == false) {
++	/* close with ">", as oneof does */
++	err = stringOPcons(">", CLU_1, CLU_1, &temp_str);
++	if (err != ERR_ok) resignal(err);
+ 	err = pstreamOPstop(pst, temp_str, &ans);
+ 	if (err != ERR_ok) resignal(err);
+ 	signal(ERR_ok);
+-- 
+2.53.0
+

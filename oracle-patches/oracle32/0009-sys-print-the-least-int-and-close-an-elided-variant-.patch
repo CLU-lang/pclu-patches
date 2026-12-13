@@ -1,0 +1,50 @@
+From 4516226a3cc69dde3bfaa6a88ce41652dd5a6a54 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 22:00:39 +0100
+Subject: [PATCH] sys: print the least int, and close an elided variant with >
+
+int$print negated the int in a signed long, which overflows for the least
+int and printed garbage. variant$print closed a variant that is too deep
+to be printed with < instead of >; oneof$print closes with >.
+---
+ code/sysasm/Opt/int.c     | 5 +++--
+ code/sysasm/Opt/variant.c | 3 +++
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/code/sysasm/Opt/int.c b/code/sysasm/Opt/int.c
+index 1ba7755..18ff48e 100644
+--- a/code/sysasm/Opt/int.c
++++ b/code/sysasm/Opt/int.c
+@@ -376,12 +376,13 @@ CLUREF i, pst;
+ {
+ errcode err;
+ bool positive;
+-long temp, j, k;
++unsigned long temp;	/* the magnitude, also of the least int */
++long j, k;
+ char digits[20];
+ CLUREF ch, ans;
+ 
+ 	temp = i.num;
+-	if (i.num < 0 ) {positive = false; temp = -i.num;}
++	if (i.num < 0 ) {positive = false; temp = -(unsigned long)i.num;}
+ 	else positive = true;
+ 
+ 	for (j = 0 ; ; j++) {
+diff --git a/code/sysasm/Opt/variant.c b/code/sysasm/Opt/variant.c
+index f99b286..354e0b4 100644
+--- a/code/sysasm/Opt/variant.c
++++ b/code/sysasm/Opt/variant.c
+@@ -1294,6 +1294,9 @@ CLUREF temp_str, temp_st2, tag, value, size, ans;
+ 	err = pstreamOPstart(pst, temp_str, &ans);
+ 	if (err != ERR_ok) resignal(err);
+ 	if (ans.tf == false) {
++		/* close with ">", as oneof does */
++		err = stringOPcons(">", CLU_1, CLU_1, &temp_str);
++		if (err != ERR_ok) resignal(err);
+ 		err = pstreamOPstop(pst, temp_str, &ans);
+ 		if (err != ERR_ok) resignal(err);
+ 		signal(ERR_ok);
+-- 
+2.53.0
+

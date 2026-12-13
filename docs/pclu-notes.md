@@ -21,6 +21,7 @@ October 1979), cited below as "the manual".
 | 0006 | `int$from_to`, `int$from_to_by`: stop at the end of the range; step 0 yields forever |
 | 0007 | Compiler: exact overflow checks in the inline code for `+`, `-` and `for` loops over `int$from_to(_by)`; `code/cmp/*.c` regenerated |
 | 0008 | Bit operations of `useful.lib` (`i_get`, `i_shift`, ...) and `hash`, `hash_int`: see "Bit operations" below |
+| 0009 | `int$print` of the least int; `variant$print` of a value too deep to print: see "Printing" below |
 
 Patch 0007 changes the compiler, which is written in CLU (`cmpclu/`) and
 shipped as generated C (`code/cmp/`). The C files were regenerated in two
@@ -33,7 +34,7 @@ then `cd code/cmp && make` and move `pclu` to `exe/`.
 `oracle64-jon` is jon2allen/pclu `64_bit_branch` (8d10308) plus
 `oracle-patches/oracle64-jon/`: patches 0002 to 0007 of oracle32 in a different
 order (0001 is not needed on x86-64, which always uses SSE2), with `code/cmp/*.c`
-regenerated in the same way, and 0008 of oracle32 as 0007.
+regenerated in the same way, and 0008 and 0009 of oracle32 as 0007 and 0008.
 
 `oracle64-oclu` is OpenCLU/pclu (5211b19) plus `oracle-patches/oracle64-oclu/`:
 the same changes, rewritten for OpenCLU's reformatted sources, and one more
@@ -41,8 +42,9 @@ patch (0005). In OpenCLU `int` is 64 bits wide, but `intOPleastint`,
 `intOPmaxint` and `intOPsqrtmax` had their 32-bit values: -2147483648 counted
 as the smallest `int`, so `-(-2147483648)`, `abs(-2147483648)` and
 `-2147483648 * 2` signalled `overflow`, and `real$r2i` signalled `overflow`
-above 2147483647. Patch 0005 gives them their 64-bit values. Patch 0008 is
-0008 of oracle32. In OpenCLU,
+above 2147483647. Patch 0005 gives them their 64-bit values. Patches 0008
+and 0009 are those of oracle32; OpenCLU's `oneof$print` had the same fault
+as `variant$print`, so its 0009 corrects both. In OpenCLU,
 `cd cmpclu && make lib regen` regenerates the compiler's C files.
 
 ## Integers
@@ -289,6 +291,35 @@ description (`int_bits`, `hash`; `--bits 64` for `tests/spec64`). In
 size, `hash_int` returns what it returned before, and so does `hash` except
 for a string whose sum is the most negative 32-bit value; the order of
 `table$elements` is unchanged.
+
+## Printing
+
+`pstream` (`lib/clu/pstream.clu`) is a stream for printing structured
+values: `start` opens a level, `pause` separates items, `stop` closes the
+level. When a level is deeper than `max_depth` or has more than `max_width`
+items, the rest is printed as `...`. `pstream$primary_output()` has both
+limits at 4 and is not flat (a newline and the indentation at every pause).
+The print operations of the built-in types are C (`code/sysasm/Opt/*.c`):
+
+| Type | Form |
+|---|---|
+| `int`, `real`, `bool`, `null` | `-12`, as `real$unparse`, `true`, `nil` |
+| `char`, `string` | `'a'`, `"a\n"`: escapes `\n \t \p \b \r \v`, `\^X` for other control characters, `\^?` for delete; with the eighth bit set, `\&` before a printable character and `\!X` otherwise; a string is cut after `16 * max_width + 4` characters |
+| `array` | `[low: a, b]`, `[low..high: a, b, ...]` from `max_width` elements on |
+| `sequence` | `[a, b]` |
+| `record`, `struct` | `{a: 1, b: 2}`, fields in alphabetical order |
+| `oneof`, `variant` | `<tag: value>` |
+
+The `\&` and `\!` forms are output only; the compiler does not read them.
+The primary streams are named `/dev/p` (input and output) and `/dev/e`
+(error output); `stream$print` shows the name.
+
+Patch 0009 corrects two faults: `int$print` negated the int in a signed
+`long`, which overflows for the least int (-2147483648 printed as
+`-./,),(-*,(`), and `variant$print` closed a variant that is too deep to
+print with `<` instead of `>` (`<...<`). A `pstream$stop` without a
+matching `start` fails with `failure: bounds`; that is left as it is.
+`tests/lib/lib_print` and `tests/lib64/lib64_print` check printing.
 
 ## Equates
 
