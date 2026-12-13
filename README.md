@@ -1,0 +1,88 @@
+# CLU oracle harness
+
+Frozen builds of the Portable CLU compiler (PCLU), a corpus of CLU programs from
+Rosetta Code, and golden outputs. They are the reference ("oracle") for
+differential testing of an independent CLU implementation on the JVM.
+
+The reference semantics are those of the original 32-bit CLU: `int` is 32 bits
+wide and overflows signal `overflow`. The 64-bit builds are kept only for
+comparison.
+
+## Layout
+
+| Path | Contents | In git |
+|---|---|---|
+| `scripts/` | build, fetch, run, report, golden and check scripts | yes |
+| `corpus/rosetta/` | one directory per Rosetta Code task: `progN.clu`, `expectedN.txt` (output shown on the page), `section.wiki`, `task.txt` | yes |
+| `corpus/data/` | data files the programs expect in their working directory (`unixdict.txt`) | yes |
+| `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
+| `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |
+| `ORACLES.txt` | exact repositories, branches and commits of the oracle builds | yes |
+| `oracle32/`, `oracle64-jon/`, `oracle64-oclu/` | the PCLU builds | no (rebuilt by `build_oracles.sh`) |
+| `deps/` | Boehm GC and a gcc wrapper for `oracle64-oclu` | no |
+| `runs/`, `logs/` | output of corpus runs and builds | no |
+
+## The oracles
+
+| Name | Source | Notes |
+|---|---|---|
+| `oracle32` | jon2allen/pclu, branch `master`, plus one local commit (branch `oracle`) | **Reference.** 32-bit (`-m32`), built with `-msse2 -mfpmath=sse`; see `docs/pclu-notes.md` |
+| `oracle64-jon` | jon2allen/pclu, branch `64_bit_branch` | LP64, 64-bit `int` |
+| `oracle64-oclu` | OpenCLU/pclu, branch `default` | LP64, 64-bit `int`; built with `-std=gnu17` and relaxed errors for gcc 15 |
+
+## Requirements
+
+Ubuntu (tested on 26.04, gcc 15.2) with
+`gcc gcc-multilib make git wget file python3`.
+
+## Usage
+
+```sh
+scripts/build_oracles.sh                          # all three, or name them: oracle32 ...
+scripts/fetch_rosetta.py corpus/rosetta           # refresh the corpus (resumable, ~1 request/s)
+scripts/run_corpus.py corpus/rosetta runs --timeout 180   # compile + run with every oracle
+scripts/report.py runs                            # runs/summary.md, runs/classification.tsv
+scripts/make_golden.py runs golden                # freeze oracle32 outputs as golden files
+```
+
+Run a single program with an oracle:
+
+```sh
+scripts/pclu_run.sh oracle32 hello.clu
+```
+
+Check another implementation against the golden files. The command template
+gets `{src}` (the source file) and `{dir}` (its work directory). It runs with
+`{dir}` as the current directory, so use absolute paths in it:
+
+```sh
+scripts/check_impl.py golden --cmd 'java -jar /path/to/clu.jar {src}' --diff 20
+```
+
+Self-test: `--cmd "$PWD/scripts/pclu_run.sh oracle32 {src}" --exact-status --stderr`
+passes all 209 cases; with `oracle64-jon` exactly the 9 cases that depend on
+the width of `int` fail.
+
+## Golden files
+
+`golden/<task>/<unit>/` holds `src.clu`, `stdout.txt`, `stderr.txt` and
+`case.json` (exit status, PCLU flags, runtime, whether the output matches the
+Rosetta Code page and whether `oracle64-jon` agrees). `golden/index.tsv`
+lists all cases; `golden/excluded.tsv` lists the programs left out and why:
+reading standard input, depending on the clock or the command line, missing
+input files, timeouts, unbounded output.
+
+Every golden case was run twice by `make_golden.py` and produced identical
+output both times.
+
+A case whose `page_output` is `differs` is not a defect of the oracle: most of
+these programs were written for a 64-bit PCLU and overflow on 32 bits. They
+are useful precisely because the JVM implementation has to fail in the same
+way.
+
+## License of the corpus
+
+The programs and outputs in `corpus/rosetta/` were taken from
+[Rosetta Code](https://rosettacode.org/wiki/Category:CLU) and are available
+under the GNU Free Documentation License 1.3; `golden/*/*/src.clu` are copies
+of them. See `corpus/README.md`.

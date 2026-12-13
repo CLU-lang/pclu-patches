@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Check a CLU implementation against the golden files.
+
+Usage: check_impl.py <goldendir> --cmd TEMPLATE [--only SUBSTRING] [--jobs N]
+                     [--timeout S] [--exact-status] [--stderr] [--diff N]
+
+TEMPLATE is a shell command that compiles and runs one CLU program. In it,
+{src} is replaced by the path of the program's source file and {dir} by its
+work directory. The command runs with {dir} as the current directory and
+/dev/null as standard input; the files in corpus/data are linked into {dir}.
+
+Examples:
+  check_impl.py golden --cmd 'java -jar ~/clu-jvm/clu.jar {src}'
+  check_impl.py golden --cmd 'scripts/pclu_run.sh oracle64-jon {src}'
+
+A case passes when stdout matches byte for byte and the exit status matches:
+by default only zero versus non-zero, with --exact-status the exact value.
+With --stderr, standard error must match as well. --diff N prints the first
+N lines of a unified diff for each failing case. Exits 1 if any case fails.
+"""
+import concurrent.futures as cf, difflib, json, os, shlex, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "corpus", "data")
+
+
+def arg(args, name, default):
+    return type(default)(args[args.index(name) + 1]) if name in args else default
+
+
+def run_case(case_dir, template, timeout):
+    with tempfile.TemporaryDirectory(prefix="clu-check-") as w:
+        src = os.path.join(w, "src.clu")
+        with open(os.path.join(case_dir, "src.clu"), "rb") as i, open(src, "wb") as o:
+            o.write(i.read())
+        for f in os.listdir(DATA) if os.path.isdir(DATA) else []:
+            os.symlink(os.path.join(DATA, f), os.path.join(w, f))
+        cmd = template.replace("{src}", shlex.quote(src)).replace("{dir}", shlex.quote(w))
+        try:
+            p = subprocess.run(cmd, shell=True, cwd=w, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+            return p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired as e:
+            return "timeout", e.stdout or b"", e.stderr or b""
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or "--cmd" not in args:
+        sys.exit(__doc__)
+    template = arg(args, "--cmd", "")
+    only = arg(args, "--only", "")
+    jobs, timeout, ndiff = arg(args, "--jobs", 4), arg(args, "--timeout", 300), arg(args, "--diff", 0)
+    exact_status, with_stderr = "--exact-status" in args, "--stderr" in args
+    golden = args[0]
+    cases = sorted(os.path.join(golden, s, u) for s in os.listdir(golden) if os.path.isdir(os.path.join(golden, s))
+                   for u in os.listdir(os.path.join(golden, s)) if only in f"{s}/{u}")
+
+    def check(case_dir):
+        meta = json.load(open(os.path.join(case_dir, "case.json")))
+        want_out = open(os.path.join(case_dir, "stdout.txt"), "rb").read()
+        want_err = open(os.path.join(case_dir, "stderr.txt"), "rb").read()
+        rc, out, err = run_case(case_dir, template, timeout)
+        problems = []
+        if rc == "timeout":
+            problems.append("timeout")
+        elif exact_status and rc != meta["exit_status"]:
+            problems.append(f"exit status {rc}, expected {meta['exit_status']}")
+        elif not exact_status and (rc == 0) != (meta["exit_status"] == 0):
+            problems.append(f"exit status {rc}, expected {'zero' if meta['exit_status'] == 0 else 'non-zero'}")
+        if out != want_out:
+            problems.append("stdout differs")
+        if with_stderr and err != want_err:
+            problems.append("stderr differs")
+        diff = []
+        if out != want_out and ndiff:
+            diff = list(difflib.unified_diff(want_out.decode("utf-8", "replace").splitlines(),
+                                             out.decode("utf-8", "replace").splitlines(),
+                                             "expected", "actual", lineterm="", n=1))[:ndiff]
+        if rc != 0 and problems and ndiff and err:
+            diff.append("stderr: " + err.decode("utf-8", "replace").strip()[-300:])
+        return os.path.relpath(case_dir, golden), problems, diff
+
+    failed = 0
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for name, problems, diff in ex.map(check, cases):
+            if problems:
+                failed += 1
+                print(f"FAIL {name}: {', '.join(problems)}", flush=True)
+                for line in diff:
+                    print("     " + line)
+            else:
+                print(f"pass {name}", flush=True)
+    print(f"\n{len(cases) - failed} passed, {failed} failed, {len(cases)} total")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

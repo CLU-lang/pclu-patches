@@ -1,0 +1,12 @@
+{
+ "task": "Amicable pairs",
+ "url": "https://rosettacode.org/wiki/Amicable_pairs",
+ "unit": "prog1",
+ "oracle": "oracle32",
+ "oracle_commit": "ca0ffd33e0999870ab45db2c814891b6032d10f8",
+ "pclu_flags": [],
+ "exit_status": 0,
+ "seconds": 3.77,
+ "page_output": "exact",
+ "oracle64_jon": "same"
+}

@@ -1,0 +1,12 @@
+{
+ "task": "Minimum multiple of m where digital sum equals m",
+ "url": "https://rosettacode.org/wiki/Minimum_multiple_of_m_where_digital_sum_equals_m",
+ "unit": "prog1",
+ "oracle": "oracle32",
+ "oracle_commit": "ca0ffd33e0999870ab45db2c814891b6032d10f8",
+ "pclu_flags": [],
+ "exit_status": 0,
+ "seconds": 4.19,
+ "page_output": "exact",
+ "oracle64_jon": "same"
+}

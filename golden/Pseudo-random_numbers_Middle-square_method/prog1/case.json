@@ -1,0 +1,12 @@
+{
+ "task": "Pseudo-random numbers/Middle-square method",
+ "url": "https://rosettacode.org/wiki/Pseudo-random_numbers/Middle-square_method",
+ "unit": "prog1",
+ "oracle": "oracle32",
+ "oracle_commit": "ca0ffd33e0999870ab45db2c814891b6032d10f8",
+ "pclu_flags": [],
+ "exit_status": 0,
+ "seconds": 0.02,
+ "page_output": "differs",
+ "oracle64_jon": "differs"
+}
