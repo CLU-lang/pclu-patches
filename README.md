@@ -23,6 +23,7 @@ arithmetic, `oracle32` is patched (`oracle-patches/oracle32/`, see
 | `golden64/` | the same from `oracle64-jon`, for a 64-bit `int` | yes |
 | `tests/spec/` | conformance tests whose expected output comes from the manual, not from an implementation (`gen_int_tests.py`) | yes |
 | `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`) | yes |
+| `tests/lib/`, `tests/lib64/` | tests of the libraries `misc.lib` and `useful.lib` and of `stream`; expected output from `oracle32` and `oracle64-jon` (`make_lib_tests.py`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |
@@ -66,6 +67,8 @@ Run the conformance tests (any implementation; here the reference):
 ```sh
 scripts/check_impl.py tests/spec --cmd "$PWD/scripts/pclu_run.sh oracle32 {src}"
 scripts/check_impl.py tests/spec64 --cmd "$PWD/scripts/pclu_run.sh oracle64-jon {src}"
+scripts/make_lib_tests.py tests/lib oracle32      # record the expected output of the library tests
+scripts/make_lib_tests.py tests/lib64 oracle64-jon
 ```
 
 Check another implementation against the golden files. The command template

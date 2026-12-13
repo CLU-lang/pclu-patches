@@ -206,6 +206,44 @@ oracle32 bit for bit.
 Then `plink -opt -o prog src.o`. The flags each golden case needed are in its
 `case.json`.
 
+## Libraries
+
+`misc.lib` and `useful.lib` (`lib/Makefile`) only declare their modules; the
+code is in `libpclu`. Most of it is written in CLU (`lib/clu/`), the rest in
+C (`code/libasm/`, `code/sysasm/`). `tests/lib` and `tests/lib64` check them
+(`scripts/make_lib_tests.py`); their expected output comes from `oracle32` and
+`oracle64-jon`, as the manual does not describe these libraries.
+
+- `sqrt`, `exp` and `sin` are declared in `lib/etc.spc` but implemented
+  nowhere in PCLU. The calls link to the C library functions of the same name,
+  which take and return a `double`: `sqrt(2.0)` returns `6.062385e+13`, and
+  `exp(1.0)` fails with `failure: anyize`. `cos` and `tan` (`lib/clu/`) call
+  `sin` and are wrong as well. `log` works. An implementation should compute
+  them correctly (in single precision); the corpus does not use them.
+- The bit operations (`i_and`, `i_shift`, `i_get`, ..., `libasm/mint.c`)
+  assume a 32-bit word (`WORD_BIT`). Several do not do what their comments
+  say: `i_get(i, start, cnt)` takes `start + 1` bits, not `cnt`;
+  `i_set(i, start, cnt, val)` signals `bounds` unless `cnt > start` and then
+  copies bits `start..cnt` of `val` into bits `0..cnt-start` of `i`;
+  `i_first1` signals `none` for negative numbers; shift counts of 32 or more
+  in `1 << j` wrap around (x86). On the 64-bit builds the same code computes
+  with 64-bit operands but 32-bit intermediate results, so most results are
+  truncated to 32 bits and sign-extended. `tests/lib*/lib*_bits` record this
+  behavior.
+- `hash(s, n)` adds the characters in pairs, the first of each pair shifted
+  left by 16 bits; characters are signed bytes, and the NUL after a string of
+  odd length is the second of the last pair. `hash_int(i, n)` is the remainder
+  of `i` and `n` as unsigned integers. The order in which `table$elements`
+  yields the pairs follows from these hash values: bucket by bucket, newest
+  pair first.
+- `maybe[int]$make` fails for the least 32-bit integer, which `maybe` uses to
+  represent `none` (also on the 64-bit builds).
+
+## Equates
+
+The equates of a routine or cluster body must come before its statements;
+PCLU rejects an equate after a statement ("use of = instead of :=").
+
 ## Sources of nondeterminism
 
 Excluded from the golden files: `now()`, seeding `random` from the clock,
