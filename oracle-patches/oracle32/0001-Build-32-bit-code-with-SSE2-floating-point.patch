@@ -1,0 +1,217 @@
+From b04f6d9f1c922522b63b7ff5f0c26e7b85eb8ad4 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 15:49:53 +0100
+Subject: [PATCH 1/7] Build 32-bit code with SSE2 floating point
+
+With x87 excess precision, _unparse_real (float mant; mant < 0.1)
+mis-scales some values, so that f_form(1.0, 2, 3) yields "0.000".
+Use -msse2 -mfpmath=sse wherever -m32 is used.
+---
+ Makefile                   |  2 +-
+ cludent/Makefile.linux     |  2 +-
+ code/cmp/Makefile.linux    |  4 ++--
+ code/cmp/ccdbg.cmd.linux   |  2 +-
+ code/cmp/ccopt.cmd.linux   |  2 +-
+ code/cmpasm/Makefile.linux |  2 +-
+ code/libasm/Makefile.linux |  2 +-
+ code/libclu/Makefile.linux |  2 +-
+ code/sysasm/Makefile.linux |  2 +-
+ code/sysclu/Makefile.linux |  2 +-
+ debug/Makefile.linux       |  2 +-
+ driver/Makefile.linux      | 10 +++++-----
+ exe/plink                  |  4 ++--
+ util/Makefile.linux        |  4 ++--
+ 14 files changed, 21 insertions(+), 21 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index cda776c..4e884cd 100644
+--- a/Makefile
++++ b/Makefile
+@@ -63,7 +63,7 @@ gc:
+ 	echo Installing and testing the garbage collector
+ 	cd code/gc; \
+ 	if [ ! -f Makefile ] || [ ! -f include/private/config.h ]; then \
+-		./configure CFLAGS="-m32 -fcommon -std=gnu89 -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration"; \
++		./configure CFLAGS="-m32 -msse2 -mfpmath=sse -fcommon -std=gnu89 -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration"; \
+ 	fi; \
+ 	make; make gctest; ./gctest
+ 
+diff --git a/cludent/Makefile.linux b/cludent/Makefile.linux
+index bea1aae..1a262ee 100644
+--- a/cludent/Makefile.linux
++++ b/cludent/Makefile.linux
+@@ -3,7 +3,7 @@
+ INCLUDEDIR = $(CLUHOME)/include
+ LIBDIR	   = $(CLUHOME)/code
+ LIBS       = $(CLUHOME)/lib/lowlev.lib $(CLUHOME)/lib/useful.lib $(CLUHOME)/lib/misc.lib
+-CFLAGS     = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -I$(INCLUDEDIR) -c
++CFLAGS     = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -I$(INCLUDEDIR) -c
+ 
+ CLU	   = ${CLUHOME}/exe/pclu
+ LINK	   = ${CLUHOME}/exe/plink
+diff --git a/code/cmp/Makefile.linux b/code/cmp/Makefile.linux
+index 8394125..eb31aaf 100644
+--- a/code/cmp/Makefile.linux
++++ b/code/cmp/Makefile.linux
+@@ -9,9 +9,9 @@ CC = gcc
+ 
+ FLUFF = *~ *.old *.bak .*~ .*.old .*.bak
+ 
+-CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -c -O -w -I../include
++CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -c -O -w -I../include
+ #CFLAGS = -c -g -I../include 
+-LFLAGS = -m32  -L${CLUHOME}/code -lpclu_opt -lgc -lm -lc -lpthread -g -Wl,--allow-multiple-definition
++LFLAGS = -m32 -msse2 -mfpmath=sse  -L${CLUHOME}/code -lpclu_opt -lgc -lm -lc -lpthread -g -Wl,--allow-multiple-definition
+ 
+ O_FILES = build.o cconst.o cdchan.o cdefn1.o cdefn2.o ce.o cenv.o \
+ 	cexpr1.o cexpr2.o cmpvar.o coper.o cspecs.o cstmt1.o cstmt2.o \
+diff --git a/code/cmp/ccdbg.cmd.linux b/code/cmp/ccdbg.cmd.linux
+index 9f0f03a..7a00208 100644
+--- a/code/cmp/ccdbg.cmd.linux
++++ b/code/cmp/ccdbg.cmd.linux
+@@ -1 +1 @@
+-cc -m32 -fcommon -std=gnu89 -I~CLU/include -I~CLU/code/gc-7.2/include -w -Wno-error=int-conversion -Wno-int-conversion -Wno-error=incompatible-pointer-types -Wno-incompatible-pointer-types -c -O2
++cc -m32 -msse2 -mfpmath=sse -fcommon -std=gnu89 -I~CLU/include -I~CLU/code/gc-7.2/include -w -Wno-error=int-conversion -Wno-int-conversion -Wno-error=incompatible-pointer-types -Wno-incompatible-pointer-types -c -O2
+diff --git a/code/cmp/ccopt.cmd.linux b/code/cmp/ccopt.cmd.linux
+index 9f0f03a..7a00208 100644
+--- a/code/cmp/ccopt.cmd.linux
++++ b/code/cmp/ccopt.cmd.linux
+@@ -1 +1 @@
+-cc -m32 -fcommon -std=gnu89 -I~CLU/include -I~CLU/code/gc-7.2/include -w -Wno-error=int-conversion -Wno-int-conversion -Wno-error=incompatible-pointer-types -Wno-incompatible-pointer-types -c -O2
++cc -m32 -msse2 -mfpmath=sse -fcommon -std=gnu89 -I~CLU/include -I~CLU/code/gc-7.2/include -w -Wno-error=int-conversion -Wno-int-conversion -Wno-error=incompatible-pointer-types -Wno-incompatible-pointer-types -c -O2
+diff --git a/code/cmpasm/Makefile.linux b/code/cmpasm/Makefile.linux
+index 509acc6..4bc098e 100644
+--- a/code/cmpasm/Makefile.linux
++++ b/code/cmpasm/Makefile.linux
+@@ -8,7 +8,7 @@ DEBUG_FLAGS = -g
+ RM    = /bin/rm -f
+ FLUFF = *~ *.old *.bak .*~ .*.old .*.bak
+ 
+-CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -c -I../include -I../gc/include/private -w $(OPT_FLAGS)
++CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -c -I../include -I../gc/include/private -w $(OPT_FLAGS)
+ 
+ SOURCES = _bin_id.c _save_state.c _restore_state.c version.c
+ OBJECTS = _bin_id.o _save_state.o _restore_state.o version.o
+diff --git a/code/libasm/Makefile.linux b/code/libasm/Makefile.linux
+index d7df984..cb8bfab 100644
+--- a/code/libasm/Makefile.linux
++++ b/code/libasm/Makefile.linux
+@@ -2,7 +2,7 @@
+ 
+ # Compilation flags for subdirectories of this directory
+ 
+-CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -c -I../../include
++CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -c -I../../include
+ OPT_FLAGS      = -O2 
+ DEBUG_FLAGS    = -g 
+ DEBUGGER_FLAGS = -O2
+diff --git a/code/libclu/Makefile.linux b/code/libclu/Makefile.linux
+index dac6c0b..3298c93 100644
+--- a/code/libclu/Makefile.linux
++++ b/code/libclu/Makefile.linux
+@@ -2,7 +2,7 @@
+ 
+ # Compilation flags for subdirectories of this directory
+ 
+-CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -I../../include -I../../gc/include/private -c -w
++CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -I../../include -I../../gc/include/private -c -w
+ OPT_FLAGS      = -O2 
+ DEBUG_FLAGS    = -g 
+ DEBUGGER_FLAGS = -O2 -g
+diff --git a/code/sysasm/Makefile.linux b/code/sysasm/Makefile.linux
+index 2914d39..1392149 100644
+--- a/code/sysasm/Makefile.linux
++++ b/code/sysasm/Makefile.linux
+@@ -2,7 +2,7 @@
+ 
+ # Compilation flags for subdirectories of this directory
+ 
+-CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -c -I../../include
++CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -c -I../../include
+ OPT_FLAGS      = -O2 
+ DEBUG_FLAGS    = -g 
+ DEBUGGER_FLAGS =  -O2
+diff --git a/code/sysclu/Makefile.linux b/code/sysclu/Makefile.linux
+index 492d3e0..0459c0d 100644
+--- a/code/sysclu/Makefile.linux
++++ b/code/sysclu/Makefile.linux
+@@ -2,7 +2,7 @@
+ 
+ # Compilation flags for subdirectories of this directory
+ 
+-CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -I../../include -c
++CFLAGS         = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -I../../include -c
+ 
+ OPT_FLAGS      = -O2 
+ DEBUG_FLAGS    = -g 
+diff --git a/debug/Makefile.linux b/debug/Makefile.linux
+index 7f09eab..486ba3c 100644
+--- a/debug/Makefile.linux
++++ b/debug/Makefile.linux
+@@ -2,7 +2,7 @@
+ 
+ # Generates .o files for debugging.
+ 
+-CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -I${CLUHOME}/code/include -w -O2
++CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -I${CLUHOME}/code/include -w -O2
+ #CFLAGS = -I${CLUHOME/code/include -w -g
+ 
+ RM    = /bin/rm -f
+diff --git a/driver/Makefile.linux b/driver/Makefile.linux
+index 19792b0..3c1bf77 100644
+--- a/driver/Makefile.linux
++++ b/driver/Makefile.linux
+@@ -4,16 +4,16 @@
+ 
+ # Options for compiling the driver
+ 
+-CC     = gcc -m32
+-CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -g
++CC     = gcc -m32 -msse2 -mfpmath=sse
++CFLAGS = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -g
+ 
+ # Options to compile into the driver
+ 
+ PCLU_CLUHOME         = $(CLUHOME)
+ PCLU_CC              = $(CC)
+-PCLU_CFLAGS          = -m32 -fcommon -w
+-PCLU_CFLAGS_DEBUG    = -m32 -fcommon -w
+-PCLU_CFLAGS_OPTIMIZE = -m32 -fcommon -w -O2
++PCLU_CFLAGS          = -m32 -msse2 -mfpmath=sse -fcommon -w
++PCLU_CFLAGS_DEBUG    = -m32 -msse2 -mfpmath=sse -fcommon -w
++PCLU_CFLAGS_OPTIMIZE = -m32 -msse2 -mfpmath=sse -fcommon -w -O2
+ 
+ # Pass options for compiling driver.o
+ 
+diff --git a/exe/plink b/exe/plink
+index f4391b9..d60ee25 100755
+--- a/exe/plink
++++ b/exe/plink
+@@ -28,7 +28,7 @@ do
+     if [ $# -ge 1 ]; then shift; fi
+ done
+ if [ -n "$verbose" ]; then
+-    echo gcc -m32 -fcommon $syms -o $output $files -L$CLUHOME/code $lflag -lm  -lgc -lpthread -Wl,--allow-multiple-definition
++    echo gcc -m32 -msse2 -mfpmath=sse -fcommon $syms -o $output $files -L$CLUHOME/code $lflag -lm  -lgc -lpthread -Wl,--allow-multiple-definition
+ fi
+-gcc -m32 -fcommon $syms -o $output $files -L$CLUHOME/code $lflag -lm -lgc -lpthread -Wl,--allow-multiple-definition
++gcc -m32 -msse2 -mfpmath=sse -fcommon $syms -o $output $files -L$CLUHOME/code $lflag -lm -lgc -lpthread -Wl,--allow-multiple-definition
+ 
+diff --git a/util/Makefile.linux b/util/Makefile.linux
+index 2dbdfb6..974e810 100644
+--- a/util/Makefile.linux
++++ b/util/Makefile.linux
+@@ -6,8 +6,8 @@ CLU     = ../exe/pclu
+ LIBS    = ~CLU/lib/lowlev ~CLU/lib/useful ~CLU/lib/misc
+ PJCL    = ~CLU/cmpclu/pjcl
+ 
+-CFLAGS  = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -std=gnu89 -fcommon  -I${CLUHOME}/code/include -w -O
+-L1FLAGS = -m32  -L$(CLUHOME)/code -O
++CFLAGS  = -Wno-error=int-conversion -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration  -m32 -msse2 -mfpmath=sse -std=gnu89 -fcommon  -I${CLUHOME}/code/include -w -O
++L1FLAGS = -m32 -msse2 -mfpmath=sse  -L$(CLUHOME)/code -O
+ L2FLAGS = -lpclu -lgc -lc -lm
+ 
+ RM      = /bin/rm -f
+-- 
+2.53.0
+

@@ -5,6 +5,9 @@
 #   oracle64-oclu   OpenCLU/pclu default           (LP64, gcc15 needs gnu17 + relaxed errors)
 # Usage: build_oracles.sh [name...]   (default: all)
 set -u
+# Other work may share this machine: cap memory and run at low priority.
+ulimit -v 4000000
+renice -n 10 $$ > /dev/null
 R=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$R/logs" "$R/deps"
 cd "$R" || exit 1
@@ -18,13 +21,11 @@ done
 
 build_oracle32() {
   rm -rf oracle32 && git clone -q -b master https://github.com/jon2allen/pclu oracle32 || return 1
-  # Local branch "oracle": use SSE2 instead of x87 floating point. With x87 excess
-  # precision, _unparse_real (float mant; mant < 0.1) mis-scales e.g. 1.0, so that
-  # f_form(1.0, 2, 3) yields "0.000". 64-bit builds use SSE and are unaffected.
-  ( cd oracle32 && git checkout -q -b oracle &&
-    files=$(git ls-files | grep -E '(^Makefile$|Makefile\.linux$|cc(opt|dbg)\.cmd\.linux$|^exe/plink$)') &&
-    sed -i 's/-m32\b/-m32 -msse2 -mfpmath=sse/g' $files &&
-    git -c user.name=oracle-build -c user.email=oracle@localhost commit -q -am "oracle: build 32-bit with -msse2 -mfpmath=sse (avoid x87 excess precision)" ) || return 1
+  # Local branch "oracle" = master + oracle-patches/oracle32/*.patch: SSE2 instead of
+  # x87 floating point, and int arithmetic as specified by the CLU reference manual
+  # (see docs/pclu-notes.md). The patches are based on master 8951bc7.
+  ( cd oracle32 && git checkout -q -b oracle 8951bc71cab3ca5dcf3f4ab66d19de4f26afb1b2 &&
+    git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle32/*.patch ) || return 1
   (cd oracle32 && export CLUHOME=$PWD && make all) > logs/oracle32.log 2>&1
 }
 build_oracle64_jon() {

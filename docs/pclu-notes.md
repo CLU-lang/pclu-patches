@@ -2,16 +2,107 @@
 
 Observations from the oracle builds (see `ORACLES.txt`), gcc 15.2, Ubuntu 26.04.
 "oracle32" is the reference; the 64-bit builds are mentioned where they differ.
+The specification is the CLU Reference Manual (Liskov et al., MIT/LCS/TR-225,
+October 1979), cited below as "the manual".
 
-## Building the 32-bit oracle: x87 excess precision
+## The oracle32 patches
+
+`oracle32` is jon2allen/pclu `master` (8951bc7) plus the patch series in
+`oracle-patches/oracle32/`, applied by `scripts/build_oracles.sh`:
+
+| Patch | Change |
+|---|---|
+| 0001 | Build with `-msse2 -mfpmath=sse` (see "x87 excess precision" below) |
+| 0002 | Build with `-fwrapv` |
+| 0003 | `int$add`, `sub`, `mul`, `parse`: exact overflow detection |
+| 0004 | `int$power`: exact, signals `overflow` |
+| 0005 | `int$div`, `int$mod`: correct for `leastint` and the divisor -1 |
+| 0006 | `int$from_to`, `int$from_to_by`: stop at the end of the range; step 0 yields forever |
+| 0007 | Compiler: exact overflow checks in the inline code for `+`, `-` and `for` loops over `int$from_to(_by)`; `code/cmp/*.c` regenerated |
+
+Patch 0007 changes the compiler, which is written in CLU (`cmpclu/`) and
+shipped as generated C (`code/cmp/`). The C files were regenerated in two
+bootstrap stages; a third stage reproduces them byte for byte. Note that
+`make newcompiler` in this tree recurses forever (`cmpclu/Makefile` changes to
+a nonexistent `../cmp`); run the steps by hand:
+`cd cmpclu && make lib && ../exe/pclu '#xf' cmp.xfile '#opt' time '#ccopt' 0 '#co' *.clu`,
+then `cd code/cmp && make` and move `pclu` to `exe/`.
+
+The 64-bit oracles are unpatched.
+
+## Integers
+
+The manual (Appendix II.3, p. 101): the range of `int` is implementation
+defined, `[Int_Min, Int_Max]` with `Int_Min < 0 < Int_Max`, and "an overflow
+exception is signalled by an operation if the result of that operation would
+lie outside this interval". `power` signals `negative_exponent` and
+`overflow`, and `Power(0, 0) = 1`. `div` and `mod` are defined by
+`arg1 = arg2*q + r` with `0 <= r < |arg2|`. `from_to_by(a, b, c)` yields
+`a, a+c, a+2c, ...` while the value is `<= b` (`c > 0`) or `>= b` (`c < 0`), and
+yields `a` forever if `c = 0`.
+
+`int` is 32 bits on oracle32 and 64 bits on the 64-bit builds. Both are
+allowed by the manual; the reference here is 32 bits.
+
+Unpatched PCLU (all three code bases share this code) deviates from the
+manual. Values for 32 bits:
+
+| Case | Unpatched | Manual and oracle32 |
+|---|---|---|
+| `100000 * 30000` | `-1294967296` (logic error in the old `intOPmul` check) | `overflow` |
+| `-2147483647 - 2` | `2147483647` (gcc removes the check, which relies on undefined behavior) | `overflow` |
+| `0 - leastint` | `-2147483648` (inline code negates the subtrahend) | `overflow` |
+| `-1 - leastint` | `overflow` | `2147483647` |
+| `leastint + leastint` | `0` | `overflow` |
+| `2 ** 31`, `3 ** 20` | `-2147483648` (`pow()` on doubles; only `errno` checked) | `overflow` |
+| `leastint / -1` | process dies with SIGFPE | `overflow` |
+| literal `393900588225` | wraps silently to `-1236403007` | compile error "Integer value overflowed" |
+| `for i: int in int$from_to(2147483646, 2147483647)` | never ends | two iterations |
+| `int$from_to_by(7, 0, 0)` called through an `itertype` variable | yields 7 once (the inline loop yields it forever) | yields 7 forever |
+
+On the 64-bit builds the same code is affected at the 64-bit limits. In
+addition, `int$power` there is inexact above 2^53 (`7 ** 20` yields
+`79792266297612000`).
+
+`tests/spec/` checks all of this. Its expected output is computed from the
+manual's definitions (`tests/spec/gen_int_tests.py`), not taken from an
+implementation.
+
+Known remaining deviation: the parts of the runtime written in CLU
+(`sys/clu`, `lib/clu`, shipped as generated C in `code/sysclu` and
+`code/libclu`, e.g. `bigint`) were not regenerated with the patched compiler.
+Their inline `+`, `-` and loops still have the old edge cases at `leastint`
+and `Int_Max`. That affects only arithmetic inside those library routines.
+
+## Rosetta Code programs that need a 64-bit int
+
+Several Rosetta Code solutions were written for a 64-bit PCLU. With the
+reference semantics they behave as follows (see `golden/index.tsv`):
+
+- Digital root and Eban numbers do not compile: they contain integer literals
+  outside the 32-bit range (unpatched oracle32 wrapped them silently).
+- Population count, Pseudo-random numbers/Middle-square method and "Show the
+  decimal value of a number of 1s appended with a 3, then squared" signal
+  `overflow` in `**` (unpatched oracle32 printed wrong values).
+- Fibonacci sequence, Kaprekar numbers, Summation of primes and Zsigmondy
+  numbers signal `overflow`, as they did before the patches.
+
+No other program in the corpus changed its output when the patches were
+applied.
+
+## Unhandled signals
+
+A signal that reaches `start_up` unhandled prints `failure: <name>` on
+standard error and the program exits with status 255. Output written to
+`primary_output` before that point is kept.
+
+## x87 excess precision
 
 With the stock 32-bit flags gcc uses the x87 FPU. `_unparse_real` in the
 runtime keeps the mantissa in a `float` and compares it with `0.1`; with x87
 excess precision this comparison goes wrong for some values, so for example
-`f_form(1.0, 2, 3)` returns `"0.000"`. The local commit on branch `oracle`
-adds `-msse2 -mfpmath=sse` wherever `-m32` appears (`Makefile`,
-`Makefile.linux`, `cc(opt|dbg).cmd.linux`, `exe/plink`). The 64-bit builds use
-SSE anyway and are not affected.
+`f_form(1.0, 2, 3)` returns `"0.000"`. Patch 0001 avoids this. The 64-bit
+builds use SSE anyway and are not affected.
 
 ## Output formats
 
@@ -24,40 +115,8 @@ SSE anyway and are not affected.
 
 `real` values are doubles, but digit generation works in single precision:
 `real$unparse` prints 7 significant digits, and the digits `f_form` prints
-beyond the 7th are not those of the double value.
-
-## Integers
-
-- `int` is 32 bits on oracle32 and 64 bits on the 64-bit builds. Arithmetic
-  that leaves the range signals `overflow`.
-- Exception: `int$power` (`**`) never signals `overflow` in practice. The
-  runtime (`code/sysasm/Opt/int.c`, `intOPpower`) computes `pow()` in
-  `double`, converts the result to `long` and checks only `errno`. On
-  oracle32, results outside the 32-bit range come out as `-2147483648` (what
-  x86 produces for an out-of-range conversion): `111113**2` yields
-  `-2147483648`, and the golden files of Population count, Middle-square
-  method and "1s appended with a 3" depend on this. Note that Java's
-  `(int) double` saturates to `Integer.MAX_VALUE` for large positive values,
-  so emulating this needs an explicit range check. On the 64-bit builds the
-  same code is exact only up to 2^53.
-- An integer literal outside the 32-bit range is not rejected by the oracle32
-  compiler; it wraps silently. `int$unparse(393900588225)` prints
-  `-1236403007`. This is arguably a compiler bug; an implementation may reject
-  such literals instead and record the difference.
-- Rosetta Code programs whose golden output depends on the width of `int`
-  (oracle32 output differs from `oracle64-jon`):
-  Digital root (literal wrap), Eban numbers, Fibonacci sequence,
-  Kaprekar numbers, Population count, Pseudo-random numbers/Middle-square
-  method, Show the decimal value of a number of 1s appended with a 3 then
-  squared, Summation of primes, Zsigmondy numbers.
-  Chowla numbers and Arbitrary-precision integers (included) also need 64 bits
-  or a lot of time; they are excluded from the golden files as timeouts.
-
-## Unhandled signals
-
-A signal that reaches `start_up` unhandled prints `failure: <name>` on
-standard error and the program exits with status 255. Output written to
-`primary_output` before that point is kept.
+beyond the 7th are not those of the double value. The manual (Appendix II.4,
+p. 102) only requires a precision of at least 7 digits.
 
 ## Random numbers
 

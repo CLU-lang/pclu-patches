@@ -1,0 +1,65 @@
+From f333141bd1dac943de47c87a4e08a87c8351a815 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 15:49:55 +0100
+Subject: [PATCH 5/7] int: handle leastint in div and mod
+
+leastint / -1 trapped with SIGFPE instead of signalling overflow, and
+int$mod negated a negative dividend, which overflows for leastint.
+Compute mod from the C remainder instead.
+---
+ code/sysasm/Opt/int.c | 29 +++++++++++++++--------------
+ 1 file changed, 15 insertions(+), 14 deletions(-)
+
+diff --git a/code/sysasm/Opt/int.c b/code/sysasm/Opt/int.c
+index 0d4ba1b..bd019f0 100644
+--- a/code/sysasm/Opt/int.c
++++ b/code/sysasm/Opt/int.c
+@@ -105,6 +105,12 @@ bool adjust;
+ long temp;
+ 
+ 	if (den.num == 0) signal(ERR_zero_divide);
++	/* leastint / -1 is the only quotient outside the range; C traps on it */
++	if (den.num == -1) {
++		if (num.num == intOPleastint) signal(ERR_overflow);
++		ans->num = -num.num;
++		signal(ERR_ok);
++		}
+ 
+ 	if (num.num < 0) {adjust = true;}
+ 	else adjust = false;
+@@ -157,23 +163,18 @@ CLUREF base;
+ CLUREF *ans;
+ {
+ long temp;
+-bool flip;
+ 
+ 	if (base.num == 0) signal(ERR_zero_divide);
+-	errno = 0;
+-
+-	if ( i.num < 0 ) { i.num = -i.num; flip = true; }
+-	else { flip = false; }
+-
+-	if ( base.num < 0 ) { base.num = -base.num;}
+-
+-	temp = i.num % base.num;
+-	if (errno == 0) {
+-		if (flip && temp != 0) temp = base.num - temp;
+-		ans->num = temp; 
+-		signal(ERR_ok);
++	/* x mod 1 = x mod -1 = 0; C traps on leastint % -1 */
++	if (base.num == 1 || base.num == -1) {ans->num = 0; signal(ERR_ok);}
++	temp = i.num % base.num;	/* sign of i, |temp| < |base| */
++	if (temp < 0) {
++		/* add |base| without negating base, which overflows for leastint */
++		if (base.num > 0) temp += base.num;
++		else temp -= base.num;
+ 		}
+-	signal(ERR_overflow);
++	ans->num = temp;
++	signal(ERR_ok);
+ }
+ 
+ errcode intOPabs(i, ans)
+-- 
+2.53.0
+

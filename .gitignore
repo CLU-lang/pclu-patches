@@ -5,3 +5,5 @@
 /runs/
 /logs/
 __pycache__/
+/work/
+/runs-*/

@@ -1,0 +1,74 @@
+From ec5f5bbc6deac751f958d0270e0791eb49b0e5d2 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 15:49:55 +0100
+Subject: [PATCH 6/7] int: from_to and from_to_by stop at the end of the int
+ range
+
+The iterators incremented the loop value before comparing it with the
+limit, so a loop up to the largest int never ended. Also, as the
+reference manual specifies, from_to_by with a step of 0 yields its
+first argument forever.
+---
+ code/sysasm/Opt/int.c | 31 +++++++++----------------------
+ 1 file changed, 9 insertions(+), 22 deletions(-)
+
+diff --git a/code/sysasm/Opt/int.c b/code/sysasm/Opt/int.c
+index bd019f0..1ba7755 100644
+--- a/code/sysasm/Opt/int.c
++++ b/code/sysasm/Opt/int.c
+@@ -433,33 +433,19 @@ errcode *iecode;
+ errcode err;
+ CLUREF iv_1;
+ 
+-/*
+-struct {
+- char **user_locals;
+- errcode (*proc)();
+- errcode err;
+- errcode ecode2;
+- CLUREF from;
+- CLUREF to;
+-	} locals;
+-
+-   locals.from = from;
+-   locals.to = to;
+-   locals.user_locals = user_locals;
+-   locals.proc = proc;
+-*/
+-
+    if (from.num > to.num && by.num > 0) signal(ERR_ok);
+    if (from.num < to.num && by.num < 0) signal(ERR_ok);
+    iv_1 = from;
+    while (true) {
+ 	err = (*proc)(iv_1, user_locals, iecode);
+ 	if (err == ERR_ok) {
+-		iv_1.num += by.num;
+-		if (by.num >= 0 && iv_1.num <= to.num) continue;
+-		if (by.num >= 0 && iv_1.num > to.num) signal(ERR_ok);
++		/* by = 0: yield from forever */
++		if (by.num == 0) continue;
++		/* a next value outside the int range lies beyond to */
++		if (__builtin_add_overflow(iv_1.num, by.num, &iv_1.num)) signal(ERR_ok);
++		if (by.num > 0 && iv_1.num <= to.num) continue;
+ 		if (by.num < 0 && iv_1.num >= to.num) continue;
+-		if (by.num < 0 && iv_1.num < to.num) signal(ERR_ok);
++		signal(ERR_ok);
+ 		}
+ 	if (err == ERR_iterbodyreturn) signal(err);
+ 	/* 9/9/93 dwc: just propagate break, do not convert to ok */
+@@ -487,9 +473,10 @@ CLUREF iv_1;
+    while (true) {
+ 	err = iterbod(iv_1, locals, ecode2);
+ 	if (err == ERR_ok) {
++		/* stop before incrementing past to, which may be the largest int */
++		if (iv_1.num == to.num) signal(ERR_ok);
+ 		iv_1.num += 1;
+-		if (iv_1.num <= to.num) continue;
+-		if (iv_1.num > to.num) signal(ERR_ok);
++		continue;
+ 		}
+ 	if (err == ERR_iterbodyreturn) signal(err);
+ 	/* 9/9/93 dwc: just propagate break, do not convert to ok */
+-- 
+2.53.0
+

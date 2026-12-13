@@ -14,6 +14,7 @@ Anagrams	prog1	0	exact	same
 Anti-primes	prog1	0	exact	same		
 Append_numbers_at_same_position_in_strings	prog1	0	exact	same		
 Apply_a_callback_to_an_array	prog1	0	exact	same		
+Arbitrary-precision_integers_included	prog1	0	exact	same	slow	-merge ~CLU/lib/misc -spec src
 Arithmetic_derivative	prog1	0	exact	same		-merge ~CLU/lib/misc -spec src
 Attractive_numbers	prog1	0	exact	same		
 Base_16_numbers_needing_a_to_f	prog1	0	exact	same		
@@ -26,6 +27,7 @@ Cantor_set	prog1	0	exact	same
 Catalan_numbers	prog1	0	exact	same		
 Catamorphism	prog1	0	exact	same		
 Character_codes	prog1	0	exact	same		
+Chowla_numbers	prog1	0	exact	same	slow	
 Combinations	prog1	0	exact	same		
 Comma_quibbling	prog1	0	exact	same		
 Common_list_elements	prog1	0	exact	same		
@@ -41,11 +43,9 @@ Detect_division_by_zero	prog1	0	exact	same
 Determine_if_a_string_is_collapsible	prog1	0	exact	same		
 Determine_sentence_type	prog1	0	exact	same		
 Digit_fifth_powers	prog1	0	exact	same		
-Digital_root	prog1	0	differs	differs		
 Digital_root_Multiplicative_digital_root	prog1	0	exact	same		
 Disarium_numbers	prog1	0	exact	same		
 Dot_product	prog1	0	exact	same		
-Eban_numbers	prog1	0	differs	differs		
 Entropy	prog1	0	exact	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 Ethiopian_multiplication	prog1	0	exact	same		
 Exactly_three_adjacent_3_in_lists	prog1	0	exact	same		
@@ -132,15 +132,16 @@ Pascal_matrix_generation	prog1	0	exact	same
 Perfect_totient_numbers	prog1	0	exact	same		
 Permuted_multiples	prog1	0	exact	same		
 Pernicious_numbers	prog1	0	exact	same		
-Population_count	prog1	0	differs	differs		
+Population_count	prog1	255	differs	differs		
 Primality_by_Wilson_s_theorem	prog1	0	exact	same		
 Prime_numbers_which_contain_123	prog1	0	exact	same		
 Priority_queue	prog1	0	exact	same		
 Product_of_min_and_max_prime_factors	prog1	0	exact	same		
-Pseudo-random_numbers_Middle-square_method	prog1	0	differs	differs		
+Pseudo-random_numbers_Middle-square_method	prog1	255	differs	differs		
 Quaternion	prog1	0	exact	same		
 Quickselect_algorithm	prog1	0	exact	same		
 Quine	prog1	0	none	same		
+Radical_of_an_integer	prog1	0	differs	differs	slow	
 Recaman_s_sequence	prog1	0	exact	same	slow	
 Rep-string	prog1	0	exact	same		
 Return_multiple_values	prog1	0	exact	same		
@@ -153,7 +154,7 @@ Self-describing_numbers	prog1	0	exact	differs	slow
 Sequence_of_non-squares	prog1	0	exact	same		
 Shift_list_elements_to_left_by_3	prog1	0	exact	same		
 Show_ASCII_table	prog1	0	exact	same		
-Show_the_decimal_value_of_a_number_of_1s_appended_with_a_3_then_squared	prog1	0	differs	differs		
+Show_the_decimal_value_of_a_number_of_1s_appended_with_a_3_then_squared	prog1	255	differs	differs		
 Sierpinski_triangle	prog1	0	exact	same		
 Sieve_of_Eratosthenes	prog1	0	exact	same		
 Sleeping_Beauty_problem	prog1	0	exact	same		-merge ~CLU/lib/misc -spec src

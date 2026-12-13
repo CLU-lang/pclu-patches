@@ -4,8 +4,10 @@ Frozen builds of the Portable CLU compiler (PCLU), a corpus of CLU programs from
 Rosetta Code, and golden outputs. They are the reference ("oracle") for
 differential testing of an independent CLU implementation on the JVM.
 
-The reference semantics are those of the original 32-bit CLU: `int` is 32 bits
-wide and overflows signal `overflow`. The 64-bit builds are kept only for
+The reference semantics are those of the CLU Reference Manual (MIT/LCS/TR-225,
+1979) with a 32-bit `int`. Where PCLU deviates from the manual in `int`
+arithmetic, `oracle32` is patched (`oracle-patches/oracle32/`, see
+`docs/pclu-notes.md`). The 64-bit builds are unpatched and kept only for
 comparison.
 
 ## Layout
@@ -16,17 +18,19 @@ comparison.
 | `corpus/rosetta/` | one directory per Rosetta Code task: `progN.clu`, `expectedN.txt` (output shown on the page), `section.wiki`, `task.txt` | yes |
 | `corpus/data/` | data files the programs expect in their working directory (`unixdict.txt`) | yes |
 | `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
+| `tests/spec/` | conformance tests whose expected output comes from the manual, not from an implementation (`gen_int_tests.py`) | yes |
+| `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |
 | `ORACLES.txt` | exact repositories, branches and commits of the oracle builds | yes |
 | `oracle32/`, `oracle64-jon/`, `oracle64-oclu/` | the PCLU builds | no (rebuilt by `build_oracles.sh`) |
 | `deps/` | Boehm GC and a gcc wrapper for `oracle64-oclu` | no |
-| `runs/`, `logs/` | output of corpus runs and builds | no |
+| `runs/`, `logs/`, `work/` | output of corpus runs and builds, scratch clones | no |
 
 ## The oracles
 
 | Name | Source | Notes |
 |---|---|---|
-| `oracle32` | jon2allen/pclu, branch `master`, plus one local commit (branch `oracle`) | **Reference.** 32-bit (`-m32`), built with `-msse2 -mfpmath=sse`; see `docs/pclu-notes.md` |
+| `oracle32` | jon2allen/pclu `master` (8951bc7) plus `oracle-patches/oracle32/*.patch` (branch `oracle`) | **Reference.** 32-bit (`-m32`), SSE2 floating point, `int` arithmetic as in the manual; see `docs/pclu-notes.md` |
 | `oracle64-jon` | jon2allen/pclu, branch `64_bit_branch` | LP64, 64-bit `int` |
 | `oracle64-oclu` | OpenCLU/pclu, branch `default` | LP64, 64-bit `int`; built with `-std=gnu17` and relaxed errors for gcc 15 |
 
@@ -51,6 +55,12 @@ Run a single program with an oracle:
 scripts/pclu_run.sh oracle32 hello.clu
 ```
 
+Run the conformance tests (any implementation; here the reference):
+
+```sh
+scripts/check_impl.py tests/spec --cmd "$PWD/scripts/pclu_run.sh oracle32 {src}"
+```
+
 Check another implementation against the golden files. The command template
 gets `{src}` (the source file) and `{dir}` (its work directory). It runs with
 `{dir}` as the current directory, so use absolute paths in it:
@@ -60,8 +70,8 @@ scripts/check_impl.py golden --cmd 'java -jar /path/to/clu.jar {src}' --diff 20
 ```
 
 Self-test: `--cmd "$PWD/scripts/pclu_run.sh oracle32 {src}" --exact-status --stderr`
-passes all 209 cases; with `oracle64-jon` exactly the 9 cases that depend on
-the width of `int` fail.
+passes all 210 cases. With `oracle64-jon`, the cases that depend on the width
+of `int` fail (`oracle64_jon` = `differs` in `golden/index.tsv`).
 
 ## Golden files
 

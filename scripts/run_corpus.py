@@ -61,13 +61,15 @@ LADDER = [
 
 
 MAX_OUT = 16 * 1024 * 1024  # bytes of stdout/stderr per program (RLIMIT_FSIZE)
-MAX_MEM = 4 * 1024 ** 3     # address space per program (RLIMIT_AS)
+MAX_MEM = 2 * 1024 ** 3     # address space per program (RLIMIT_AS); the machine may be shared
 
 
 def limits():
     import resource
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_OUT, MAX_OUT))
-    resource.setrlimit(resource.RLIMIT_AS, (MAX_MEM, MAX_MEM))
+    hard = resource.getrlimit(resource.RLIMIT_AS)[1]
+    mem = MAX_MEM if hard == resource.RLIM_INFINITY else min(MAX_MEM, hard)
+    resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
 
 
 def run_prog(d, env, timeout):
