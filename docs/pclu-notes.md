@@ -92,9 +92,24 @@ applied.
 
 ## Unhandled signals
 
-A signal that reaches `start_up` unhandled prints `failure: <name>` on
-standard error and the program exits with status 255. Output written to
-`primary_output` before that point is kept.
+An exception of an invoked routine that the invoking routine neither handles
+nor resignals becomes `failure("<name>")` in the invoking routine; the results
+of the exception are dropped. (The manual words the string as
+`"unhandled exception: <name>"`.) A `failure` passes through every routine
+unchanged. An `others (n: string)` arm that catches it gets `"failure"`.
+
+A procedure with results that reaches its end without a `return` signals
+`failure("no return values")`.
+
+A failure that leaves `start_up` prints `failure: <string>` on standard error
+and the program exits with status 255; an unhandled `overflow` thus prints
+`failure: overflow`. Output written to `primary_output` before that point is
+kept.
+
+The body of a `for` statement is not in the scope of the handlers of the
+iterator: an exception raised in the loop body goes to the handlers around the
+`for` statement, even if the `yield` that ran the body is itself inside an
+`except` statement of the iterator.
 
 ## x87 excess precision
 
@@ -113,10 +128,39 @@ builds use SSE anyway and are not affected.
 | `f_form(1.0/3.0, 2, 10)` | `0.3333333130` |
 | `bigint$unparse(bigint$i2bi(12345))` | `     12345` (leading blanks) |
 
-`real` values are doubles, but digit generation works in single precision:
-`real$unparse` prints 7 significant digits, and the digits `f_form` prints
-beyond the 7th are not those of the double value. The manual (Appendix II.4,
-p. 102) only requires a precision of at least 7 digits.
+## Reals
+
+On all three oracles a `real` is an IEEE single-precision number (`float` in
+the runtime), not a double:
+
+- `16777216.0 + 1.0` is `16777216.0`. `real$unparse` prints with C's `%e`,
+  that is 7 significant digits. The manual (Appendix II.4, p. 102) only
+  requires a precision of at least 7 digits.
+- Arithmetic does not signal `overflow` or `underflow`; a result can be an
+  infinity or a NaN. Only `real$div` checks its divisor (`zero_divide`), and
+  `real$power` signals `overflow` if C's `pow` returns a NaN.
+- `real$r2i` truncates toward zero (`real$r2i(2.9)` is `2`, `real$r2i(-2.9)`
+  is `-2`); the manual specifies rounding. It does not check the range.
+- `real$parse` is C's `sscanf("%f")`: it accepts a number followed by any
+  text and signals `bad_format` only if no number is found.
+
+**Real constants have 7 significant digits.** The compiler writes a real
+constant into the C code with `real$unparse`, and the C compiler reads it
+back. A literal with more digits therefore loses precision: `3.14159265`
+becomes the single-precision number nearest to `3.141593`, and
+`f_form(3.14159265, 2, 9)` prints `3.141593040`.
+
+The compiler also evaluates an operator whose operands are constants, and the
+whole right side of an equate, at compile time, and writes the result as a
+constant in the same way. So `1.0/3.0` is the number nearest to `3.333333e-01`
+and `f_form(1.0/3.0, 2, 10)` prints `0.3333333130`, whereas with
+`one: real := 1.0` the quotient `one/3.0` is computed at run time and
+`f_form(one/3.0, 2, 10)` prints `0.3333333430`.
+
+`e_form`, `f_form` and `g_form` take their digits from `_unparse_real`, which
+scales the number into [0.1, 1) with repeated single-precision divisions or
+multiplications by 10 and prints 9 digits of the result. Digits beyond the 7th
+are therefore not those of the exact value.
 
 ## Random numbers
 

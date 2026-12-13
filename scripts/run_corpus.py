@@ -3,7 +3,13 @@
 
 Usage: run_corpus.py <corpusdir> <rundir> [oracle ...] [--jobs N] [--only SLUG] [--timeout S]
 Writes <rundir>/<oracle>/<slug>/<unit>/{src.clu,compile.log,prog,stdout.txt,stderr.txt}
-and <rundir>/results.json (summarized by report.py).
+and <rundir>/results.json (summarized by report.py). With --only, the results of that
+task replace its earlier results in results.json; the other results are kept.
+
+A program gets the input prepared for it in corpus/input/<slug>/<unit>/, if any:
+  stdin.txt   bytes for standard input (otherwise standard input is /dev/null)
+  args.txt    command line arguments, one per line
+  files/      files to put into the working directory
 """
 import concurrent.futures as cf, json, os, re, shutil, subprocess, sys
 
@@ -15,6 +21,26 @@ ORACLES = {
                       "PATH": f"{R}/deps/bin:" + os.environ["PATH"]},
 }
 TIMEOUT_RUN, TIMEOUT_COMPILE = 20, 120
+INPUT = os.path.join(R, "corpus", "input")
+
+
+def fixture(slug, unit):
+    """The input prepared for a program: (path of stdin.txt or None, arguments, path of files/ or None)."""
+    d = os.path.join(INPUT, slug, unit)
+    stdin, args, files = os.path.join(d, "stdin.txt"), os.path.join(d, "args.txt"), os.path.join(d, "files")
+    arglist = open(args, encoding="utf-8").read().split("\n") if os.path.isfile(args) else []
+    if arglist and arglist[-1] == "":
+        arglist.pop()
+    return (stdin if os.path.isfile(stdin) else None, arglist, files if os.path.isdir(files) else None)
+
+
+def place_files(files, d):
+    """Copy the prepared files of a program into its working directory."""
+    for f in os.listdir(files) if files else []:
+        target = os.path.join(d, f)
+        if os.path.lexists(target):
+            os.remove(target)
+        shutil.copyfile(os.path.join(files, f), target)
 
 
 def env_for(o):
@@ -72,11 +98,12 @@ def limits():
     resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
 
 
-def run_prog(d, env, timeout):
+def run_prog(d, env, timeout, stdin=None, args=()):
     """Run ./prog with stdout/stderr going to files instead of pipes, with size and memory limits."""
-    with open(os.path.join(d, "stdout.txt"), "wb") as fo, open(os.path.join(d, "stderr.txt"), "wb") as fe:
+    with open(os.path.join(d, "stdout.txt"), "wb") as fo, open(os.path.join(d, "stderr.txt"), "wb") as fe, \
+            open(stdin or os.devnull, "rb") as fi:
         try:
-            rc = subprocess.run(["./prog"], cwd=d, env=env, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe,
+            rc = subprocess.run(["./prog", *args], cwd=d, env=env, stdin=fi, stdout=fo, stderr=fe,
                                 timeout=timeout, preexec_fn=limits).returncode
         except subprocess.TimeoutExpired:
             rc = "timeout"
@@ -111,16 +138,22 @@ def run_one(o, corpus, rundir, slug, unit, src):
             variant = name
             break
     open(os.path.join(d, "compile.log"), "w").write("\n\n".join(logs))
+    stdin, args, files = fixture(slug, unit)
+    # reads_input: reads standard input and no input is prepared for it;
+    # nondeterministic: depends on the clock, or on a command line that is not prepared
     res = {"oracle": o, "slug": slug, "unit": unit, "compiled": ok, "variant": variant,
            "merged_misc": variant not in (None, "plain", "spec"),
-           "reads_input": bool(re.search(r"primary_input", src))}
-    res["nondeterministic"] = bool(re.search(r"\bnow\s*\(|random\$seed|_get_runtime|get_argv", src))
+           "reads_input": bool(re.search(r"primary_input", src)) and stdin is None,
+           "input": {"stdin": stdin is not None, "args": args, "files": sorted(os.listdir(files)) if files else []}}
+    res["nondeterministic"] = bool(re.search(r"\bnow\s*\(|random\$seed|_get_runtime", src)
+                                   or (re.search(r"get_argv", src) and not args))
     if ok:
         data = os.path.join(R, "corpus", "data")  # unixdict.txt etc., as assumed by Rosetta Code
         for f in os.listdir(data) if os.path.isdir(data) else []:
             if not os.path.exists(os.path.join(d, f)):
                 os.symlink(os.path.join(data, f), os.path.join(d, f))
-        rc, out, err = run_prog(d, env_for(o), TIMEOUT_RUN)
+        place_files(files, d)
+        rc, out, err = run_prog(d, env_for(o), TIMEOUT_RUN, stdin, args)
         res.update(rc=rc, stdout=norm(out), stderr_tail=err[-300:])
     return res
 
@@ -153,7 +186,13 @@ def main():
             results.append(r)
             if i % 50 == 0:
                 print(f"  {i}/{len(work)}", flush=True)
-    json.dump({"expected": expected, "results": results}, open(os.path.join(rundir, "results.json"), "w"), indent=1)
+    path = os.path.join(rundir, "results.json")
+    if only and os.path.exists(path):
+        old = json.load(open(path))
+        done = {(r["oracle"], r["slug"], r["unit"]) for r in results}
+        results = [r for r in old["results"] if (r["oracle"], r["slug"], r["unit"]) not in done] + results
+        expected = {**old["expected"], **expected}
+    json.dump({"expected": expected, "results": results}, open(path, "w"), indent=1)
     print("DONE", flush=True)
 
 

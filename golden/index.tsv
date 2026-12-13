@@ -30,9 +30,12 @@ Character_codes	prog1	0	exact	same
 Chowla_numbers	prog1	0	exact	same	slow	
 Combinations	prog1	0	exact	same		
 Comma_quibbling	prog1	0	exact	same		
+Command-line_arguments	prog1	0	differs	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 Common_list_elements	prog1	0	exact	same		
 Convert_seconds_to_compound_duration	prog1	0	exact	same		
+Copy_stdin_to_stdout	prog1	0	none	same		
 Count_how_many_vowels_and_consonants_occur_in_a_string	prog1	0	exact	same		
+Create_a_two-dimensional_array_at_runtime	prog1	0	differs	same		
 Cycle_detection	prog1	0	exact	same		
 Damm_algorithm	prog1	0	exact	same		
 Day_of_the_week	prog1	0	exact	same		
@@ -49,6 +52,9 @@ Dot_product	prog1	0	exact	same
 Entropy	prog1	0	exact	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 Ethiopian_multiplication	prog1	0	exact	same		
 Exactly_three_adjacent_3_in_lists	prog1	0	exact	same		
+Execute_Brain	prog1	0	differs	same		
+Execute_HQ9	prog1	0	differs	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
+Execute_a_Markov_algorithm	prog1	0	differs	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 Exponentiation_order	prog1	0	exact	same		
 Extract_file_extension	prog1	0	exact	same		
 Factorial	prog1	0	exact	same		
@@ -103,6 +109,7 @@ Luhn_test_of_credit_card_numbers	prog1	0	exact	same
 Magic_squares_of_odd_order	prog1	0	exact	same		
 Magnanimous_numbers	prog1	0	exact	same		
 Matrix_with_two_diagonals	prog1	0	exact	same		
+Mayan_numerals	prog1	0	differs	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 McNuggets_problem	prog1	0	exact	same		
 Mertens_function	prog1	0	exact	same		
 Middle_three_digits	prog1	0	exact	same		
@@ -142,12 +149,14 @@ Quaternion	prog1	0	exact	same
 Quickselect_algorithm	prog1	0	exact	same		
 Quine	prog1	0	none	same		
 Radical_of_an_integer	prog1	0	differs	differs	slow	
-Recaman_s_sequence	prog1	0	exact	same	slow	
+Read_a_file_line_by_line	prog1	0	none	same		
+Recaman_s_sequence	prog1	0	exact	same		
 Rep-string	prog1	0	exact	same		
 Return_multiple_values	prog1	0	exact	same		
 Reverse_a_string	prog1	0	exact	same		
 Roman_numerals_Decode	prog1	0	exact	same		
 Roman_numerals_Encode	prog1	0	exact	same		
+Rot-13	prog1	0	none	same		
 Safe_primes_and_unsafe_primes	prog1	0	exact	same		
 Search_a_list	prog1	0	exact	same		
 Self-describing_numbers	prog1	0	exact	differs	slow	
@@ -175,6 +184,7 @@ Steady_squares	prog1	0	exact	same
 Stern-Brocot_sequence	prog1	0	exact	same		
 Strange_numbers	prog1	0	exact	same		
 Strip_a_set_of_characters_from_a_string	prog1	0	exact	same		
+Subleq	prog1	0	differs	same		-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src
 Sudan_function	prog1	0	exact	same		
 Sum_and_product_of_an_array	prog1	0	exact	same		
 Sum_data_type	prog1	0	exact	same		
@@ -190,6 +200,7 @@ Summation_of_primes	prog1	255	differs	differs
 Super-d_numbers	prog1	0	exact	same	slow	-merge ~CLU/lib/misc -spec src
 Tau_function	prog1	0	exact	same		
 Tau_number	prog1	0	exact	same		
+Temperature_conversion	prog1	0	differs	same		
 The_Twelve_Days_of_Christmas	prog1	0	none	same		
 Thue-Morse	prog1	0	exact	same		
 Tokenize_a_string	prog1	0	exact	same		

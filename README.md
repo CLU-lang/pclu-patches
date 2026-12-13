@@ -17,6 +17,7 @@ comparison.
 | `scripts/` | build, fetch, run, report, golden and check scripts | yes |
 | `corpus/rosetta/` | one directory per Rosetta Code task: `progN.clu`, `expectedN.txt` (output shown on the page), `section.wiki`, `task.txt` | yes |
 | `corpus/data/` | data files the programs expect in their working directory (`unixdict.txt`) | yes |
+| `corpus/input/` | input prepared for single programs: `stdin.txt`, `args.txt` (one argument per line), `files/` | yes |
 | `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
 | `tests/spec/` | conformance tests whose expected output comes from the manual, not from an implementation (`gen_int_tests.py`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
@@ -78,8 +79,10 @@ of `int` fail (`oracle64_jon` = `differs` in `golden/index.tsv`).
 `golden/<task>/<unit>/` holds `src.clu`, `stdout.txt`, `stderr.txt` and
 `case.json` (exit status, PCLU flags, runtime, whether the output matches the
 Rosetta Code page and whether `oracle64-jon` agrees). `golden/index.tsv`
-lists all cases; `golden/excluded.tsv` lists the programs left out and why:
-reading standard input, depending on the clock or the command line, missing
+lists all cases. A case of a program with prepared input also holds that input:
+`stdin.txt`, `args.txt` and `files/`; `check_impl.py` feeds it to the implementation.
+`golden/excluded.tsv` lists the programs left out and why:
+reading standard input or the command line without prepared input, depending on the clock, missing
 input files, timeouts, unbounded output.
 
 Every golden case was run twice by `make_golden.py` and produced identical

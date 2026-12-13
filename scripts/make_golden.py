@@ -4,9 +4,10 @@
 Usage: make_golden.py <rundir> <goldendir> [--oracle NAME] [--timeout S] [--jobs N]
 
 Takes the cases that the oracle (default: oracle32) compiled and ran in <rundir>
-(see run_corpus.py) and leaves out those that read standard input, depend on the
-clock, a time-based seed or the command line, were killed by a signal or a
-timeout, hit the output size limit, or failed to open a missing input file. Each remaining program is run once more;
+(see run_corpus.py) and leaves out those that read standard input or the command
+line without input being prepared for them in corpus/input, depend on the clock or
+a time-based seed, were killed by a signal or a timeout, hit the output size limit,
+or failed to open a missing input file. Each remaining program is run once more;
 only cases whose second run reproduces stdout, stderr and the exit status byte
 for byte become golden files:
 
@@ -14,13 +15,16 @@ for byte become golden files:
   <goldendir>/<slug>/<unit>/stdout.txt  expected standard output
   <goldendir>/<slug>/<unit>/stderr.txt  expected standard error
   <goldendir>/<slug>/<unit>/case.json   exit status, compile flags, provenance
+  <goldendir>/<slug>/<unit>/stdin.txt   standard input, if the case has one
+  <goldendir>/<slug>/<unit>/args.txt    command line arguments, one per line, if any
+  <goldendir>/<slug>/<unit>/files/      files for the working directory, if any
   <goldendir>/index.tsv                 one line per golden case
   <goldendir>/excluded.tsv              every case left out, with the reason
 """
 import concurrent.futures as cf, json, os, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from run_corpus import LADDER, MAX_OUT, R, env_for, limits, norm  # noqa: E402
+from run_corpus import LADDER, MAX_OUT, R, env_for, fixture, limits, norm, place_files  # noqa: E402
 
 SLOW = 30  # seconds; such cases are marked "slow" in index.tsv
 
@@ -51,14 +55,15 @@ def page_match(expected, slug, unit, out):
     return "differs"
 
 
-def rerun(d, oracle, timeout):
+def rerun(d, oracle, timeout, stdin, args, files):
     """Run the already linked program again; return (rc, stdout, stderr, seconds)."""
     with tempfile.TemporaryDirectory(prefix="clu-golden-") as t:
         fo, fe = os.path.join(t, "out"), os.path.join(t, "err")
+        place_files(files, d)
         t0 = time.monotonic()
-        with open(fo, "wb") as o, open(fe, "wb") as e:
+        with open(fo, "wb") as o, open(fe, "wb") as e, open(stdin or os.devnull, "rb") as i:
             try:
-                rc = subprocess.run(["./prog"], cwd=d, env=env_for(oracle), stdin=subprocess.DEVNULL,
+                rc = subprocess.run(["./prog", *args], cwd=d, env=env_for(oracle), stdin=i,
                                     stdout=o, stderr=e, timeout=timeout, preexec_fn=limits).returncode
             except subprocess.TimeoutExpired:
                 rc = "timeout"
@@ -87,9 +92,9 @@ def main():
         if not r["compiled"]:
             reason = "does not compile"
         elif r["reads_input"]:
-            reason = "reads standard input"
+            reason = "reads standard input, no input prepared"
         elif r["nondeterministic"]:
-            reason = "uses clock, time-based seed or command line"
+            reason = "uses clock, time-based seed or unprepared command line"
         elif r["rc"] == "timeout":
             reason = "timeout in corpus run"
         elif r["rc"] < 0:
@@ -105,7 +110,7 @@ def main():
 
     def check(item):
         r, d = item
-        rc, out, err, secs = rerun(d, oracle, timeout)
+        rc, out, err, secs = rerun(d, oracle, timeout, *fixture(r["slug"], r["unit"]))
         same = (rc == r["rc"] and out == open(os.path.join(d, "stdout.txt"), "rb").read()
                 and err == open(os.path.join(d, "stderr.txt"), "rb").read())
         return r, d, rc, out, err, secs, same
@@ -127,6 +132,13 @@ def main():
         shutil.copyfile(os.path.join(d, "src.clu"), os.path.join(g, "src.clu"))
         open(os.path.join(g, "stdout.txt"), "wb").write(out)
         open(os.path.join(g, "stderr.txt"), "wb").write(err)
+        stdin, args, files = fixture(slug, unit)
+        if stdin:
+            shutil.copyfile(stdin, os.path.join(g, "stdin.txt"))
+        if args:
+            open(os.path.join(g, "args.txt"), "w", encoding="utf-8").write("".join(a + "\n" for a in args))
+        if files:
+            shutil.copytree(files, os.path.join(g, "files"))
         title, url = (open(os.path.join(R, "corpus", "rosetta", slug, "task.txt")).read().split("\n") + ["", ""])[:2]
         o64 = other.get((slug, unit))
         case = {

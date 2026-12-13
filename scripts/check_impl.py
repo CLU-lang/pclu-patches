@@ -6,8 +6,10 @@ Usage: check_impl.py <goldendir> --cmd TEMPLATE [--only SUBSTRING] [--jobs N]
 
 TEMPLATE is a shell command that compiles and runs one CLU program. In it,
 {src} is replaced by the path of the program's source file and {dir} by its
-work directory. The command runs with {dir} as the current directory and
-/dev/null as standard input; the files in corpus/data are linked into {dir}.
+work directory. The command runs with {dir} as the current directory; the
+files in corpus/data are linked into {dir}. If the case has them, stdin.txt is
+the standard input (otherwise /dev/null), the lines of args.txt are appended to
+the command as arguments, and the files in files/ are copied into {dir}.
 
 Examples:
   check_impl.py golden --cmd 'java -jar ~/clu-jvm/clu.jar {src}'
@@ -35,9 +37,22 @@ def run_case(case_dir, template, timeout):
             o.write(i.read())
         for f in os.listdir(DATA) if os.path.isdir(DATA) else []:
             os.symlink(os.path.join(DATA, f), os.path.join(w, f))
+        files = os.path.join(case_dir, "files")
+        for f in os.listdir(files) if os.path.isdir(files) else []:
+            target = os.path.join(w, f)
+            if os.path.lexists(target):
+                os.remove(target)
+            with open(os.path.join(files, f), "rb") as i, open(target, "wb") as o:
+                o.write(i.read())
         cmd = template.replace("{src}", shlex.quote(src)).replace("{dir}", shlex.quote(w))
+        args = os.path.join(case_dir, "args.txt")
+        if os.path.isfile(args):
+            lines = open(args, encoding="utf-8").read().split("\n")
+            cmd += "".join(" " + shlex.quote(a) for a in (lines[:-1] if lines[-1] == "" else lines))
+        stdin = os.path.join(case_dir, "stdin.txt")
         try:
-            p = subprocess.run(cmd, shell=True, cwd=w, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+            with open(stdin if os.path.isfile(stdin) else os.devnull, "rb") as fi:
+                p = subprocess.run(cmd, shell=True, cwd=w, stdin=fi, capture_output=True, timeout=timeout)
             return p.returncode, p.stdout, p.stderr
         except subprocess.TimeoutExpired as e:
             return "timeout", e.stdout or b"", e.stderr or b""
