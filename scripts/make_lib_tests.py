@@ -37,6 +37,7 @@ NOTES = {
     "lib_file_spec": "file_spec: create, parse, unparse, parts, equal, bad_format",
     "lib_print": "pstream and the print operations of the built-in and library types",
     "lib64_print": "int$print with a 64-bit int",
+    "lib_istream": "istream: the file format, encode and decode of the built-in and library types, bad data",
     "lib_streams": "stream scripts, image input and output, buffering and eof "
                    "flags, terminal operations, abort, _open_streams, _close_all",
 }

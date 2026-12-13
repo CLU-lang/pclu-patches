@@ -21,8 +21,8 @@ arithmetic, and in the bit operations of its library, `oracle32` is patched
 | `corpus/input/` | input prepared for single programs: `stdin.txt`, `args.txt` (one argument per line), `files/` | yes |
 | `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
 | `golden64/` | the same from `oracle64-jon`, for a 64-bit `int` | yes |
-| `tests/spec/` | conformance tests whose expected output comes from a specification, not from an implementation: the manual (`gen_int_tests.py`) and, for the bit operations and hash routines, `docs/pclu-notes.md` (`gen_bit_tests.py`) | yes |
-| `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`, `gen_bit_tests.py --bits 64`) | yes |
+| `tests/spec/` | conformance tests whose expected output comes from a specification, not from an implementation: the manual (`gen_int_tests.py`, `gen_array_tests.py`) and, for the bit operations and hash routines, `docs/pclu-notes.md` (`gen_bit_tests.py`) | yes |
+| `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`, `gen_bit_tests.py --bits 64`, `gen_array_tests.py tests/spec64`) | yes |
 | `tests/lib/`, `tests/lib64/` | tests of the libraries `misc.lib` and `useful.lib` and of `stream`; expected output from `oracle32` and `oracle64-jon` (`make_lib_tests.py`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |

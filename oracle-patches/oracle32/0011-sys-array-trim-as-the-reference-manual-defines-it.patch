@@ -1,0 +1,53 @@
+From fe627d747dc75d0347857f1392e949d03e8eb5d1 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 22:29:24 +0100
+Subject: [PATCH 11/11] sys: array$trim as the reference manual defines it
+
+trim(a, lb, size) gives a the low bound lb and the size
+min(size, high(a) - lb + 1), removing elements at both ends; bounds if
+lb < low(a) or lb > high(a) + 1, negative_size if size < 0. PCLU only set
+the low bound and kept the elements at the front (and signalled bounds for
+a size above the current one), so bigint$unparse returned leading blanks.
+---
+ code/sysasm/Opt/array.c | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/code/sysasm/Opt/array.c b/code/sysasm/Opt/array.c
+index 49ada13..5641157 100644
+--- a/code/sysasm/Opt/array.c
++++ b/code/sysasm/Opt/array.c
+@@ -329,15 +329,27 @@ CLUREF a, low;
+ errcode arrayOPtrim(a, low, size)    /* signals bounds, negative_size */
+ CLUREF a, low, size;
+ {
++long drop, keep, i;
++
+ #ifdef DEBUG_ARRAY
+ 	check_RI(a);
+ #endif
+-	if (low.num < a.array->ext_low) signal(ERR_bounds);
+-	if (size.num > a.array->ext_size) signal(ERR_bounds);
++	/* a gets the low bound low and the size min(size, high - low + 1) */
++	if (low.num < a.array->ext_low ||
++	    (unsigned long)low.num - (unsigned long)a.array->ext_low > (unsigned long)a.array->ext_size)
++		signal(ERR_bounds);
+ 	if (size.num < 0) signal(ERR_negative_size);
++	drop = low.num - a.array->ext_low;
++	keep = a.array->ext_size - drop;
++	if (size.num < keep) keep = size.num;
++	for (i = 0; i < drop; i++)			/* enhance gc */
++		a.array->store->data[a.array->int_low + i] = 0;
++	for (i = drop + keep; i < a.array->ext_size; i++)
++		a.array->store->data[a.array->int_low + i] = 0;
++	a.array->int_low += drop;
+ 	a.array->ext_low = low.num;
+-	if (size.num < a.array->ext_size) a.array->ext_size = size.num;
+-	a.array->ext_high = low.num + size.num - 1;
++	a.array->ext_size = keep;
++	a.array->ext_high = low.num + keep - 1;
+ #ifdef DEBUG_ARRAY
+ 	check_RI(a);
+ #endif
+-- 
+2.53.0
+

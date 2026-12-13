@@ -1,0 +1,2901 @@
+From d8bf7a7652873769f80aef8122d8202013864f32 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 22:29:24 +0100
+Subject: [PATCH 10/11] lib: one istream format for every int width, and decode
+ that checks its data
+
+istream.clu assumed elements of 8 bytes in its _wordvec buffer, so on a
+32-bit build strings came back garbled and files had junk at the end. A file
+is now a sequence of 8-byte little-endian words on every int width: with a
+32-bit int a word is written as the int and its sign extension, and a word
+that is not an int is "bad format"; padding after a string is always zero.
+code/libclu/Opt/istream.c is regenerated from it with the patched compiler.
+
+encode and decode: real is written as its 32-bit pattern, sign-extended; a
+char must be 0..255; a negative size of an array or sequence, a record or
+struct with another number of fields, and a oneof or variant tag that names
+no alternative signal not_possible("bad format") instead of failing or
+crashing; errors of the tag are passed on instead of being turned into ok,
+and end_of_file inside a sequence or struct is passed on. The tables of
+field operations made by new_selector.c end with a null entry, which gives
+decode the number of fields.
+---
+ code/libclu/Opt/istream.c      | 1516 +++++++++++++++++++++-----------
+ code/sysasm/Opt/array.c        |    8 +-
+ code/sysasm/Opt/char.c         |    2 +-
+ code/sysasm/Opt/new_selector.c |    3 +-
+ code/sysasm/Opt/oneof.c        |   22 +-
+ code/sysasm/Opt/real.c         |   22 +-
+ code/sysasm/Opt/record.c       |   16 +
+ code/sysasm/Opt/sequence.c     |    5 +
+ code/sysasm/Opt/struct.c       |   17 +
+ code/sysasm/Opt/variant.c      |   22 +-
+ lib/clu/istream.clu            |  194 ++--
+ 11 files changed, 1215 insertions(+), 612 deletions(-)
+
+diff --git a/code/libclu/Opt/istream.c b/code/libclu/Opt/istream.c
+index a3ea3a1..19290f4 100644
+--- a/code/libclu/Opt/istream.c
++++ b/code/libclu/Opt/istream.c
+@@ -4,7 +4,6 @@
+ #include "pclu_err.h"
+ #include "pclu_sys.h"
+ 
+-
+ /**** BEGIN CLUSTER istream ****/
+ 
+ extern errcode boolOPnot();
+@@ -20,14 +19,11 @@ extern errcode oneofOPis_3();
+ extern errcode intOPgt();
+ extern errcode recordOPget_2();
+ extern errcode recordOPget_3();
+-extern errcode recordOPset_3();
+-extern errcode intOPdiv();
+-extern errcode _chanOPgetw();
+-extern errcode recordOPget_4();
+-extern errcode recordOPset_2();
++extern errcode istreamOPfill();
+ extern errcode _chanOPreset();
+-extern errcode _chanOPputw();
+-extern errcode intOPmul();
++extern errcode recordOPset_2();
++extern errcode recordOPset_3();
++extern errcode istreamOPwrite();
+ extern errcode _chanOPget_date();
+ extern errcode _chanOPclose();
+ extern errcode recordOPset_1();
+@@ -35,15 +31,29 @@ extern errcode oneofOPmake_1();
+ extern errcode _chanOPabort();
+ extern errcode oneofOPis_1();
+ extern errcode recordOPequal();
++extern errcode _cluref_size();
++extern errcode intOPdiv();
++extern errcode istreamOPesize();
++extern errcode intOPequal();
++extern errcode _chanOPgetwv();
++extern errcode recordOPget_4();
++extern errcode intOPmul();
++extern errcode _chanOPputw();
+ extern errcode _wordvecOPfetch();
+ extern errcode intOPadd();
+-extern errcode intOPequal();
+ extern errcode _wordvecOPstore();
++extern errcode istreamOPget_elt();
++extern errcode istreamOPper_word();
++extern errcode intOPlt();
++extern errcode intOPge();
++extern errcode istreamOPput_elt();
++extern errcode istreamOPget_word();
++extern errcode istreamOPput_word();
+ extern errcode _cvt();
+ extern errcode _bytevecOPcreate();
+ extern errcode intOPsub();
+-extern errcode intOPlt();
+ extern errcode _wordvecOPmove_w2b();
++extern errcode intOPmod();
+ extern errcode _bytevecOPsize();
+ extern errcode _wordvecOPmove_b2w();
+ CLUREF STR_read;
+@@ -102,9 +112,9 @@ CLUREF *ret_1;
+             }
+         istreamOPopen_own_init = 1;
+     }
+-    enter_proc(29);
++    enter_proc(37);
+ 
+-  LINE(30);
++  LINE(38);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -133,14 +143,14 @@ CLUREF *ret_1;
+     }
+     if (T_1_1.num == true) {
+ 
+-  LINE(31);
++  LINE(39);
+         {
+         elist[0] = STR_bad_040access_040mode;
+         {signal (ERR_not_possible);}}
+         }
+         }/* end if */
+ 
+-  LINE(32);
++  LINE(40);
+     {
+         {CLUREF T_2_1;
+         err = _chanOPopen(f, access, CLU_0, &T_2_1);
+@@ -155,7 +165,7 @@ CLUREF *ret_1;
+             goto ex_0;}
+     end_1:;
+ 
+-  LINE(34);
++  LINE(42);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+@@ -166,14 +176,14 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(36);
++  LINE(44);
+     {
+     CLUREF T_1_1;
+     T_1_1.num = ((access.str->size != STR_read.str->size)? false :
+         !(bcmp(access.str->data, STR_read.str->data, access.str->size)));
+     if (T_1_1.num == true) {
+ 
+-  LINE(37);
++  LINE(45);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -188,7 +198,7 @@ CLUREF *ret_1;
+         }
+     else {
+ 
+-  LINE(41);
++  LINE(49);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -201,7 +211,7 @@ CLUREF *ret_1;
+         }
+         }}/* end if */
+ 
+-  LINE(45);
++  LINE(53);
+     {
+     {
+     CLUREF T_1_1;
+@@ -240,9 +250,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(49);
++    enter_proc(57);
+ 
+-  LINE(50);
++  LINE(58);
+     {
+     {
+     CLUREF T_1_1;
+@@ -278,9 +288,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(53);
++    enter_proc(61);
+ 
+-  LINE(54);
++  LINE(62);
+     {
+     {
+     CLUREF T_1_1;
+@@ -321,9 +331,9 @@ CLUREF *ret_1;
+             }
+         istreamOPempty_own_init = 1;
+     }
+-    enter_proc(57);
++    enter_proc(65);
+ 
+-  LINE(58);
++  LINE(66);
+     {
+     CLUREF T_3_1;
+     T_3_1.num = ist.vec->data[0];
+@@ -333,7 +343,7 @@ CLUREF *ret_1;
+         T_3_2.num = T_3_1.cell->value;
+         rb.num = T_3_2.num;
+ 
+-  LINE(60);
++  LINE(68);
+             {
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+@@ -343,29 +353,15 @@ CLUREF *ret_1;
+             T_4_3.num = (T_4_1.num > T_4_2.num)? true : false;
+             if (T_4_3.num == true) {
+ 
+-  LINE(61);
++  LINE(69);
+                 {
+-                CLUREF T_5_1;
+-                CLUREF T_5_2;
+-                CLUREF T_5_3;
+-                CLUREF T_5_4;
+-                T_5_1.num = rb.vec->data[0];
+-                T_5_2.num = rb.vec->data[3];
+-                err = _chanOPgetw(T_5_1, T_5_2, &T_5_3);
+-                if (err != ERR_ok) goto ex_2;
+-                err = intOPdiv(T_5_3, CLU_8, &T_5_4);
++                err = istreamOPfill(rb);
+                 if (err != ERR_ok) goto ex_2;
+-                rb.vec->data[2]  = T_5_4.num;
+-                }
+-
+-  LINE(62);
+-                {
+-                rb.vec->data[1]  = 1;
+                 }
+                 }
+                 }/* end if */
+ 
+-  LINE(64);
++  LINE(70);
+             {
+             {
+             ret_1->tf = false;
+@@ -375,7 +371,7 @@ CLUREF *ret_1;
+             }
+     default: {
+ 
+-  LINE(66);
++  LINE(72);
+         {
+         elist[0] = STR_cannot_040read_040from_040this_040istream;
+         {signal (ERR_not_possible);}}
+@@ -392,7 +388,7 @@ CLUREF *ret_1;
+         ex_1:
+             if ((err == ERR_end_of_file)) {
+ 
+-  LINE(68);
++  LINE(74);
+                 {
+                 {
+                 ret_1->tf = true;
+@@ -430,9 +426,9 @@ CLUREF ist;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(71);
++    enter_proc(77);
+ 
+-  LINE(72);
++  LINE(78);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -442,7 +438,7 @@ CLUREF ist;
+         T_2_2.num = T_2_1.cell->value;
+         rb.num = T_2_2.num;
+ 
+-  LINE(74);
++  LINE(80);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = rb.vec->data[0];
+@@ -450,12 +446,12 @@ CLUREF ist;
+             if (err != ERR_ok) goto ex_1;
+             }
+ 
+-  LINE(75);
++  LINE(81);
+             {
+             rb.vec->data[1]  = 1;
+             }
+ 
+-  LINE(76);
++  LINE(82);
+             {
+             rb.vec->data[2]  = 0;
+             }
+@@ -466,7 +462,7 @@ CLUREF ist;
+         T_2_3.num = T_2_1.cell->value;
+         wb.num = T_2_3.num;
+ 
+-  LINE(78);
++  LINE(84);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = wb.vec->data[0];
+@@ -474,7 +470,7 @@ CLUREF ist;
+             if (err != ERR_ok) goto ex_1;
+             }
+ 
+-  LINE(79);
++  LINE(85);
+             {
+             wb.vec->data[1]  = 0;
+             }
+@@ -515,9 +511,9 @@ CLUREF ist;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(84);
++    enter_proc(90);
+ 
+-  LINE(85);
++  LINE(91);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -527,25 +523,11 @@ CLUREF ist;
+         T_2_2.num = T_2_1.cell->value;
+         wb.num = T_2_2.num;
+ 
+-  LINE(87);
++  LINE(93);
+             {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            CLUREF T_3_3;
+-            CLUREF T_3_4;
+-            T_3_1.num = wb.vec->data[0];
+-            T_3_2.num = wb.vec->data[2];
+-            T_3_3.num = wb.vec->data[1];
+-            err = intOPmul(CLU_8, T_3_3, &T_3_4);
+-            if (err != ERR_ok) goto ex_1;
+-            err = _chanOPputw(T_3_1, T_3_2, CLU_1, T_3_4, CLU_0);
++            err = istreamOPwrite(wb);
+             if (err != ERR_ok) goto ex_1;
+             }
+-
+-  LINE(88);
+-            {
+-            wb.vec->data[1]  = 0;
+-            }
+             break;
+             }
+     default: {
+@@ -589,9 +571,9 @@ CLUREF *ret_1;
+             }
+         istreamOPget_date_own_init = 1;
+     }
+-    enter_proc(93);
++    enter_proc(98);
+ 
+-  LINE(94);
++  LINE(99);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -601,7 +583,7 @@ CLUREF *ret_1;
+         T_2_2.num = T_2_1.cell->value;
+         rb.num = T_2_2.num;
+ 
+-  LINE(96);
++  LINE(101);
+             {
+             {
+             CLUREF T_3_1;
+@@ -619,7 +601,7 @@ CLUREF *ret_1;
+         T_2_3.num = T_2_1.cell->value;
+         wb.num = T_2_3.num;
+ 
+-  LINE(98);
++  LINE(103);
+             {
+             {
+             CLUREF T_3_1;
+@@ -634,7 +616,7 @@ CLUREF *ret_1;
+             }
+     default: {
+ 
+-  LINE(100);
++  LINE(105);
+         {
+         elist[0] = STR_cannot_040get_040date;
+         {signal (ERR_not_possible);}}
+@@ -677,9 +659,9 @@ CLUREF new_date;
+             }
+         istreamOPset_date_own_init = 1;
+     }
+-    enter_proc(104);
++    enter_proc(109);
+ 
+-  LINE(105);
++  LINE(110);
+     {
+     elist[0] = STR_cannot_040set_040date;
+     {signal (ERR_not_possible);}}
+@@ -708,9 +690,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(108);
++    enter_proc(113);
+ 
+-  LINE(109);
++  LINE(114);
+     {
+     {
+     CLUREF T_1_1;
+@@ -745,9 +727,9 @@ CLUREF ist;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(112);
++    enter_proc(117);
+ 
+-  LINE(113);
++  LINE(118);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -757,7 +739,7 @@ CLUREF ist;
+         T_2_2.num = T_2_1.cell->value;
+         rb.num = T_2_2.num;
+ 
+-  LINE(115);
++  LINE(120);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = rb.vec->data[0];
+@@ -771,27 +753,13 @@ CLUREF ist;
+         T_2_3.num = T_2_1.cell->value;
+         wb.num = T_2_3.num;
+ 
+-  LINE(117);
++  LINE(122);
+             {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            CLUREF T_3_3;
+-            CLUREF T_3_4;
+-            T_3_1.num = wb.vec->data[0];
+-            T_3_2.num = wb.vec->data[2];
+-            T_3_3.num = wb.vec->data[1];
+-            err = intOPmul(CLU_8, T_3_3, &T_3_4);
+-            if (err != ERR_ok) goto ex_1;
+-            err = _chanOPputw(T_3_1, T_3_2, CLU_1, T_3_4, CLU_0);
++            err = istreamOPwrite(wb);
+             if (err != ERR_ok) goto ex_1;
+             }
+ 
+-  LINE(118);
+-            {
+-            wb.vec->data[1]  = 0;
+-            }
+-
+-  LINE(119);
++  LINE(123);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = wb.vec->data[0];
+@@ -811,7 +779,7 @@ CLUREF ist;
+             goto ex_0;}
+     end_1:;
+ 
+-  LINE(122);
++  LINE(126);
+     {
+     CLUREF T_1_1;
+     CellAlloc(1, nil, T_1_1);
+@@ -843,9 +811,9 @@ CLUREF ist;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(125);
++    enter_proc(129);
+ 
+-  LINE(126);
++  LINE(130);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -855,7 +823,7 @@ CLUREF ist;
+         T_2_2.num = T_2_1.cell->value;
+         rb.num = T_2_2.num;
+ 
+-  LINE(128);
++  LINE(132);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = rb.vec->data[0];
+@@ -869,7 +837,7 @@ CLUREF ist;
+         T_2_3.num = T_2_1.cell->value;
+         wb.num = T_2_3.num;
+ 
+-  LINE(130);
++  LINE(134);
+             {
+             CLUREF T_3_1;
+             T_3_1.num = wb.vec->data[0];
+@@ -891,7 +859,7 @@ CLUREF ist;
+             }
+         end_1:;
+ 
+-  LINE(133);
++  LINE(137);
+     {
+     CLUREF T_1_1;
+     CellAlloc(1, nil, T_1_1);
+@@ -922,9 +890,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(136);
++    enter_proc(140);
+ 
+-  LINE(137);
++  LINE(141);
+     {
+     {
+     CLUREF T_1_1;
+@@ -961,9 +929,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(140);
++    enter_proc(144);
+ 
+-  LINE(141);
++  LINE(145);
+     {
+     {
+     CLUREF T_1_1;
+@@ -998,9 +966,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(144);
++    enter_proc(148);
+ 
+-  LINE(145);
++  LINE(149);
+     {
+     {
+     CLUREF T_1_1;
+@@ -1034,9 +1002,9 @@ CLUREF *ret_1;
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(148);
++    enter_proc(152);
+ 
+-  LINE(149);
++  LINE(153);
+     {
+     {
+     ret_1->num = ist.num;
+@@ -1074,9 +1042,9 @@ CLUREF *ret_1;
+             }
+         istreamOPget_chan_own_init = 1;
+     }
+-    enter_proc(154);
++    enter_proc(158);
+ 
+-  LINE(155);
++  LINE(159);
+     {
+     CLUREF T_1_1;
+     T_1_1.num = ist.vec->data[0];
+@@ -1086,7 +1054,7 @@ CLUREF *ret_1;
+         T_1_2.num = T_1_1.cell->value;
+         rb.num = T_1_2.num;
+ 
+-  LINE(157);
++  LINE(161);
+             {
+             {
+             CLUREF T_2_1;
+@@ -1101,7 +1069,7 @@ CLUREF *ret_1;
+         T_1_3.num = T_1_1.cell->value;
+         wb.num = T_1_3.num;
+ 
+-  LINE(159);
++  LINE(163);
+             {
+             {
+             CLUREF T_2_1;
+@@ -1113,7 +1081,7 @@ CLUREF *ret_1;
+             }
+     default: {
+ 
+-  LINE(161);
++  LINE(165);
+         {
+         elist[0] = STR_no_040channel_040attached_040to_040istream;
+         {signal (ERR_not_possible);}}
+@@ -1133,129 +1101,39 @@ CLUREF *ret_1;
+ 
+ /**** END PROCEDURE get_chan ****/
+ 
+-static int istreamOPgeti_own_init = 0;
+ 
+-/**** BEGIN PROCEDURE geti ****/
++/**** BEGIN PROCEDURE esize ****/
+ 
+-errcode istreamOPgeti(ist, ret_1)
+-CLUREF ist;
++errcode istreamOPesize(ret_1)
+ CLUREF *ret_1;
+     {
+     errcode err;
+     errcode ecode2;
+-    CLUREF rb;
+-    CLUREF i;
+-        if (istreamOPgeti_own_init == 0) {
+         if (istream_own_init == 0) {
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-        istreamOPgeti_own_init = 1;
+-    }
+-    enter_proc(165);
++    enter_proc(170);
+ 
+-  LINE(166);
++  LINE(171);
+     {
+-    CLUREF T_3_1;
+-    T_3_1.num = ist.vec->data[0];
+-    switch (T_3_1.cell->tag) {
+-    case 2: 
+-         {CLUREF T_3_2;
+-        T_3_2.num = T_3_1.cell->value;
+-        rb.num = T_3_2.num;
+-
+-  LINE(168);
+-            {
+-            CLUREF T_4_1;
+-            CLUREF T_4_2;
+-            CLUREF T_4_3;
+-            T_4_1.num = rb.vec->data[1];
+-            T_4_2.num = rb.vec->data[2];
+-            T_4_3.num = (T_4_1.num > T_4_2.num)? true : false;
+-            if (T_4_3.num == true) {
+-
+-  LINE(169);
+-                {
+-                CLUREF T_5_1;
+-                CLUREF T_5_2;
+-                CLUREF T_5_3;
+-                CLUREF T_5_4;
+-                T_5_1.num = rb.vec->data[0];
+-                T_5_2.num = rb.vec->data[3];
+-                err = _chanOPgetw(T_5_1, T_5_2, &T_5_3);
+-                if (err != ERR_ok) goto ex_2;
+-                err = intOPdiv(T_5_3, CLU_8, &T_5_4);
+-                if (err != ERR_ok) goto ex_2;
+-                rb.vec->data[2]  = T_5_4.num;
+-                }
+-
+-  LINE(170);
+-                {
+-                rb.vec->data[1]  = 1;
+-                }
+-                }
+-                }/* end if */
+-
+-  LINE(172);
+-            {
+-                {CLUREF T_4_1;
+-                CLUREF T_4_2;
+-                CLUREF T_4_3;
+-                T_4_1.num = rb.vec->data[3];
+-                T_4_2.num = rb.vec->data[1];
+-                if (T_4_2.num < 1 || (T_4_2.num<<2) > (T_4_1.str->size)) {
+-                    err = ERR_bounds;
+-                    goto ex_2;}
+-                T_4_3.num = T_4_1.vec->data[T_4_2.num - 1];
+-                i.num = T_4_3.num;
+-                }
+-                }
+-
+-  LINE(173);
+-            {
+-            CLUREF T_4_1;
+-            CLUREF T_4_2;
+-            T_4_1.num = rb.vec->data[1];
+-            T_4_2.num = T_4_1.num + 1;
+-             if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                 (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_2;}
+-            rb.vec->data[1]  = T_4_2.num;
+-            }
+-
+-  LINE(174);
+-            {
+-            {
+-            ret_1->num = i.num;
+-            }
+-            {signal (ERR_ok);}}
+-            break;
+-            }
+-    default: {
+-
+-  LINE(176);
+-        {
+-        elist[0] = STR_cannot_040read_040from_040this_040istream;
+-        {signal (ERR_not_possible);}}
+-    }
+-    }
++    {
++    CLUREF T_2_1;
++    err = _cluref_size(&T_2_1);
++    if (err != ERR_ok) goto ex_1;
++    ret_1->num = T_2_1.num;
+     }
+-    goto end_2;
+-    ex_2:
+-        if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
+-        else if (err == ERR_not_possible) {signal(ERR_not_possible);}
+-        else {
+-            goto ex_1;}
+-    end_2:;
++    {signal (ERR_ok);}}
+         goto end_1;
+         ex_1:
+-            if ((err == ERR_overflow)) {
++            if (errcmp(err, "ERR_not_applicable")) {
+ 
+-  LINE(178);
++  LINE(172);
+                 {
+-                elist[0] = STR_bad_040format;
+-                {signal (ERR_not_possible);}}
++                {
++                ret_1->num = 8;
++                }
++                {signal (ERR_ok);}}
+             }
+             else {
+                 goto ex_0;
+@@ -1272,106 +1150,34 @@ CLUREF *ret_1;
+         {signal(ERR_failure);}
+     }
+ 
+-/**** END PROCEDURE geti ****/
++/**** END PROCEDURE esize ****/
+ 
+-static int istreamOPputi_own_init = 0;
+ 
+-/**** BEGIN PROCEDURE puti ****/
++/**** BEGIN PROCEDURE per_word ****/
+ 
+-errcode istreamOPputi(ist, i)
+-CLUREF ist;
+-CLUREF i;
++errcode istreamOPper_word(ret_1)
++CLUREF *ret_1;
+     {
+     errcode err;
+     errcode ecode2;
+-    CLUREF wb;
+-        if (istreamOPputi_own_init == 0) {
+         if (istream_own_init == 0) {
+             err = istream_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-        istreamOPputi_own_init = 1;
+-    }
+-    enter_proc(181);
++    enter_proc(176);
+ 
+-  LINE(182);
++  LINE(177);
+     {
+-    CLUREF T_2_1;
+-    T_2_1.num = ist.vec->data[0];
+-    switch (T_2_1.cell->tag) {
+-    case 3: 
+-         {CLUREF T_2_2;
+-        T_2_2.num = T_2_1.cell->value;
+-        wb.num = T_2_2.num;
+-
+-  LINE(184);
+-            {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            CLUREF T_3_3;
+-            T_3_1.num = wb.vec->data[1];
+-            T_3_2.num = 256;
+-            T_3_3.num = (T_3_1.num == T_3_2.num)? true : false;
+-            if (T_3_3.num == true) {
+-
+-  LINE(185);
+-                {
+-                CLUREF T_4_1;
+-                CLUREF T_4_2;
+-                CLUREF T_4_3;
+-                T_4_1.num = wb.vec->data[0];
+-                T_4_2.num = wb.vec->data[2];
+-                T_4_3.num = 2048;
+-                err = _chanOPputw(T_4_1, T_4_2, CLU_1, T_4_3, CLU_0);
+-                if (err != ERR_ok) goto ex_1;
+-                }
+-
+-  LINE(186);
+-                {
+-                wb.vec->data[1]  = 0;
+-                }
+-                }
+-                }/* end if */
+-
+-  LINE(188);
+-            {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            T_3_1.num = wb.vec->data[1];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_1;}
+-            wb.vec->data[1]  = T_3_2.num;
+-            }
+-
+-  LINE(189);
+-            {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            T_3_1.num = wb.vec->data[2];
+-            T_3_2.num = wb.vec->data[1];
+-            err = _wordvecOPstore(T_3_1, T_3_2, i);
+-            if (err != ERR_ok) goto ex_1;
+-            }
+-            break;
+-            }
+-    default: {
+-
+-  LINE(191);
+-        {
+-        elist[0] = STR_cannot_040write_040to_040this_040istream;
+-        {signal (ERR_not_possible);}}
+-    }
+-    }
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    err = istreamOPesize(&T_1_1);
++    if (err != ERR_ok) goto ex_0;
++    err = intOPdiv(CLU_8, T_1_1, &T_1_2);
++    if (err != ERR_ok) goto ex_0;
++    ret_1->num = T_1_2.num;
+     }
+-    goto end_1;
+-    ex_1:
+-        if (err == ERR_not_possible) {signal(ERR_not_possible);}
+-        else {
+-            goto ex_0;}
+-    end_1:;
++    {signal (ERR_ok);}}
+     goto end_0;
+     ex_0:
+         {
+@@ -1379,14 +1185,670 @@ CLUREF i;
+             elist[0] = _pclu_erstr(err);
+             {signal(ERR_failure);}
+         }
+-    end_0: {signal(ERR_ok);}
++    end_0: elist[0].str = no_return_values_STRING;
++        {signal(ERR_failure);}
+     }
+ 
+-/**** END PROCEDURE puti ****/
++/**** END PROCEDURE per_word ****/
+ 
+-static int istreamOPgetbv_own_init = 0;
+ 
+-/**** BEGIN PROCEDURE getbv ****/
++/**** BEGIN PROCEDURE fill ****/
++
++errcode istreamOPfill(rb)
++CLUREF rb;
++    {
++    errcode err;
++    errcode ecode2;
++    CLUREF es;
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++    enter_proc(181);
++
++  LINE(182);
++    {
++        {CLUREF T_1_1;
++        err = istreamOPesize(&T_1_1);
++        if (err != ERR_ok) goto ex_0;
++        es.num = T_1_1.num;
++        }
++        }
++
++  LINE(183);
++    {
++    rb.vec->data[2]  = 0;
++    }
++
++  LINE(184);
++    for (;;) {
++        CLUREF T_2_1;
++        CLUREF T_2_2;
++        T_2_1.num = rb.vec->data[2];
++        T_2_2.num = (T_2_1.num == 0)? true : false;
++        if (T_2_2.num != true) { break; }
++
++  LINE(185);
++        {
++        CLUREF T_3_1;
++        CLUREF T_3_2;
++        CLUREF T_3_3;
++        CLUREF T_3_4;
++        CLUREF T_3_5;
++        CLUREF T_3_6;
++        T_3_1.num = rb.vec->data[0];
++        T_3_2.num = rb.vec->data[3];
++        T_3_3.num = 256;
++        err = intOPmul(es, T_3_3, &T_3_4);
++        if (err != ERR_ok) goto ex_1;
++        err = _chanOPgetwv(T_3_1, T_3_2, CLU_1, T_3_4, &T_3_5);
++        if (err != ERR_ok) goto ex_1;
++        err = intOPdiv(T_3_5, es, &T_3_6);
++        if (err != ERR_ok) goto ex_1;
++        rb.vec->data[2]  = T_3_6.num;
++        }
++        }
++        end_while_1:;
++    goto end_1;
++    ex_1:
++        if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
++        else if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++
++  LINE(187);
++    {
++    rb.vec->data[1]  = 1;
++    }
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: {signal(ERR_ok);}
++    }
++
++/**** END PROCEDURE fill ****/
++
++
++/**** BEGIN PROCEDURE write ****/
++
++errcode istreamOPwrite(wb)
++CLUREF wb;
++    {
++    errcode err;
++    errcode ecode2;
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++    enter_proc(191);
++
++  LINE(192);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    T_1_1.num = wb.vec->data[1];
++    T_1_2.num = (T_1_1.num > 0)? true : false;
++    if (T_1_2.num == true) {
++
++  LINE(193);
++        {
++        CLUREF T_3_1;
++        CLUREF T_3_2;
++        CLUREF T_3_3;
++        CLUREF T_3_4;
++        CLUREF T_3_5;
++        T_3_1.num = wb.vec->data[0];
++        T_3_2.num = wb.vec->data[2];
++        err = istreamOPesize(&T_3_3);
++        if (err != ERR_ok) goto ex_1;
++        T_3_4.num = wb.vec->data[1];
++        err = intOPmul(T_3_3, T_3_4, &T_3_5);
++        if (err != ERR_ok) goto ex_1;
++        err = _chanOPputw(T_3_1, T_3_2, CLU_1, T_3_5, CLU_0);
++        if (err != ERR_ok) goto ex_1;
++        }
++        goto end_1;
++        ex_1:
++            if (err == ERR_not_possible) {signal(ERR_not_possible);}
++            else {
++                goto ex_0;}
++        end_1:;
++
++  LINE(195);
++        {
++        wb.vec->data[1]  = 0;
++        }
++        }
++        }/* end if */
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: {signal(ERR_ok);}
++    }
++
++/**** END PROCEDURE write ****/
++
++static int istreamOPget_elt_own_init = 0;
++
++/**** BEGIN PROCEDURE get_elt ****/
++
++errcode istreamOPget_elt(rb, ret_1)
++CLUREF rb;
++CLUREF *ret_1;
++    {
++    errcode err;
++    errcode ecode2;
++    CLUREF i;
++        if (istreamOPget_elt_own_init == 0) {
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++        istreamOPget_elt_own_init = 1;
++    }
++    enter_proc(199);
++
++  LINE(200);
++    {
++    CLUREF T_2_1;
++    CLUREF T_2_2;
++    CLUREF T_2_3;
++    T_2_1.num = rb.vec->data[1];
++    T_2_2.num = rb.vec->data[2];
++    T_2_3.num = (T_2_1.num > T_2_2.num)? true : false;
++    if (T_2_3.num == true) {
++
++  LINE(201);
++        {
++        err = istreamOPfill(rb);
++        if (err != ERR_ok) goto ex_1;
++        }
++        }
++        }/* end if */
++    goto end_1;
++    ex_1:
++        if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
++        else if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++
++  LINE(203);
++    {
++        {CLUREF T_2_1;
++        CLUREF T_2_2;
++        CLUREF T_2_3;
++        T_2_1.num = rb.vec->data[3];
++        T_2_2.num = rb.vec->data[1];
++        if (T_2_2.num < 1 || (T_2_2.num<<2) > (T_2_1.str->size)) {
++            err = ERR_bounds;
++            goto ex_2;}
++        T_2_3.num = T_2_1.vec->data[T_2_2.num - 1];
++        i.num = T_2_3.num;
++        }
++        }
++        goto end_2;
++        ex_2:
++            if ((err == ERR_overflow)) {
++
++  LINE(204);
++                {
++                elist[0] = STR_bad_040format;
++                {signal (ERR_not_possible);}}
++            }
++            else {
++                goto ex_0;
++            }
++        end_2:;
++
++  LINE(205);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    T_1_1.num = rb.vec->data[1];
++    if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
++        err = ERR_overflow;
++        goto ex_0;}
++    rb.vec->data[1]  = T_1_2.num;
++    }
++
++  LINE(206);
++    {
++    {
++    ret_1->num = i.num;
++    }
++    {signal (ERR_ok);}}
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: elist[0].str = no_return_values_STRING;
++        {signal(ERR_failure);}
++    }
++
++/**** END PROCEDURE get_elt ****/
++
++
++/**** BEGIN PROCEDURE put_elt ****/
++
++errcode istreamOPput_elt(wb, i)
++CLUREF wb;
++CLUREF i;
++    {
++    errcode err;
++    errcode ecode2;
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++    enter_proc(209);
++
++  LINE(210);
++    {
++    CLUREF T_2_1;
++    CLUREF T_2_2;
++    CLUREF T_2_3;
++    T_2_1.num = wb.vec->data[1];
++    T_2_2.num = 256;
++    T_2_3.num = (T_2_1.num == T_2_2.num)? true : false;
++    if (T_2_3.num == true) {
++
++  LINE(211);
++        {
++        err = istreamOPwrite(wb);
++        if (err != ERR_ok) goto ex_1;
++        }
++        }
++        }/* end if */
++    goto end_1;
++    ex_1:
++        if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++
++  LINE(213);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    T_1_1.num = wb.vec->data[1];
++    if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
++        err = ERR_overflow;
++        goto ex_0;}
++    wb.vec->data[1]  = T_1_2.num;
++    }
++
++  LINE(214);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    T_1_1.num = wb.vec->data[2];
++    T_1_2.num = wb.vec->data[1];
++    err = _wordvecOPstore(T_1_1, T_1_2, i);
++    if (err != ERR_ok) goto ex_0;
++    }
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: {signal(ERR_ok);}
++    }
++
++/**** END PROCEDURE put_elt ****/
++
++static int istreamOPget_word_own_init = 0;
++
++/**** BEGIN PROCEDURE get_word ****/
++
++errcode istreamOPget_word(rb, ret_1)
++CLUREF rb;
++CLUREF *ret_1;
++    {
++    errcode err;
++    errcode ecode2;
++    CLUREF i;
++    CLUREF high;
++        if (istreamOPget_word_own_init == 0) {
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++        istreamOPget_word_own_init = 1;
++    }
++    enter_proc(217);
++
++  LINE(218);
++    {
++        {CLUREF T_2_1;
++        err = istreamOPget_elt(rb, &T_2_1);
++        if (err != ERR_ok) goto ex_1;
++        i.num = T_2_1.num;
++        }
++        }
++    goto end_1;
++    ex_1:
++        if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
++        else if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++
++  LINE(220);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    err = istreamOPper_word(&T_1_1);
++    if (err != ERR_ok) goto ex_0;
++    T_1_2.num = (T_1_1.num == 2)? true : false;
++    if (T_1_2.num == true) {
++
++  LINE(221);
++        {
++            {CLUREF T_3_1;
++            err = istreamOPget_elt(rb, &T_3_1);
++            if (err != ERR_ok) goto ex_2;
++            high.num = T_3_1.num;
++            }
++            }
++        goto end_2;
++        ex_2:
++            if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
++            else if (err == ERR_not_possible) {signal(ERR_not_possible);}
++            else {
++                goto ex_0;}
++        end_2:;
++
++  LINE(223);
++        {
++        CLUREF T_2_1;
++        CLUREF T_2_2;
++        CLUREF T_2_3;
++        CLUREF T_2_4;
++        CLUREF T_2_5;
++        CLUREF T_2_6;
++        CLUREF T_2_7;
++        CLUREF T_2_8;
++        CLUREF T_2_9;
++        CLUREF T_2_10;
++        T_2_3.num = (i.num < 0)? true : false;
++        T_2_2.num = T_2_3.num;
++        if (T_2_3.num) {
++            T_2_4.num = -1;
++            T_2_5.num = (high.num == T_2_4.num)? true : false;
++            T_2_6.num = T_2_5.num ^ 1;
++            T_2_2.num = T_2_6.num;
++        }
++        T_2_1.num = T_2_2.num;
++        if (!T_2_2.num) {
++            T_2_8.num = (i.num >= 0)? true : false;
++            T_2_7.num = T_2_8.num;
++            if (T_2_8.num) {
++                T_2_9.num = (high.num == 0)? true : false;
++                T_2_10.num = T_2_9.num ^ 1;
++                T_2_7.num = T_2_10.num;
++            }
++            T_2_1.num = T_2_7.num;
++        }
++        if (T_2_1.num == true) {
++
++  LINE(224);
++            {
++            elist[0] = STR_bad_040format;
++            {signal (ERR_not_possible);}}
++            }
++            }/* end if */
++        }
++        }/* end if */
++
++  LINE(226);
++    {
++    {
++    ret_1->num = i.num;
++    }
++    {signal (ERR_ok);}}
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: elist[0].str = no_return_values_STRING;
++        {signal(ERR_failure);}
++    }
++
++/**** END PROCEDURE get_word ****/
++
++
++/**** BEGIN PROCEDURE put_word ****/
++
++errcode istreamOPput_word(wb, i)
++CLUREF wb;
++CLUREF i;
++    {
++    errcode err;
++    errcode ecode2;
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++    enter_proc(229);
++
++  LINE(230);
++    {
++    err = istreamOPput_elt(wb, i);
++    if (err != ERR_ok) goto ex_1;
++    }
++    goto end_1;
++    ex_1:
++        if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++
++  LINE(232);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    err = istreamOPper_word(&T_1_1);
++    if (err != ERR_ok) goto ex_0;
++    T_1_2.num = (T_1_1.num == 2)? true : false;
++    if (T_1_2.num == true) {
++
++  LINE(233);
++        {
++        CLUREF T_3_1;
++        T_3_1.num = (i.num < 0)? true : false;
++        if (T_3_1.num == true) {
++
++  LINE(234);
++            {
++            CLUREF T_4_1;
++            T_4_1.num = -1;
++            err = istreamOPput_elt(wb, T_4_1);
++            if (err != ERR_ok) goto ex_2;
++            }
++            }
++        else {
++
++  LINE(235);
++            {
++            err = istreamOPput_elt(wb, CLU_0);
++            if (err != ERR_ok) goto ex_2;
++            }
++            }}/* end if */
++        goto end_2;
++        ex_2:
++            if (err == ERR_not_possible) {signal(ERR_not_possible);}
++            else {
++                goto ex_0;}
++        end_2:;
++        }
++        }/* end if */
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: {signal(ERR_ok);}
++    }
++
++/**** END PROCEDURE put_word ****/
++
++static int istreamOPgeti_own_init = 0;
++
++/**** BEGIN PROCEDURE geti ****/
++
++errcode istreamOPgeti(ist, ret_1)
++CLUREF ist;
++CLUREF *ret_1;
++    {
++    errcode err;
++    errcode ecode2;
++    CLUREF rb;
++        if (istreamOPgeti_own_init == 0) {
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++        istreamOPgeti_own_init = 1;
++    }
++    enter_proc(240);
++
++  LINE(241);
++    {
++    CLUREF T_2_1;
++    T_2_1.num = ist.vec->data[0];
++    switch (T_2_1.cell->tag) {
++    case 2: 
++         {CLUREF T_2_2;
++        T_2_2.num = T_2_1.cell->value;
++        rb.num = T_2_2.num;
++
++  LINE(243);
++            {
++            {
++            CLUREF T_3_1;
++            err = istreamOPget_word(rb, &T_3_1);
++            if (err != ERR_ok) goto ex_1;
++            ret_1->num = T_3_1.num;
++            }
++            {signal (ERR_ok);}}
++            break;
++            }
++    default: {
++
++  LINE(245);
++        {
++        elist[0] = STR_cannot_040read_040from_040this_040istream;
++        {signal (ERR_not_possible);}}
++    }
++    }
++    }
++    goto end_1;
++    ex_1:
++        if (err == ERR_end_of_file) {signal(ERR_end_of_file);}
++        else if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: elist[0].str = no_return_values_STRING;
++        {signal(ERR_failure);}
++    }
++
++/**** END PROCEDURE geti ****/
++
++static int istreamOPputi_own_init = 0;
++
++/**** BEGIN PROCEDURE puti ****/
++
++errcode istreamOPputi(ist, i)
++CLUREF ist;
++CLUREF i;
++    {
++    errcode err;
++    errcode ecode2;
++    CLUREF wb;
++        if (istreamOPputi_own_init == 0) {
++        if (istream_own_init == 0) {
++            err = istream_own_init_proc();
++            if (err != ERR_ok) goto ex_0;
++            }
++        istreamOPputi_own_init = 1;
++    }
++    enter_proc(249);
++
++  LINE(250);
++    {
++    CLUREF T_2_1;
++    T_2_1.num = ist.vec->data[0];
++    switch (T_2_1.cell->tag) {
++    case 3: 
++         {CLUREF T_2_2;
++        T_2_2.num = T_2_1.cell->value;
++        wb.num = T_2_2.num;
++
++  LINE(252);
++            {
++            err = istreamOPput_word(wb, i);
++            if (err != ERR_ok) goto ex_1;
++            }
++            break;
++            }
++    default: {
++
++  LINE(254);
++        {
++        elist[0] = STR_cannot_040write_040to_040this_040istream;
++        {signal (ERR_not_possible);}}
++    }
++    }
++    }
++    goto end_1;
++    ex_1:
++        if (err == ERR_not_possible) {signal(ERR_not_possible);}
++        else {
++            goto ex_0;}
++    end_1:;
++    goto end_0;
++    ex_0:
++        {
++            if (err == ERR_failure) {signal(ERR_failure);}
++            elist[0] = _pclu_erstr(err);
++            {signal(ERR_failure);}
++        }
++    end_0: {signal(ERR_ok);}
++    }
++
++/**** END PROCEDURE puti ****/
++
++static int istreamOPgetbv_own_init = 0;
++
++/**** BEGIN PROCEDURE getbv ****/
+ 
+ errcode istreamOPgetbv(ist, ret_1)
+ CLUREF ist;
+@@ -1397,9 +1859,12 @@ CLUREF *ret_1;
+     CLUREF rb;
+     CLUREF z;
+     CLUREF bvec;
++    CLUREF es;
+     CLUREF i;
++    CLUREF used;
+     CLUREF bidx;
+     CLUREF cnt;
++    CLUREF n;
+         if (istreamOPgetbv_own_init == 0) {
+         if (istream_own_init == 0) {
+             err = istream_own_init_proc();
+@@ -1407,9 +1872,9 @@ CLUREF *ret_1;
+             }
+         istreamOPgetbv_own_init = 1;
+     }
+-    enter_proc(195);
++    enter_proc(258);
+ 
+-  LINE(197);
++  LINE(260);
+     {
+     CLUREF T_3_1;
+     T_3_1.num = ist.vec->data[0];
+@@ -1419,73 +1884,35 @@ CLUREF *ret_1;
+         T_3_2.num = T_3_1.cell->value;
+         rb.num = T_3_2.num;
+ 
+-  LINE(199);
+-            {
+-            CLUREF T_4_1;
+-            CLUREF T_4_2;
+-            CLUREF T_4_3;
+-            T_4_1.num = rb.vec->data[1];
+-            T_4_2.num = rb.vec->data[2];
+-            T_4_3.num = (T_4_1.num > T_4_2.num)? true : false;
+-            if (T_4_3.num == true) {
+-
+-  LINE(200);
+-                {
+-                CLUREF T_5_1;
+-                CLUREF T_5_2;
+-                CLUREF T_5_3;
+-                CLUREF T_5_4;
+-                T_5_1.num = rb.vec->data[0];
+-                T_5_2.num = rb.vec->data[3];
+-                err = _chanOPgetw(T_5_1, T_5_2, &T_5_3);
+-                if (err != ERR_ok) goto ex_2;
+-                err = intOPdiv(T_5_3, CLU_8, &T_5_4);
+-                if (err != ERR_ok) goto ex_2;
+-                rb.vec->data[2]  = T_5_4.num;
+-                }
+-
+-  LINE(201);
+-                {
+-                rb.vec->data[1]  = 1;
+-                }
+-                }
+-                }/* end if */
+-
+-  LINE(203);
++  LINE(262);
+             {
+                 {CLUREF T_4_1;
+-                CLUREF T_4_2;
+-                CLUREF T_4_3;
+-                T_4_1.num = rb.vec->data[3];
+-                T_4_2.num = rb.vec->data[1];
+-                if (T_4_2.num < 1 || (T_4_2.num<<2) > (T_4_1.str->size)) {
+-                    err = ERR_bounds;
+-                    goto ex_2;}
+-                T_4_3.num = T_4_1.vec->data[T_4_2.num - 1];
+-                z.num = T_4_3.num;
++                err = istreamOPget_word(rb, &T_4_1);
++                if (err != ERR_ok) goto ex_2;
++                z.num = T_4_1.num;
+                 }
+                 }
+ 
+-  LINE(204);
++  LINE(263);
+             {
+             CLUREF T_4_1;
+-            CLUREF T_4_2;
+-            T_4_1.num = rb.vec->data[1];
+-            T_4_2.num = T_4_1.num + 1;
+-             if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                 (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_2;}
+-            rb.vec->data[1]  = T_4_2.num;
+-            }
++            T_4_1.num = (z.num < 0)? true : false;
++            if (T_4_1.num == true) {
+ 
+-  LINE(205);
++  LINE(264);
++                {
++                elist[0] = STR_bad_040format;
++                {signal (ERR_not_possible);}}
++                }
++                }/* end if */
++
++  LINE(265);
+             {
+             CLUREF T_4_1;
+             T_4_1.num = (z.num == 0)? true : false;
+             if (T_4_1.num == true) {
+ 
+-  LINE(206);
++  LINE(266);
+                 {
+                 {
+                 CLUREF T_5_1;
+@@ -1496,7 +1923,7 @@ CLUREF *ret_1;
+                 }
+                 }/* end if */
+ 
+-  LINE(207);
++  LINE(267);
+             {
+                 {CLUREF T_4_1;
+                 err = _bytevecOPcreate(z, &T_4_1);
+@@ -1505,19 +1932,34 @@ CLUREF *ret_1;
+                 }
+                 }
+ 
+-  LINE(208);
++  LINE(268);
++            {
++                {CLUREF T_4_1;
++                err = istreamOPesize(&T_4_1);
++                if (err != ERR_ok) goto ex_2;
++                es.num = T_4_1.num;
++                }
++                }
++
++  LINE(269);
+             {
+                 {i.num = 1;
+                 }
+                 }
+ 
+-  LINE(209);
++  LINE(270);
++            {
++                {used.num = 0;
++                }
++                }
++
++  LINE(271);
+             for (;;) {
+                 CLUREF T_4_1;
+                 T_4_1.num = (z.num > 0)? true : false;
+                 if (T_4_1.num != true) { break; }
+ 
+-  LINE(210);
++  LINE(272);
+                 {
+                 CLUREF T_5_1;
+                 CLUREF T_5_2;
+@@ -1527,136 +1969,150 @@ CLUREF *ret_1;
+                 T_5_3.num = (T_5_1.num > T_5_2.num)? true : false;
+                 if (T_5_3.num == true) {
+ 
+-  LINE(211);
++  LINE(273);
+                     {
+-                    CLUREF T_6_1;
+-                    CLUREF T_6_2;
+-                    CLUREF T_6_3;
+-                    CLUREF T_6_4;
+-                    T_6_1.num = rb.vec->data[0];
+-                    T_6_2.num = rb.vec->data[3];
+-                    err = _chanOPgetw(T_6_1, T_6_2, &T_6_3);
+-                    if (err != ERR_ok) goto ex_2;
+-                    err = intOPdiv(T_6_3, CLU_8, &T_6_4);
++                    err = istreamOPfill(rb);
+                     if (err != ERR_ok) goto ex_2;
+-                    rb.vec->data[2]  = T_6_4.num;
+-                    }
+-
+-  LINE(212);
+-                    {
+-                    rb.vec->data[1]  = 1;
+                     }
+                     }
+                     }/* end if */
+ 
+-  LINE(214);
++  LINE(274);
+                 {
+                     {CLUREF T_5_1;
+                     CLUREF T_5_2;
+                     CLUREF T_5_3;
+                     T_5_1.num = rb.vec->data[1];
+-                    T_5_2.num = T_5_1.num - 1;
+-                     if ((T_5_2.num >= 0 && T_5_1.num < 0 && (-1) < 0) || 
+-                         (T_5_2.num <= 0 && T_5_1.num > 0 && (-1) > 0)) {
++                    if (__builtin_sub_overflow(T_5_1.num, 1, &T_5_2.num)) {
+                         err = ERR_overflow;
+                         goto ex_2;}
+-                    err = intOPmul(T_5_2, CLU_8, &T_5_3);
++                    err = intOPmul(T_5_2, es, &T_5_3);
+                     if (err != ERR_ok) goto ex_2;
+                     bidx.num = T_5_3.num;
+                     }
+                     }
+ 
+-  LINE(215);
++  LINE(275);
+                 {
+                     {CLUREF T_5_1;
+                     CLUREF T_5_2;
+                     CLUREF T_5_3;
+                     T_5_1.num = rb.vec->data[2];
+-                    err = intOPmul(T_5_1, CLU_8, &T_5_2);
++                    err = intOPmul(T_5_1, es, &T_5_2);
+                     if (err != ERR_ok) goto ex_2;
+-                    T_5_3.num = T_5_2.num - bidx.num;
+-                     if ((T_5_3.num >= 0 && T_5_2.num < 0 && (-bidx.num) < 0) || 
+-                         (T_5_3.num <= 0 && T_5_2.num > 0 && (-bidx.num) > 0)) {
++                    if (__builtin_sub_overflow(T_5_2.num, bidx.num, &T_5_3.num)) {
+                         err = ERR_overflow;
+                         goto ex_2;}
+                     cnt.num = T_5_3.num;
+                     }
+                     }
+ 
+-  LINE(216);
++  LINE(276);
+                 {
+                 CLUREF T_5_1;
+                 T_5_1.num = (z.num < cnt.num)? true : false;
+                 if (T_5_1.num == true) {
+ 
+-  LINE(217);
++  LINE(277);
+                     {
+                     cnt.num = z.num;
+                     }
+                     }
+                     }/* end if */
+ 
+-  LINE(218);
++  LINE(278);
+                 {
+                 CLUREF T_5_1;
+                 CLUREF T_5_2;
+                 T_5_1.num = rb.vec->data[3];
+-                T_5_2.num = bidx.num + 1;
+-                 if ((T_5_2.num > 0 && bidx.num < 0 && 1 < 0) || 
+-                     (T_5_2.num < 0 && bidx.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(bidx.num, 1, &T_5_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+                 err = _wordvecOPmove_w2b(T_5_1, T_5_2, bvec, i, cnt);
+                 if (err != ERR_ok) goto ex_2;
+                 }
+ 
+-  LINE(219);
++  LINE(279);
++                {
++                    {CLUREF T_5_1;
++                    CLUREF T_5_2;
++                    CLUREF T_5_3;
++                    if (__builtin_add_overflow(cnt.num, es.num, &T_5_1.num)) {
++                        err = ERR_overflow;
++                        goto ex_2;}
++                    if (__builtin_sub_overflow(T_5_1.num, 1, &T_5_2.num)) {
++                        err = ERR_overflow;
++                        goto ex_2;}
++                    err = intOPdiv(T_5_2, es, &T_5_3);
++                    if (err != ERR_ok) goto ex_2;
++                    n.num = T_5_3.num;
++                    }
++                    }
++
++  LINE(280);
+                 {
+                 CLUREF T_5_1;
+-                T_5_1.num = z.num - cnt.num;
+-                 if ((T_5_1.num >= 0 && z.num < 0 && (-cnt.num) < 0) || 
+-                     (T_5_1.num <= 0 && z.num > 0 && (-cnt.num) > 0)) {
++                if (__builtin_sub_overflow(z.num, cnt.num, &T_5_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+                 z.num = T_5_1.num;
+                 }
+ 
+-  LINE(220);
++  LINE(281);
+                 {
+                 CLUREF T_5_1;
+-                T_5_1.num = i.num + cnt.num;
+-                 if ((T_5_1.num > 0 && i.num < 0 && cnt.num < 0) || 
+-                     (T_5_1.num < 0 && i.num > 0 && cnt.num > 0)) {
++                if (__builtin_add_overflow(i.num, cnt.num, &T_5_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+                 i.num = T_5_1.num;
+                 }
+ 
+-  LINE(221);
++  LINE(282);
+                 {
+                 CLUREF T_5_1;
+                 CLUREF T_5_2;
+-                CLUREF T_5_3;
+-                CLUREF T_5_4;
+                 T_5_1.num = rb.vec->data[1];
+-                T_5_2.num = cnt.num + 7;
+-                 if ((T_5_2.num > 0 && cnt.num < 0 && 7 < 0) || 
+-                     (T_5_2.num < 0 && cnt.num > 0 && 7 > 0)) {
++                if (__builtin_add_overflow(T_5_1.num, n.num, &T_5_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+-                err = intOPdiv(T_5_2, CLU_8, &T_5_3);
+-                if (err != ERR_ok) goto ex_2;
+-                T_5_4.num = T_5_1.num + T_5_3.num;
+-                 if ((T_5_4.num > 0 && T_5_1.num < 0 && T_5_3.num < 0) || 
+-                     (T_5_4.num < 0 && T_5_1.num > 0 && T_5_3.num > 0)) {
++                rb.vec->data[1]  = T_5_2.num;
++                }
++
++  LINE(283);
++                {
++                CLUREF T_5_1;
++                if (__builtin_add_overflow(used.num, n.num, &T_5_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+-                rb.vec->data[1]  = T_5_4.num;
++                used.num = T_5_1.num;
+                 }
+                 }
+                 end_while_1:;
+ 
+-  LINE(223);
++  LINE(286);
++            {
++            CLUREF T_4_1;
++            CLUREF T_4_2;
++            CLUREF T_4_3;
++            CLUREF T_4_4;
++            err = istreamOPper_word(&T_4_1);
++            if (err != ERR_ok) goto ex_2;
++            err = intOPmod(used, T_4_1, &T_4_2);
++            if (err != ERR_ok) goto ex_2;
++            T_4_3.num = (T_4_2.num == 0)? true : false;
++            T_4_4.num = T_4_3.num ^ 1;
++            if (T_4_4.num == true) {
++
++  LINE(287);
++                {
++                CLUREF T_5_1;
++                err = istreamOPget_elt(rb, &T_5_1);
++                if (err != ERR_ok) goto ex_2;
++                }
++                }
++                }/* end if */
++
++  LINE(288);
+             {
+             {
+             ret_1->num = bvec.num;
+@@ -1666,7 +2122,7 @@ CLUREF *ret_1;
+             }
+     default: {
+ 
+-  LINE(225);
++  LINE(290);
+         {
+         elist[0] = STR_cannot_040read_040from_040this_040istream;
+         {signal (ERR_not_possible);}}
+@@ -1682,10 +2138,9 @@ CLUREF *ret_1;
+     end_2:;
+         goto end_1;
+         ex_1:
+-            if ((err == ERR_overflow)
+-             || (err == ERR_toobig)) {
++            if ((err == ERR_toobig)) {
+ 
+-  LINE(227);
++  LINE(292);
+                 {
+                 elist[0] = STR_bad_040format;
+                 {signal (ERR_not_possible);}}
+@@ -1719,9 +2174,11 @@ CLUREF bvec;
+     errcode ecode2;
+     CLUREF wb;
+     CLUREF z;
++    CLUREF es;
+     CLUREF i;
+     CLUREF bidx;
+     CLUREF cnt;
++    CLUREF n;
+         if (istreamOPputbv_own_init == 0) {
+         if (istream_own_init == 0) {
+             err = istream_own_init_proc();
+@@ -1729,9 +2186,9 @@ CLUREF bvec;
+             }
+         istreamOPputbv_own_init = 1;
+     }
+-    enter_proc(231);
++    enter_proc(295);
+ 
+-  LINE(232);
++  LINE(296);
+     {
+     CLUREF T_2_1;
+     T_2_1.num = ist.vec->data[0];
+@@ -1741,7 +2198,7 @@ CLUREF bvec;
+         T_2_2.num = T_2_1.cell->value;
+         wb.num = T_2_2.num;
+ 
+-  LINE(234);
++  LINE(298);
+             {
+                 {CLUREF T_3_1;
+                 err = _bytevecOPsize(bvec, &T_3_1);
+@@ -1750,71 +2207,34 @@ CLUREF bvec;
+                 }
+                 }
+ 
+-  LINE(235);
++  LINE(299);
+             {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            CLUREF T_3_3;
+-            T_3_1.num = wb.vec->data[1];
+-            T_3_2.num = 256;
+-            T_3_3.num = (T_3_1.num == T_3_2.num)? true : false;
+-            if (T_3_3.num == true) {
++            err = istreamOPput_word(wb, z);
++            if (err != ERR_ok) goto ex_1;
++            }
+ 
+-  LINE(236);
+-                {
+-                CLUREF T_4_1;
+-                CLUREF T_4_2;
+-                CLUREF T_4_3;
+-                T_4_1.num = wb.vec->data[0];
+-                T_4_2.num = wb.vec->data[2];
+-                T_4_3.num = 2048;
+-                err = _chanOPputw(T_4_1, T_4_2, CLU_1, T_4_3, CLU_0);
++  LINE(300);
++            {
++                {CLUREF T_3_1;
++                err = istreamOPesize(&T_3_1);
+                 if (err != ERR_ok) goto ex_1;
++                es.num = T_3_1.num;
+                 }
+-
+-  LINE(237);
+-                {
+-                wb.vec->data[1]  = 0;
+                 }
+-                }
+-                }/* end if */
+ 
+-  LINE(239);
+-            {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            T_3_1.num = wb.vec->data[1];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_1;}
+-            wb.vec->data[1]  = T_3_2.num;
+-            }
+-
+-  LINE(240);
+-            {
+-            CLUREF T_3_1;
+-            CLUREF T_3_2;
+-            T_3_1.num = wb.vec->data[2];
+-            T_3_2.num = wb.vec->data[1];
+-            err = _wordvecOPstore(T_3_1, T_3_2, z);
+-            if (err != ERR_ok) goto ex_1;
+-            }
+-
+-  LINE(241);
++  LINE(301);
+             {
+                 {i.num = 1;
+                 }
+                 }
+ 
+-  LINE(242);
++  LINE(302);
+             for (;;) {
+                 CLUREF T_3_1;
+                 T_3_1.num = (z.num > 0)? true : false;
+                 if (T_3_1.num != true) { break; }
+ 
+-  LINE(243);
++  LINE(303);
+                 {
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+@@ -1824,127 +2244,155 @@ CLUREF bvec;
+                 T_4_3.num = (T_4_1.num == T_4_2.num)? true : false;
+                 if (T_4_3.num == true) {
+ 
+-  LINE(244);
++  LINE(304);
+                     {
+-                    CLUREF T_5_1;
+-                    CLUREF T_5_2;
+-                    CLUREF T_5_3;
+-                    T_5_1.num = wb.vec->data[0];
+-                    T_5_2.num = wb.vec->data[2];
+-                    T_5_3.num = 2048;
+-                    err = _chanOPputw(T_5_1, T_5_2, CLU_1, T_5_3, CLU_0);
++                    err = istreamOPwrite(wb);
+                     if (err != ERR_ok) goto ex_1;
+                     }
+-
+-  LINE(245);
+-                    {
+-                    wb.vec->data[1]  = 0;
+-                    }
+                     }
+                     }/* end if */
+ 
+-  LINE(247);
++  LINE(305);
+                 {
+                     {CLUREF T_4_1;
+                     CLUREF T_4_2;
+                     T_4_1.num = wb.vec->data[1];
+-                    err = intOPmul(T_4_1, CLU_8, &T_4_2);
++                    err = intOPmul(T_4_1, es, &T_4_2);
+                     if (err != ERR_ok) goto ex_1;
+                     bidx.num = T_4_2.num;
+                     }
+                     }
+ 
+-  LINE(248);
++  LINE(306);
+                 {
+                     {CLUREF T_4_1;
+                     CLUREF T_4_2;
+-                    T_4_1.num = 2048;
+-                    T_4_2.num = T_4_1.num - bidx.num;
+-                     if ((T_4_2.num >= 0 && T_4_1.num < 0 && (-bidx.num) < 0) || 
+-                         (T_4_2.num <= 0 && T_4_1.num > 0 && (-bidx.num) > 0)) {
++                    CLUREF T_4_3;
++                    T_4_1.num = 256;
++                    err = intOPmul(T_4_1, es, &T_4_2);
++                    if (err != ERR_ok) goto ex_1;
++                    if (__builtin_sub_overflow(T_4_2.num, bidx.num, &T_4_3.num)) {
+                         err = ERR_overflow;
+                         goto ex_1;}
+-                    cnt.num = T_4_2.num;
++                    cnt.num = T_4_3.num;
+                     }
+                     }
+ 
+-  LINE(249);
++  LINE(307);
+                 {
+                 CLUREF T_4_1;
+                 T_4_1.num = (z.num < cnt.num)? true : false;
+                 if (T_4_1.num == true) {
+ 
+-  LINE(250);
++  LINE(308);
+                     {
+                     cnt.num = z.num;
+                     }
+                     }
+                     }/* end if */
+ 
+-  LINE(251);
++  LINE(309);
++                {
++                    {CLUREF T_4_1;
++                    CLUREF T_4_2;
++                    CLUREF T_4_3;
++                    if (__builtin_add_overflow(cnt.num, es.num, &T_4_1.num)) {
++                        err = ERR_overflow;
++                        goto ex_1;}
++                    if (__builtin_sub_overflow(T_4_1.num, 1, &T_4_2.num)) {
++                        err = ERR_overflow;
++                        goto ex_1;}
++                    err = intOPdiv(T_4_2, es, &T_4_3);
++                    if (err != ERR_ok) goto ex_1;
++                    n.num = T_4_3.num;
++                    }
++                    }
++
++  LINE(311);
++                {
++                CLUREF T_4_1;
++                CLUREF T_4_2;
++                CLUREF T_4_3;
++                T_4_1.num = wb.vec->data[2];
++                T_4_2.num = wb.vec->data[1];
++                if (__builtin_add_overflow(T_4_2.num, n.num, &T_4_3.num)) {
++                    err = ERR_overflow;
++                    goto ex_1;}
++                err = _wordvecOPstore(T_4_1, T_4_3, CLU_0);
++                if (err != ERR_ok) goto ex_1;
++                }
++
++  LINE(312);
+                 {
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = wb.vec->data[2];
+-                T_4_2.num = bidx.num + 1;
+-                 if ((T_4_2.num > 0 && bidx.num < 0 && 1 < 0) || 
+-                     (T_4_2.num < 0 && bidx.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(bidx.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 err = _wordvecOPmove_b2w(bvec, i, T_4_1, T_4_2, cnt);
+                 if (err != ERR_ok) goto ex_1;
+                 }
+ 
+-  LINE(252);
++  LINE(313);
+                 {
+                 CLUREF T_4_1;
+-                T_4_1.num = z.num - cnt.num;
+-                 if ((T_4_1.num >= 0 && z.num < 0 && (-cnt.num) < 0) || 
+-                     (T_4_1.num <= 0 && z.num > 0 && (-cnt.num) > 0)) {
++                if (__builtin_sub_overflow(z.num, cnt.num, &T_4_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 z.num = T_4_1.num;
+                 }
+ 
+-  LINE(253);
++  LINE(314);
+                 {
+                 CLUREF T_4_1;
+-                T_4_1.num = i.num + cnt.num;
+-                 if ((T_4_1.num > 0 && i.num < 0 && cnt.num < 0) || 
+-                     (T_4_1.num < 0 && i.num > 0 && cnt.num > 0)) {
++                if (__builtin_add_overflow(i.num, cnt.num, &T_4_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 i.num = T_4_1.num;
+                 }
+ 
+-  LINE(254);
++  LINE(315);
+                 {
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+-                CLUREF T_4_3;
+-                CLUREF T_4_4;
+                 T_4_1.num = wb.vec->data[1];
+-                T_4_2.num = cnt.num + 7;
+-                 if ((T_4_2.num > 0 && cnt.num < 0 && 7 < 0) || 
+-                     (T_4_2.num < 0 && cnt.num > 0 && 7 > 0)) {
+-                    err = ERR_overflow;
+-                    goto ex_1;}
+-                err = intOPdiv(T_4_2, CLU_8, &T_4_3);
+-                if (err != ERR_ok) goto ex_1;
+-                T_4_4.num = T_4_1.num + T_4_3.num;
+-                 if ((T_4_4.num > 0 && T_4_1.num < 0 && T_4_3.num < 0) || 
+-                     (T_4_4.num < 0 && T_4_1.num > 0 && T_4_3.num > 0)) {
++                if (__builtin_add_overflow(T_4_1.num, n.num, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+-                wb.vec->data[1]  = T_4_4.num;
++                wb.vec->data[1]  = T_4_2.num;
+                 }
+                 }
+                 end_while_1:;
++
++  LINE(318);
++            {
++            CLUREF T_3_1;
++            CLUREF T_3_2;
++            CLUREF T_3_3;
++            CLUREF T_3_4;
++            CLUREF T_3_5;
++            T_3_1.num = wb.vec->data[1];
++            err = istreamOPper_word(&T_3_2);
++            if (err != ERR_ok) goto ex_1;
++            err = intOPmod(T_3_1, T_3_2, &T_3_3);
++            if (err != ERR_ok) goto ex_1;
++            T_3_4.num = (T_3_3.num == 0)? true : false;
++            T_3_5.num = T_3_4.num ^ 1;
++            if (T_3_5.num == true) {
++
++  LINE(319);
++                {
++                err = istreamOPput_elt(wb, CLU_0);
++                if (err != ERR_ok) goto ex_1;
++                }
++                }
++                }/* end if */
+             break;
+             }
+     default: {
+ 
+-  LINE(257);
++  LINE(321);
+         {
+         elist[0] = STR_cannot_040write_040to_040this_040istream;
+         {signal (ERR_not_possible);}}
+diff --git a/code/sysasm/Opt/array.c b/code/sysasm/Opt/array.c
+index d6e6c7c..49ada13 100644
+--- a/code/sysasm/Opt/array.c
++++ b/code/sysasm/Opt/array.c
+@@ -966,13 +966,13 @@ CLUREF elt, temp;
+         if (err == ERR_end_of_file) signal(err);
+         if (err == ERR_not_possible) signal(err);
+         if (err != ERR_ok) resignal(err);
+-	if (size.num > (long)MAX_ARR_SIZE) {
++	if (size.num < 0 || size.num > (long)MAX_ARR_SIZE) {
+ 		elist[0].str = bad_format_STRING;
+-		signal(ERR_failure);
++		signal(ERR_not_possible);
+ 		}
+-	if (size.num + low.num > (long)MAX_ARR_INDEX) {
++	if (low.num > (long)MAX_ARR_INDEX - size.num) {
+ 		elist[0].str = bad_format_STRING;
+-		signal(ERR_failure);
++		signal(ERR_not_possible);
+ 		}
+ /*
+         err = istreamOPgeti(ist, &predict);
+diff --git a/code/sysasm/Opt/char.c b/code/sysasm/Opt/char.c
+index 9c95219..dd34d6f 100644
+--- a/code/sysasm/Opt/char.c
++++ b/code/sysasm/Opt/char.c
+@@ -229,7 +229,7 @@ CLUREF temp;
+         err = istreamOPgeti(ist, &temp);
+         if (err == ERR_not_possible || err == ERR_end_of_file) signal(err);
+         if (err != ERR_ok) resignal(err);
+-        if (temp.num < 256) {
++        if (temp.num >= 0 && temp.num < 256) {
+                 ans->num = temp.num;
+                 signal(ERR_ok);
+                 }
+diff --git a/code/sysasm/Opt/new_selector.c b/code/sysasm/Opt/new_selector.c
+index 17bbf9c..6a2f3b7 100644
+--- a/code/sysasm/Opt/new_selector.c
++++ b/code/sysasm/Opt/new_selector.c
+@@ -147,7 +147,8 @@ if (init == false) {
+ 				nfields*sizeof(char*), &temp_op_owns);
+ 			}
+ 		else {
+-			clu_alloc(UNIT + nfields*sizeof(CLUPROC), 
++			/* one more entry, left null, ends the table */
++			clu_alloc(UNIT + (nfields + 1)*sizeof(CLUPROC), 
+ 				&temp_op_owns);
+ 			}
+ 
+diff --git a/code/sysasm/Opt/oneof.c b/code/sysasm/Opt/oneof.c
+index 57e07fd..7d36f6f 100644
+--- a/code/sysasm/Opt/oneof.c
++++ b/code/sysasm/Opt/oneof.c
+@@ -1301,6 +1301,18 @@ CLUREF temp_oneof, temp_seq, sz, tag;
+ 	signal(ERR_ok);
+ 	}
+ 
++/* The number of fields of the selector type whose operation this is: the
++   table of field operations ends with a null entry (see new_selector.c). */
++static long field_count(table)
++CLUSELPROC *table;
++{
++long n;
++
++	for (n = 0; table[n] != 0; n++)
++		;
++	return n;
++	}
++
+ errcode oneofOPencode(one, ist)
+ CLUREF one, ist;
+ {
+@@ -1310,7 +1322,8 @@ CLUREF temp;
+ 
+ 	temp.num = one.cell->tag;
+ 	err = istreamOPputi(ist, temp);
+-	if (err != ERR_ok) resignal(ERR_ok);
++	if (err == ERR_not_possible) signal(err);
++	if (err != ERR_ok) resignal(err);
+ 	temp.num = one.cell->value;
+ 	CUR_PROC_VAR.proc = (CLUPROC)table[one.cell->tag - 1];
+ 	err = table[one.cell->tag - 1]->proc(temp, ist);
+@@ -1327,7 +1340,12 @@ CLUSELPROC *table = (CLUSELPROC*)CUR_PROC_VAR.proc->op_owns->info; /* ptr to dec
+ CLUREF tag, val, temp;
+ 
+ 	err = istreamOPgeti(ist, &tag);
+-	if (err != ERR_ok) resignal(ERR_ok);
++	if (err == ERR_not_possible || err == ERR_end_of_file) signal(err);
++	if (err != ERR_ok) resignal(err);
++	if (tag.num < 1 || tag.num > field_count(table)) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
+ 
+ 	/* error checking on tag value */
+ 
+diff --git a/code/sysasm/Opt/real.c b/code/sysasm/Opt/real.c
+index 80bca2c..cbb6ac4 100644
+--- a/code/sysasm/Opt/real.c
++++ b/code/sysasm/Opt/real.c
+@@ -49,6 +49,8 @@ static char rcsid[] = "$Header: /pm/src/site/pclu/code/base/RCS/real.c,v 1.8 91/
+ extern errcode realOPprint();
+ 
+ #include <errno.h>
++#include <stdint.h>
++#include <string.h>
+ extern double pow();
+ extern double drem();
+ extern double logb();
+@@ -330,8 +332,13 @@ errcode realOPencode(r, ist)
+ CLUREF r, ist;
+ {
+ errcode err;
++int32_t bits;
++CLUREF w;
+ 
+-	err = istreamOPputi(ist, r);
++	/* the bits of the real as a signed 32-bit int, the same on every int width */
++	memcpy(&bits, &r.real, sizeof bits);
++	w.num = bits;
++	err = istreamOPputi(ist, w);
+ 	if (err == ERR_not_possible) signal(err);
+ 	if (err != ERR_ok) resignal(err);
+ 	signal(ERR_ok);
+@@ -341,11 +348,20 @@ errcode realOPdecode(ist, ans)
+ CLUREF ist, *ans;
+ {
+ errcode err;
++int32_t bits;
++CLUREF w, r;
+ 
+-	err = istreamOPgeti(ist, ans);
++	err = istreamOPgeti(ist, &w);
+ 	if (err == ERR_not_possible || err == ERR_end_of_file) signal(err);
+ 	if (err != ERR_ok) resignal(err);
+-/* add a sanity check here??? */
++	if (w.num != (long)(int32_t)w.num) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
++	bits = (int32_t)w.num;
++	r.num = 0;
++	memcpy(&r.real, &bits, sizeof bits);
++	*ans = r;
+ 	signal(ERR_ok);
+ 	}
+ 
+diff --git a/code/sysasm/Opt/record.c b/code/sysasm/Opt/record.c
+index 972c5a8..3de6281 100644
+--- a/code/sysasm/Opt/record.c
++++ b/code/sysasm/Opt/record.c
+@@ -646,6 +646,18 @@ CLUREF e1;
+ 	signal(ERR_ok);
+ 	}
+ 
++/* The number of fields of the selector type whose operation this is: the
++   table of field operations ends with a null entry (see new_selector.c). */
++static long field_count(table)
++CLUSELPROC *table;
++{
++long n;
++
++	for (n = 0; table[n] != 0; n++)
++		;
++	return n;
++	}
++
+ errcode recordOPdecode(ist, ans)
+ CLUREF ist, *ans;
+ {
+@@ -658,6 +670,10 @@ CLUREF temp, size;
+         if (err == ERR_not_possible) signal(err);
+         if (err == ERR_end_of_file) signal(err);
+         if (err != ERR_ok) resignal(err);
++	if (size.num != field_count(table)) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
+ 	err = recordOPnew(size, &temp);
+ 	if (err != ERR_ok) resignal(err);
+ 	for (i = 0; i < temp.vec->size; i++) {
+diff --git a/code/sysasm/Opt/sequence.c b/code/sysasm/Opt/sequence.c
+index 00c8105..7192cf8 100644
+--- a/code/sysasm/Opt/sequence.c
++++ b/code/sysasm/Opt/sequence.c
+@@ -749,6 +749,10 @@ CLUREF elt, temp, size;
+ 	if (err == ERR_end_of_file) signal(err);
+ 	if (err == ERR_not_possible) signal(err);
+ 	if (err != ERR_ok) resignal(err);
++	if (size.num < 0) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
+ 
+ 	err = sequenceOPnew2(size, &temp);
+ 	if (err != ERR_ok) resignal(err);
+@@ -762,6 +766,7 @@ CLUREF elt, temp, size;
+ 		CUR_PROC_VAR.proc = table->decode.fcn;
+ 		err = table->decode.fcn->proc(ist, &elt);
+ 		if (err == ERR_not_possible) signal(err);
++		if (err == ERR_end_of_file) signal(err);
+ 		if (err != ERR_ok) resignal(err);
+ 		temp.vec->data[i] = elt.num;
+ 		}
+diff --git a/code/sysasm/Opt/struct.c b/code/sysasm/Opt/struct.c
+index ab7c564..8da3486 100644
+--- a/code/sysasm/Opt/struct.c
++++ b/code/sysasm/Opt/struct.c
+@@ -794,6 +794,18 @@ CLUREF ref;
+ 	signal(ERR_ok);
+ 	}
+ 
++/* The number of fields of the selector type whose operation this is: the
++   table of field operations ends with a null entry (see new_selector.c). */
++static long field_count(table)
++CLUSELPROC *table;
++{
++long n;
++
++	for (n = 0; table[n] != 0; n++)
++		;
++	return n;
++	}
++
+ errcode structOPdecode(ist, ans)
+ CLUREF ist, *ans;
+ {
+@@ -804,7 +816,12 @@ CLUREF temp, size;
+ 
+         err = istreamOPgeti(ist, &size);
+         if (err == ERR_not_possible) signal(err);
++        if (err == ERR_end_of_file) signal(err);
+         if (err != ERR_ok) resignal(err);
++	if (size.num != field_count(table)) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
+ 	err = structOPnew(size, &temp);
+ 	if (err != ERR_ok) resignal(err);
+ 	for (i = 0; i < temp.vec->size; i++) {
+diff --git a/code/sysasm/Opt/variant.c b/code/sysasm/Opt/variant.c
+index 354e0b4..a4923b9 100644
+--- a/code/sysasm/Opt/variant.c
++++ b/code/sysasm/Opt/variant.c
+@@ -1333,6 +1333,18 @@ CLUREF temp_str, temp_st2, tag, value, size, ans;
+ 	signal(ERR_ok);
+ 	}
+ 
++/* The number of fields of the selector type whose operation this is: the
++   table of field operations ends with a null entry (see new_selector.c). */
++static long field_count(table)
++CLUSELPROC *table;
++{
++long n;
++
++	for (n = 0; table[n] != 0; n++)
++		;
++	return n;
++	}
++
+ errcode variantOPencode(vnt, ist)
+ CLUREF vnt, ist;
+ {
+@@ -1343,7 +1355,8 @@ CLUREF tag, value;
+ 	tag.num = vnt.cell->tag;
+ 	value.num = vnt.cell->value;
+ 	err = istreamOPputi(ist, tag);
+-	if (err != ERR_ok) resignal(ERR_ok);
++	if (err == ERR_not_possible) signal(err);
++	if (err != ERR_ok) resignal(err);
+ 	CUR_PROC_VAR.proc = (CLUPROC)table[vnt.cell->tag - 1];
+ 	err = table[vnt.cell->tag - 1]->proc(value, ist);
+ 	if (err == ERR_not_possible) signal(err);
+@@ -1359,7 +1372,12 @@ CLUSELPROC *table = (CLUSELPROC*)CUR_PROC_VAR.proc->op_owns->info; /* ptr to dec
+ CLUREF tag, value, temp;
+ 
+ 	err = istreamOPgeti(ist, &tag);
+-	if (err != ERR_ok) resignal(ERR_ok);
++	if (err == ERR_not_possible || err == ERR_end_of_file) signal(err);
++	if (err != ERR_ok) resignal(err);
++	if (tag.num < 1 || tag.num > field_count(table)) {
++		elist[0].str = bad_format_STRING;
++		signal(ERR_not_possible);
++		}
+ 
+ 	/* error checking on tag value */
+ 
+diff --git a/lib/clu/istream.clu b/lib/clu/istream.clu
+index 6f50587..4c924c3 100644
+--- a/lib/clu/istream.clu
++++ b/lib/clu/istream.clu
+@@ -1,9 +1,17 @@
+ % Copyright Massachusetts Institute of Technology 1982, 1989
+ 
++% An istream file is a sequence of 8-byte words, least significant byte first.
++% An int is one word, in two's complement. A string is its size, as an int,
++% followed by its bytes and zero bytes up to the end of the word. The format
++% does not depend on the width of int: where an int (and an element of the
++% _wordvec buffer) has 4 bytes, a word is written as two elements, the int and
++% its sign extension, and reading a word whose value is not an int signals
++% not_possible("bad format").
++
+ istream = cluster is	open, can_read, can_write, empty, reset, flush,
+ 			get_date, set_date, get_name, close, abort,
+ 			is_closed, equal, similar, copy
+-    
++
+ str	= string
+ fname	= file_name
+ 
+@@ -16,15 +24,15 @@ buf	= oneof[read: rbuf,
+ 
+ rbuf	= record[chan: _chan,
+ 		 wvec: _wordvec,
+-		 idx:  int,
+-		 max:  int]
++		 idx:  int,		% the next element to read
++		 max:  int]		% the number of elements in the buffer
+ 
+ wbuf	= record[chan: _chan,
+ 		 wvec: _wordvec,
+-		 idx:  int]
++		 idx:  int]		% the number of elements in the buffer
+ 
+-bufsiz	= 256		% words in buffer
+-bufbsiz	= bufsiz * 8
++bufsiz	= 256		% elements in the buffer; even, so that no word is split
++wordsiz	= 8		% bytes in a word of the file
+ 
+ open = proc (f: fname, access: str) returns (cvt) signals (not_possible(str))
+ 	if access ~= "read"  cand  access ~= "write"  cand  access ~= "append"
+@@ -45,7 +53,7 @@ open = proc (f: fname, access: str) returns (cvt) signals (not_possible(str))
+ 	return(rep${buf:  b,
+ 		    name: ch.name})
+ 	end open
+-    
++
+ can_read = proc (ist: cvt) returns (bool)
+ 	return(buf$is_read(ist.buf))
+ 	end can_read
+@@ -58,16 +66,14 @@ empty = proc (ist: cvt) returns (bool) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+ 		if rb.idx > rb.max
+-		   then rb.max := _chan$getw(rb.chan, rb.wvec) / 8
+-			rb.idx := 1
+-		   end
++		   then fill(rb) end
+ 		return(false)
+ 	   others:
+ 		signal not_possible("cannot read from this istream")
+ 	   end resignal not_possible
+ 	       except when end_of_file: return(true) end
+ 	end empty
+-    
++
+ reset = proc (ist: cvt) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+@@ -80,16 +86,15 @@ reset = proc (ist: cvt) signals (not_possible(str))
+ 	   others:
+ 	   end resignal not_possible
+ 	end reset
+-    
++
+ flush = proc (ist: cvt) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag write (wb: wbuf):
+-		_chan$putw(wb.chan, wb.wvec, 1, 8 * wb.idx, false)
+-		wb.idx := 0
++		write(wb)
+ 	   others:
+ 	   end resignal not_possible
+ 	end flush
+-    
++
+ get_date = proc (ist: cvt) returns (date) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+@@ -100,28 +105,27 @@ get_date = proc (ist: cvt) returns (date) signals (not_possible(str))
+ 		signal not_possible("cannot get date")
+ 	   end resignal not_possible
+ 	end get_date
+-    
++
+ set_date = proc (ist: cvt, new_date: date) signals (not_possible(str))
+ 	signal not_possible("cannot set date")
+ 	end set_date
+-    
++
+ get_name = proc (ist: cvt) returns (fname) signals (not_possible(str))
+ 	return(ist.name)
+ 	end get_name
+-    
++
+ close = proc (ist: cvt) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+ 		_chan$close(rb.chan)
+ 	   tag write (wb: wbuf):
+-		_chan$putw(wb.chan, wb.wvec, 1, 8 * wb.idx, false)
+-		wb.idx := 0
++		write(wb)
+ 		_chan$close(wb.chan)
+ 	   others:
+ 	   end resignal not_possible
+ 	ist.buf := buf$make_closed(nil)
+ 	end close
+-    
++
+ abort = proc (ist: cvt)
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+@@ -132,19 +136,19 @@ abort = proc (ist: cvt)
+ 	   end except when not_possible (*): end
+ 	ist.buf := buf$make_closed(nil)
+ 	end abort
+-    
++
+ is_closed = proc (ist: cvt) returns (bool)
+ 	return(buf$is_closed(ist.buf))
+ 	end is_closed
+-    
++
+ equal = proc (ist1, ist2: cvt) returns (bool)
+ 	return(ist1 = ist2)
+ 	end equal
+-    
++
+ similar = proc (ist1, ist2: cvt) returns (bool)
+ 	return(ist1 = ist2)
+ 	end similar
+-    
++
+ copy = proc (ist: istream) returns (istream)
+ 	return(ist)
+ 	end copy
+@@ -162,31 +166,90 @@ get_chan = proc(ist: cvt) returns(_chan) signals(not_possible(str))
+ 	   end
+ 	end get_chan
+ 
++% the number of bytes of an element of the buffer, 4 or 8
++esize = proc () returns (int)
++	return(_cluref_size())
++	   except when not_applicable: return(wordsiz) end
++	end esize
++
++% the number of elements of the buffer that make a word of the file
++per_word = proc () returns (int)
++	return(wordsiz / esize())
++	end per_word
++
++% reads the next part of the file into the buffer
++fill = proc (rb: rbuf) signals (end_of_file, not_possible(str))
++	es: int := esize()
++	rb.max := 0
++	while rb.max = 0 do
++		rb.max := _chan$getwv(rb.chan, rb.wvec, 1, es * bufsiz) / es
++		end resignal end_of_file, not_possible
++	rb.idx := 1
++	end fill
++
++% writes the buffer to the file
++write = proc (wb: wbuf) signals (not_possible(str))
++	if wb.idx > 0
++	   then _chan$putw(wb.chan, wb.wvec, 1, esize() * wb.idx, false)
++		   resignal not_possible
++		wb.idx := 0
++	   end
++	end write
++
++get_elt = proc (rb: rbuf) returns (int) signals (end_of_file, not_possible(str))
++	if rb.idx > rb.max
++	   then fill(rb) end
++	   resignal end_of_file, not_possible
++	i: int := rb.wvec[rb.idx]
++	   except when overflow: signal not_possible("bad format") end
++	rb.idx := rb.idx + 1
++	return(i)
++	end get_elt
++
++put_elt = proc (wb: wbuf, i: int) signals (not_possible(str))
++	if wb.idx = bufsiz
++	   then write(wb) end
++	   resignal not_possible
++	wb.idx := wb.idx + 1
++	wb.wvec[wb.idx] := i
++	end put_elt
++
++get_word = proc (rb: rbuf) returns (int) signals (end_of_file, not_possible(str))
++	i: int := get_elt(rb)
++	   resignal end_of_file, not_possible
++	if per_word() = 2
++	   then high: int := get_elt(rb)
++		   resignal end_of_file, not_possible
++		if (i < 0  cand  high ~= -1)  cor  (i >= 0  cand  high ~= 0)
++		   then signal not_possible("bad format") end
++	   end
++	return(i)
++	end get_word
++
++put_word = proc (wb: wbuf, i: int) signals (not_possible(str))
++	put_elt(wb, i)
++	   resignal not_possible
++	if per_word() = 2
++	   then if i < 0
++		   then put_elt(wb, -1)
++		   else put_elt(wb, 0)
++		   end resignal not_possible
++	   end
++	end put_word
++
+ geti = proc (ist: cvt) returns (int) signals (end_of_file, not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+-		if rb.idx > rb.max
+-		   then rb.max := _chan$getw(rb.chan, rb.wvec) / 8
+-			rb.idx := 1
+-		   end
+-		i: int := rb.wvec[rb.idx]
+-		rb.idx := rb.idx + 1
+-		return(i)
++		return(get_word(rb))
+ 	   others:
+ 		signal not_possible("cannot read from this istream")
+ 	   end resignal end_of_file, not_possible
+-	       except when overflow: signal not_possible("bad format") end
+ 	end geti
+ 
+ puti = proc (ist: cvt, i: int) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag write (wb: wbuf):
+-		if wb.idx = bufsiz
+-		   then _chan$putw(wb.chan, wb.wvec, 1, bufbsiz, false)
+-			wb.idx := 0
+-		   end
+-		wb.idx := wb.idx + 1
+-		wb.wvec[wb.idx] := i
++		put_word(wb, i)
+ 	   others:
+ 		signal not_possible("cannot write to this istream")
+ 	   end resignal not_possible
+@@ -196,63 +259,64 @@ getbv = proc (ist: cvt) returns (_bytevec)
+ 			signals (end_of_file, not_possible(str))
+ 	tagcase ist.buf
+ 	   tag read (rb: rbuf):
+-		if rb.idx > rb.max
+-		   then rb.max := _chan$getw(rb.chan, rb.wvec) / 8
+-			rb.idx := 1
+-		   end
+-		z: int := rb.wvec[rb.idx]
+-		rb.idx := rb.idx + 1
++		z: int := get_word(rb)
++		if z < 0
++		   then signal not_possible("bad format") end
+ 		if z = 0
+ 		   then return(_cvt[str, _bytevec]("")) end
+ 		bvec: _bytevec := _bytevec$create(z)
++		es: int := esize()
+ 		i: int := 1
++		used: int := 0
+ 		while z > 0 do
+ 			if rb.idx > rb.max
+-			   then rb.max := _chan$getw(rb.chan, rb.wvec) / 8
+-				rb.idx := 1
+-			   end
+-			bidx: int := (rb.idx - 1) * 8
+-			cnt: int := rb.max * 8 - bidx
++			   then fill(rb) end
++			bidx: int := (rb.idx - 1) * es
++			cnt: int := rb.max * es - bidx
+ 			if z < cnt
+ 			   then cnt := z end
+ 			_wordvec$move_w2b(rb.wvec, bidx + 1, bvec, i, cnt)
++			n: int := (cnt + es - 1) / es
+ 			z := z - cnt
+ 			i := i + cnt
+-			rb.idx := rb.idx + (cnt + 7) / 8
++			rb.idx := rb.idx + n
++			used := used + n
+ 			end
++		% skip the rest of the last word
++		if used // per_word() ~= 0
++		   then get_elt(rb) end
+ 		return(bvec)
+ 	   others:
+ 		signal not_possible("cannot read from this istream")
+ 	   end resignal end_of_file, not_possible
+-	       except when overflow, toobig: signal not_possible("bad format")
+-		      end
++	       except when toobig: signal not_possible("bad format") end
+ 	end getbv
+ 
+ putbv = proc (ist: cvt, bvec: _bytevec) signals (not_possible(str))
+ 	tagcase ist.buf
+ 	   tag write (wb: wbuf):
+ 		z: int := _bytevec$size(bvec)
+-		if wb.idx = bufsiz
+-		   then _chan$putw(wb.chan, wb.wvec, 1, bufbsiz, false)
+-			wb.idx := 0
+-		   end
+-		wb.idx := wb.idx + 1
+-		wb.wvec[wb.idx] := z
++		put_word(wb, z)
++		es: int := esize()
+ 		i: int := 1
+ 		while z > 0 do
+ 			if wb.idx = bufsiz
+-			   then _chan$putw(wb.chan, wb.wvec, 1, bufbsiz, false)
+-				wb.idx := 0
+-			   end
+-			bidx: int := wb.idx * 8
+-			cnt: int := bufbsiz - bidx
++			   then write(wb) end
++			bidx: int := wb.idx * es
++			cnt: int := bufsiz * es - bidx
+ 			if z < cnt
+ 			   then cnt := z end
++			n: int := (cnt + es - 1) / es
++			% clear the last element, so that the bytes after the string are zero
++			wb.wvec[wb.idx + n] := 0
+ 			_wordvec$move_b2w(bvec, i, wb.wvec, bidx + 1, cnt)
+ 			z := z - cnt
+ 			i := i + cnt
+-			wb.idx := wb.idx + (cnt + 7) / 8
++			wb.idx := wb.idx + n
+ 			end
++		% complete the last word
++		if wb.idx // per_word() ~= 0
++		   then put_elt(wb, 0) end
+ 	   others:
+ 		signal not_possible("cannot write to this istream")
+ 	   end resignal not_possible
+-- 
+2.53.0
+

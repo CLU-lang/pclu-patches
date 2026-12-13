@@ -22,6 +22,8 @@ October 1979), cited below as "the manual".
 | 0007 | Compiler: exact overflow checks in the inline code for `+`, `-` and `for` loops over `int$from_to(_by)`; `code/cmp/*.c` regenerated |
 | 0008 | Bit operations of `useful.lib` (`i_get`, `i_shift`, ...) and `hash`, `hash_int`: see "Bit operations" below |
 | 0009 | `int$print` of the least int; `variant$print` of a value too deep to print: see "Printing" below |
+| 0010 | `istream`: one file format for every `int` width; `encode`/`decode` check their data: see "Binary streams" below |
+| 0011 | `array$trim` as the manual defines it: see "Arrays" below |
 
 Patch 0007 changes the compiler, which is written in CLU (`cmpclu/`) and
 shipped as generated C (`code/cmp/`). The C files were regenerated in two
@@ -34,7 +36,7 @@ then `cd code/cmp && make` and move `pclu` to `exe/`.
 `oracle64-jon` is jon2allen/pclu `64_bit_branch` (8d10308) plus
 `oracle-patches/oracle64-jon/`: patches 0002 to 0007 of oracle32 in a different
 order (0001 is not needed on x86-64, which always uses SSE2), with `code/cmp/*.c`
-regenerated in the same way, and 0008 and 0009 of oracle32 as 0007 and 0008.
+regenerated in the same way, and 0008 to 0011 of oracle32 as 0007 to 0010.
 
 `oracle64-oclu` is OpenCLU/pclu (5211b19) plus `oracle-patches/oracle64-oclu/`:
 the same changes, rewritten for OpenCLU's reformatted sources, and one more
@@ -44,7 +46,8 @@ as the smallest `int`, so `-(-2147483648)`, `abs(-2147483648)` and
 `-2147483648 * 2` signalled `overflow`, and `real$r2i` signalled `overflow`
 above 2147483647. Patch 0005 gives them their 64-bit values. Patches 0008
 and 0009 are those of oracle32; OpenCLU's `oneof$print` had the same fault
-as `variant$print`, so its 0009 corrects both. In OpenCLU,
+as `variant$print`, so its 0009 corrects both; 0010 and 0011 are those of
+oracle32. In OpenCLU,
 `cd cmpclu && make lib regen` regenerates the compiler's C files.
 
 ## Integers
@@ -320,6 +323,63 @@ Patch 0009 corrects two faults: `int$print` negated the int in a signed
 print with `<` instead of `>` (`<...<`). A `pstream$stop` without a
 matching `start` fails with `failure: bounds`; that is left as it is.
 `tests/lib/lib_print` and `tests/lib64/lib64_print` check printing.
+
+## Binary streams
+
+`istream` (`lib/clu/istream.clu`) writes and reads the values that the
+`encode` and `decode` operations of the types produce and consume. Patch 0010
+fixes the format and makes it the same on every `int` width:
+
+- The file is a sequence of 8-byte words, least significant byte first. An
+  `int` is one word in two's complement. Where `int` has 32 bits, a word is
+  written as the int and its sign extension; reading a word that is not a
+  32-bit int signals `not_possible("bad format")`. A word the file ends in the
+  middle of is not there (`end_of_file`).
+- A string is its size, as an int, then its bytes, then zero bytes up to the
+  end of the word.
+- `null`, `bool` and `char` are the ints 0, 0/1 and 0..255; a `real` is the
+  32-bit pattern of the single precision value as a signed int.
+- An array is its low bound, its size and the elements; a sequence its size
+  and the elements; a record or struct the number of fields and the fields in
+  alphabetical order; a oneof or variant the number of the tag (1 for the
+  alphabetically first) and the value. `date` is six ints (day, month, year,
+  hour, minute, second); `time`, `file_name` and `file_spec` are their
+  unparsed strings; `bigint` is its representation, an array of ints.
+
+Before the patch, `istream.clu` assumed 8-byte elements in its `_wordvec`
+buffer, which has 4-byte elements on a 32-bit build: strings came back
+garbled, and files had junk at the end. `istream.clu` now asks `_cluref_size`
+for the element size; `code/libclu/Opt/istream.c` is generated from it with
+the patched compiler (`pclu -merge ~CLU/lib/lowlev -cfiles true -opt -compile
+istream`). The patch also corrects `encode`/`decode` in `code/sysasm/Opt/`:
+`real` wrote whatever the upper half of the word held on a 64-bit build; a
+negative char, a negative size, a record or struct with the wrong number of
+fields and a oneof or variant tag out of range now signal
+`not_possible("bad format")` (they were accepted, failed, or crashed);
+`oneof` and `variant` turned errors on the tag into success, and `sequence`
+and `struct` did not pass on `end_of_file`. `decode` learns the number of
+fields from a null entry that `new_selector.c` now puts at the end of the
+table of field operations. As before, what an istream holds in its buffer is
+lost if the program ends without closing it. The compiler's interface of
+`istream` is in `cmp/basic.types`; there `set_date` takes the istream as its
+only argument, and it always signals `not_possible("cannot set date")`.
+`tests/lib/lib_istream` and `tests/lib64/lib_istream` check the format byte
+for byte, round trips across buffer boundaries, and bad data.
+
+## Arrays
+
+`array$trim(a, lb, size)` gives `a` the low bound `lb` and the size
+`min(size, high(a) - lb + 1)`, removing elements at both ends; it signals
+`bounds` if `lb < low(a)` or `lb > high(a) + 1`, and `negative_size` if
+`size < 0` (bounds first if both apply). PCLU only set the low bound and kept
+the elements at the front, and it signalled `bounds` for a size above the
+current one. Library code that relies on `trim` was affected:
+`bigint$unparse` returned the number with leading blanks, which Rosetta
+programs remove themselves. Patch 0011 implements the definition;
+`tests/spec/array_trim` (from `tests/spec/gen_array_tests.py`) checks it.
+In OpenCLU, `string$ac2s` lost the end of an array whose elements do not
+start at the beginning of its store (after `reml`, and after the corrected
+`trim`); its patch 0011 corrects that as well.
 
 ## Equates
 

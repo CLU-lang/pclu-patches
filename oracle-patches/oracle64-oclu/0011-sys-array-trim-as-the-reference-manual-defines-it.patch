@@ -1,0 +1,72 @@
+From 4c73c7291c5d4f81fcf81dbedc8cffe488d0b62e Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 22:29:25 +0100
+Subject: [PATCH] sys: array$trim as the reference manual defines it
+
+trim(a, lb, size) gives a the low bound lb and the size
+min(size, high(a) - lb + 1), removing elements at both ends; bounds if
+lb < low(a) or lb > high(a) + 1, negative_size if size < 0. PCLU only set
+the low bound and kept the elements at the front (and signalled bounds for
+a size above the current one), so bigint$unparse returned leading blanks.
+
+string$ac2s stopped copying at index ext_size of the store instead of after
+ext_size elements, which lost the end of an array whose elements do not
+start at the beginning of its store (after reml, and now after trim).
+---
+ code/sysasm/Opt/array.c  | 21 +++++++++++++++------
+ code/sysasm/Opt/string.c |  2 +-
+ 2 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/code/sysasm/Opt/array.c b/code/sysasm/Opt/array.c
+index 90f7dfd..a81f4d8 100644
+--- a/code/sysasm/Opt/array.c
++++ b/code/sysasm/Opt/array.c
+@@ -421,17 +421,26 @@ arrayOPtrim(CLUREF a, CLUREF low, CLUREF size)
+ #ifdef DEBUG_ARRAY
+     check_RI(a);
+ #endif
+-    if (low.num < a.array->ext_low)
+-	signal(ERR_bounds);
+-    if (size.num > a.array->ext_size)
++    /* a gets the low bound low and the size min(size, high - low + 1) */
++    if (low.num < a.array->ext_low
++	|| (unsigned long)low.num - (unsigned long)a.array->ext_low
++	       > (unsigned long)a.array->ext_size)
+ 	signal(ERR_bounds);
+     if (size.num < 0)
+ 	signal(ERR_negative_size);
+ 
++    long drop = low.num - a.array->ext_low;
++    long keep = a.array->ext_size - drop;
++    if (size.num < keep)
++	keep = size.num;
++    for (long i = 0; i < drop; ++i)	/* enhance gc */
++	a.array->store->data[a.array->int_low + i] = 0;
++    for (long i = drop + keep; i < a.array->ext_size; ++i)
++	a.array->store->data[a.array->int_low + i] = 0;
++    a.array->int_low += drop;
+     a.array->ext_low = low.num;
+-    if (size.num < a.array->ext_size)
+-	a.array->ext_size = size.num;
+-    a.array->ext_high = low.num + size.num - 1;
++    a.array->ext_size = keep;
++    a.array->ext_high = low.num + keep - 1;
+ 
+ #ifdef DEBUG_ARRAY
+     check_RI(a);
+diff --git a/code/sysasm/Opt/string.c b/code/sysasm/Opt/string.c
+index 3082634..680f1d3 100644
+--- a/code/sysasm/Opt/string.c
++++ b/code/sysasm/Opt/string.c
+@@ -278,7 +278,7 @@ stringOPac2s(CLUREF a, CLUREF *ans)
+     stringOPOPalloc(a.array->ext_size, &s);
+ 
+     long src = a.array->int_low;
+-    for (long dst = 0; src < a.array->ext_size; ++src, ++dst) {
++    for (long dst = 0; dst < a.array->ext_size; ++src, ++dst) {
+ 	CLUREF c = { .num = a.array->store->data[src] };
+ 	s.str->data[dst] = c.ch;
+     }
+-- 
+2.53.0
+
