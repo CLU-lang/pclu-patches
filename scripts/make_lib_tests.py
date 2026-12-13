@@ -33,6 +33,8 @@ NOTES = {
     "lib_containers": "table, maybe, xref, array_replace",
     "lib_numbers": "isqrt, i_hparse, i_hunparse, i_oparse, i_ounparse, time, "
                    "date_parse, date_sub",
+    "lib_include": "# include of equate files, with and without a suffix",
+    "lib_file_spec": "file_spec: create, parse, unparse, parts, equal, bad_format",
     "lib_streams": "stream scripts, image input and output, buffering and eof "
                    "flags, terminal operations, abort, _open_streams, _close_all",
 }

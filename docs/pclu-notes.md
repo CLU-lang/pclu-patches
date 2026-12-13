@@ -208,6 +208,13 @@ oracle32 bit for bit.
 Then `plink -opt -o prog src.o`. The flags each golden case needed are in its
 `case.json`.
 
+`# include "name"` reads equates from another file. Without a directory the
+file is looked up in the directory of the including file, and a name without a
+suffix gets `.equ`. The file may contain only equates; they belong to the
+file scope of the program. `pclu_run.sh` and `check_impl.py` copy the
+`*.equ` files next to a test program into its work directory
+(`tests/lib/lib_include`).
+
 ## Libraries
 
 `misc.lib` and `useful.lib` (`lib/Makefile`) only declare their modules; the
@@ -226,6 +233,9 @@ also have conformance tests (`tests/spec*/int_bits`, `tests/spec*/hash`).
   them correctly (in single precision); the corpus does not use them.
 - `hash` and `hash_int` determine the order in which `table$elements` yields
   the pairs: bucket by bucket, newest pair first.
+- `file_spec` (`sys/clu/file_spec.clu`), an older form of `file_name`,
+  splits names with the same routines; `.hidden` has the suffix `hidden`
+  and an empty name (`tests/lib/lib_file_spec`).
 - `maybe[int]$make` fails for the least 32-bit integer, which `maybe` uses to
   represent `none` (also on the 64-bit builds).
 

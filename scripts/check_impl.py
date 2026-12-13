@@ -20,7 +20,7 @@ by default only zero versus non-zero, with --exact-status the exact value.
 With --stderr, standard error must match as well. --diff N prints the first
 N lines of a unified diff for each failing case. Exits 1 if any case fails.
 """
-import concurrent.futures as cf, difflib, json, os, shlex, subprocess, sys, tempfile
+import concurrent.futures as cf, difflib, json, os, shlex, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "corpus", "data")
@@ -35,6 +35,9 @@ def run_case(case_dir, template, timeout):
         src = os.path.join(w, "src.clu")
         with open(os.path.join(case_dir, "src.clu"), "rb") as i, open(src, "wb") as o:
             o.write(i.read())
+        for f in os.listdir(case_dir):  # equate files for # include
+            if f.endswith(".equ"):
+                shutil.copyfile(os.path.join(case_dir, f), os.path.join(w, f))
         for f in os.listdir(DATA) if os.path.isdir(DATA) else []:
             os.symlink(os.path.join(DATA, f), os.path.join(w, f))
         files = os.path.join(case_dir, "files")

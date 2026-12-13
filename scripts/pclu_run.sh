@@ -2,6 +2,7 @@
 # Compile one CLU source file with a PCLU oracle and run it in the current directory.
 # Usage: pclu_run.sh <oracle> <file.clu> [program arguments...]
 #   e.g. pclu_run.sh oracle32 hello.clu
+# Equate files (*.equ) next to the source are copied along for # include.
 # Tries the same compile flags as run_corpus.py, in the same order.
 # Exits 125 (after printing the compiler output) if the program does not compile.
 set -u
@@ -12,6 +13,8 @@ export CLUHOME=$R/$o
 if [ "$o" = oracle64-oclu ]; then export HOME=$R/deps PATH=$R/deps/bin:$PATH; fi
 w=$(mktemp -d); trap 'rm -rf "$w"' EXIT
 cp "$src" "$w/src.clu"
+# Equate files next to the source, for "# include".
+for f in "$(dirname "$src")"/*.equ; do [ -f "$f" ] && cp "$f" "$w/"; done
 for flags in "" "-spec src" "-merge ~CLU/lib/misc -spec src" \
              "-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src"; do
   rm -f "$w/src.o" "$w/prog"
