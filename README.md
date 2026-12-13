@@ -7,8 +7,9 @@ differential testing of an independent CLU implementation on the JVM.
 The reference semantics are those of the CLU Reference Manual (MIT/LCS/TR-225,
 1979) with a 32-bit `int`. Where PCLU deviates from the manual in `int`
 arithmetic, `oracle32` is patched (`oracle-patches/oracle32/`, see
-`docs/pclu-notes.md`). The 64-bit builds are unpatched and kept only for
-comparison.
+`docs/pclu-notes.md`). The 64-bit builds carry the same fixes
+(`oracle-patches/oracle64-*/`); `oracle64-jon` is the reference for a 64-bit
+`int` (`golden64/`).
 
 ## Layout
 
@@ -19,8 +20,11 @@ comparison.
 | `corpus/data/` | data files the programs expect in their working directory (`unixdict.txt`) | yes |
 | `corpus/input/` | input prepared for single programs: `stdin.txt`, `args.txt` (one argument per line), `files/` | yes |
 | `golden/` | expected stdout/stderr/exit status from `oracle32`, one directory per case | yes |
+| `golden64/` | the same from `oracle64-jon`, for a 64-bit `int` | yes |
 | `tests/spec/` | conformance tests whose expected output comes from the manual, not from an implementation (`gen_int_tests.py`) | yes |
+| `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
+| `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |
 | `ORACLES.txt` | exact repositories, branches and commits of the oracle builds | yes |
 | `oracle32/`, `oracle64-jon/`, `oracle64-oclu/` | the PCLU builds | no (rebuilt by `build_oracles.sh`) |
@@ -32,8 +36,8 @@ comparison.
 | Name | Source | Notes |
 |---|---|---|
 | `oracle32` | jon2allen/pclu `master` (8951bc7) plus `oracle-patches/oracle32/*.patch` (branch `oracle`) | **Reference.** 32-bit (`-m32`), SSE2 floating point, `int` arithmetic as in the manual; see `docs/pclu-notes.md` |
-| `oracle64-jon` | jon2allen/pclu, branch `64_bit_branch` | LP64, 64-bit `int` |
-| `oracle64-oclu` | OpenCLU/pclu, branch `default` | LP64, 64-bit `int`; built with `-std=gnu17` and relaxed errors for gcc 15 |
+| `oracle64-jon` | jon2allen/pclu, branch `64_bit_branch`, plus `oracle-patches/oracle64-jon/*.patch` | **Reference for a 64-bit `int`.** LP64, `int` arithmetic as in the manual |
+| `oracle64-oclu` | OpenCLU/pclu, branch `default`, plus `oracle-patches/oracle64-oclu/*.patch` | LP64, 64-bit `int`, `int` arithmetic as in the manual; built with `-std=gnu17` and relaxed errors for gcc 15 |
 
 ## Requirements
 
@@ -48,6 +52,7 @@ scripts/fetch_rosetta.py corpus/rosetta           # refresh the corpus (resumabl
 scripts/run_corpus.py corpus/rosetta runs --timeout 180   # compile + run with every oracle
 scripts/report.py runs                            # runs/summary.md, runs/classification.tsv
 scripts/make_golden.py runs golden                # freeze oracle32 outputs as golden files
+scripts/make_golden.py runs golden64 --oracle oracle64-jon --compare oracle32
 ```
 
 Run a single program with an oracle:
@@ -60,6 +65,7 @@ Run the conformance tests (any implementation; here the reference):
 
 ```sh
 scripts/check_impl.py tests/spec --cmd "$PWD/scripts/pclu_run.sh oracle32 {src}"
+scripts/check_impl.py tests/spec64 --cmd "$PWD/scripts/pclu_run.sh oracle64-jon {src}"
 ```
 
 Check another implementation against the golden files. The command template
@@ -71,8 +77,9 @@ scripts/check_impl.py golden --cmd 'java -jar /path/to/clu.jar {src}' --diff 20
 ```
 
 Self-test: `--cmd "$PWD/scripts/pclu_run.sh oracle32 {src}" --exact-status --stderr`
-passes all 210 cases. With `oracle64-jon`, the cases that depend on the width
-of `int` fail (`oracle64_jon` = `differs` in `golden/index.tsv`).
+passes all 221 cases. With `oracle64-jon`, the cases that depend on the width
+of `int` fail (`oracle64_jon` = `differs` in `golden/index.tsv`). The same
+self-test with `oracle64-jon` passes all 223 cases of `golden64/`.
 
 ## Golden files
 
@@ -84,6 +91,9 @@ lists all cases. A case of a program with prepared input also holds that input:
 `golden/excluded.tsv` lists the programs left out and why:
 reading standard input or the command line without prepared input, depending on the clock, missing
 input files, timeouts, unbounded output.
+
+`golden64/` has the same layout; its `index.tsv` and `case.json` compare
+with `oracle32` instead (`oracle32` = `same`, `differs` or `n/a`).
 
 Every golden case was run twice by `make_golden.py` and produced identical
 output both times.

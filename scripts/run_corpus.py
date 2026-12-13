@@ -3,8 +3,9 @@
 
 Usage: run_corpus.py <corpusdir> <rundir> [oracle ...] [--jobs N] [--only SLUG] [--timeout S]
 Writes <rundir>/<oracle>/<slug>/<unit>/{src.clu,compile.log,prog,stdout.txt,stderr.txt}
-and <rundir>/results.json (summarized by report.py). With --only, the results of that
-task replace its earlier results in results.json; the other results are kept.
+and <rundir>/results.json (summarized by report.py). With --only or a subset of the
+oracles, the new results replace the matching earlier ones in results.json; the
+other results are kept.
 
 A program gets the input prepared for it in corpus/input/<slug>/<unit>/, if any:
   stdin.txt   bytes for standard input (otherwise standard input is /dev/null)
@@ -187,7 +188,8 @@ def main():
             if i % 50 == 0:
                 print(f"  {i}/{len(work)}", flush=True)
     path = os.path.join(rundir, "results.json")
-    if only and os.path.exists(path):
+    # A partial run (one task or a subset of the oracles) replaces only its own results.
+    if (only or set(oracles) != set(ORACLES)) and os.path.exists(path):
         old = json.load(open(path))
         done = {(r["oracle"], r["slug"], r["unit"]) for r in results}
         results = [r for r in old["results"] if (r["oracle"], r["slug"], r["unit"]) not in done] + results

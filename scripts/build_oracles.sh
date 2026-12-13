@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds three frozen PCLU "oracles" in the repository root:
 #   oracle32        jon2allen/pclu master          (32-bit, -m32, gnu89)  <- semantic reference
-#   oracle64-jon    jon2allen/pclu 64_bit_branch   (LP64)
+#   oracle64-jon    jon2allen/pclu 64_bit_branch   (LP64)  <- 64-bit reference
 #   oracle64-oclu   OpenCLU/pclu default           (LP64, gcc15 needs gnu17 + relaxed errors)
 # Usage: build_oracles.sh [name...]   (default: all)
 set -u
@@ -30,6 +30,10 @@ build_oracle32() {
 }
 build_oracle64_jon() {
   rm -rf oracle64-jon && git clone -q -b 64_bit_branch https://github.com/jon2allen/pclu oracle64-jon || return 1
+  # Local branch "oracle" = 64_bit_branch 8d10308 + oracle-patches/oracle64-jon/*.patch:
+  # the int arithmetic patches of oracle32, ported to the 64-bit branch.
+  ( cd oracle64-jon && git checkout -q -b oracle 8d1030837cb17d1c440c1b32cf2f6d4cf51f5a1a &&
+    git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle64-jon/*.patch ) || return 1
   (cd oracle64-jon && export CLUHOME=$PWD && make all) > logs/oracle64-jon.log 2>&1
 }
 build_oracle64_oclu() {
@@ -45,6 +49,10 @@ build_oracle64_oclu() {
     ) > logs/deps.log 2>&1 || return 1
   fi
   rm -rf oracle64-oclu && git clone -q https://github.com/OpenCLU/pclu oracle64-oclu || return 1
+  # Local branch "oracle" = default 5211b19 + oracle-patches/oracle64-oclu/*.patch: the int
+  # arithmetic patches of oracle32, plus the 64-bit range for leastint, maxint and sqrtmax.
+  ( cd oracle64-oclu && git checkout -q -b oracle 5211b19eab2aa77698a26ec5d95ccfbd3f0206bc &&
+    git -c user.name=oracle-build -c user.email=oracle@localhost am -q "$R"/oracle-patches/oracle64-oclu/*.patch ) || return 1
   (cd oracle64-oclu && export CLUHOME=$PWD HOME="$HOME_OCLU" PATH="$R/deps/bin:$PATH" && make && make test) > logs/oracle64-oclu.log 2>&1
 }
 
@@ -58,8 +66,10 @@ done
 # record what was built
 {
   echo "# PCLU oracles, built $(date -u +%Y-%m-%dT%H:%MZ) on $(. /etc/os-release; echo $PRETTY_NAME), $(gcc --version | head -n 1)"
-  for d in oracle32 oracle64-jon oracle64-oclu; do
-    [ -d "$d/.git" ] && echo "$d  $(git -C $d remote get-url origin)  $(git -C $d rev-parse --abbrev-ref HEAD)  $(git -C $d rev-parse HEAD)  upstream-base: $(git -C $d rev-parse origin/HEAD 2>/dev/null)  pclu: $(file -b $d/exe/pclu 2>/dev/null | cut -d, -f1)"
+  # upstream-base: the upstream commit the local patches (if any) are based on
+  for d in oracle32:master oracle64-jon:64_bit_branch oracle64-oclu:HEAD; do
+    b=${d#*:}; d=${d%%:*}
+    [ -d "$d/.git" ] && echo "$d  $(git -C $d remote get-url origin)  $(git -C $d rev-parse --abbrev-ref HEAD)  $(git -C $d rev-parse HEAD)  upstream-base: $(git -C $d merge-base HEAD origin/$b 2>/dev/null)  pclu: $(file -b $d/exe/pclu 2>/dev/null | cut -d, -f1)"
   done
 } > ORACLES.txt
 cat ORACLES.txt

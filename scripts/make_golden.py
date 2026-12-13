@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Freeze the outputs of the reference oracle as golden files.
 
-Usage: make_golden.py <rundir> <goldendir> [--oracle NAME] [--timeout S] [--jobs N]
+Usage: make_golden.py <rundir> <goldendir> [--oracle NAME] [--compare NAME] [--timeout S] [--jobs N]
 
 Takes the cases that the oracle (default: oracle32) compiled and ran in <rundir>
 (see run_corpus.py) and leaves out those that read standard input or the command
@@ -20,6 +20,10 @@ for byte become golden files:
   <goldendir>/<slug>/<unit>/files/      files for the working directory, if any
   <goldendir>/index.tsv                 one line per golden case
   <goldendir>/excluded.tsv              every case left out, with the reason
+
+--compare names a second oracle (default: oracle64-jon). Its result for each case
+is recorded as "same", "differs" or "n/a" (did not compile) in the column of the
+same name (with "_" for "-") in index.tsv and case.json.
 """
 import concurrent.futures as cf, json, os, shutil, subprocess, sys, tempfile, time
 
@@ -76,12 +80,14 @@ def main():
     oracle = arg(args, "--oracle", "oracle32")
     timeout = arg(args, "--timeout", 300)
     jobs = arg(args, "--jobs", 6)
-    opts = {"--oracle", "--timeout", "--jobs"}
+    compare = arg(args, "--compare", "oracle64-jon")
+    column = compare.replace("-", "_")
+    opts = {"--oracle", "--compare", "--timeout", "--jobs"}
     pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in opts)]
     rundir, golden = pos[0], pos[1]
     data = json.load(open(os.path.join(rundir, "results.json")))
     expected, results = data["expected"], data["results"]
-    other = {(r["slug"], r["unit"]): r for r in results if r["oracle"] == "oracle64-jon"}
+    other = {(r["slug"], r["unit"]): r for r in results if r["oracle"] == compare}
     commits = oracle_commits()
     flags = dict(LADDER)
 
@@ -140,7 +146,7 @@ def main():
         if files:
             shutil.copytree(files, os.path.join(g, "files"))
         title, url = (open(os.path.join(R, "corpus", "rosetta", slug, "task.txt")).read().split("\n") + ["", ""])[:2]
-        o64 = other.get((slug, unit))
+        o2 = other.get((slug, unit))
         case = {
             "task": title, "url": url, "unit": unit,
             "oracle": oracle, **({"oracle_commit": commits[oracle]["commit"]} if oracle in commits else {}),
@@ -148,16 +154,16 @@ def main():
             "exit_status": rc,
             "seconds": round(secs, 2),
             "page_output": page_match(expected, slug, unit, norm(out.decode("utf-8", "replace"))),
-            "oracle64_jon": "n/a" if not o64 or not o64["compiled"] else
-                            ("same" if o64.get("stdout") == r.get("stdout") and o64.get("rc") == rc else "differs"),
+            column: "n/a" if not o2 or not o2["compiled"] else
+                    ("same" if o2.get("stdout") == r.get("stdout") and o2.get("rc") == rc else "differs"),
         }
         json.dump(case, open(os.path.join(g, "case.json"), "w"), indent=1)
         open(os.path.join(g, "case.json"), "a").write("\n")
-        index.append((slug, unit, rc, case["page_output"], case["oracle64_jon"],
+        index.append((slug, unit, rc, case["page_output"], case[column],
                       "slow" if secs > SLOW else "", " ".join(case["pclu_flags"])))
 
     with open(os.path.join(golden, "index.tsv"), "w") as f:
-        f.write("slug\tunit\texit_status\tpage_output\toracle64_jon\tslow\tpclu_flags\n")
+        f.write(f"slug\tunit\texit_status\tpage_output\t{column}\tslow\tpclu_flags\n")
         for row in sorted(index):
             f.write("\t".join(map(str, row)) + "\n")
     with open(os.path.join(golden, "excluded.tsv"), "w") as f:

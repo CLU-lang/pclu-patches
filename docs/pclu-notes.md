@@ -2,10 +2,11 @@
 
 Observations from the oracle builds (see `ORACLES.txt`), gcc 15.2, Ubuntu 26.04.
 "oracle32" is the reference; the 64-bit builds are mentioned where they differ.
+"oracle64-jon" is the reference for a 64-bit `int` (`golden64/`).
 The specification is the CLU Reference Manual (Liskov et al., MIT/LCS/TR-225,
 October 1979), cited below as "the manual".
 
-## The oracle32 patches
+## The patches
 
 `oracle32` is jon2allen/pclu `master` (8951bc7) plus the patch series in
 `oracle-patches/oracle32/`, applied by `scripts/build_oracles.sh`:
@@ -28,7 +29,19 @@ a nonexistent `../cmp`); run the steps by hand:
 `cd cmpclu && make lib && ../exe/pclu '#xf' cmp.xfile '#opt' time '#ccopt' 0 '#co' *.clu`,
 then `cd code/cmp && make` and move `pclu` to `exe/`.
 
-The 64-bit oracles are unpatched.
+`oracle64-jon` is jon2allen/pclu `64_bit_branch` (8d10308) plus
+`oracle-patches/oracle64-jon/`: patches 0002 to 0007 of oracle32 in a different
+order (0001 is not needed on x86-64, which always uses SSE2), with `code/cmp/*.c`
+regenerated in the same way.
+
+`oracle64-oclu` is OpenCLU/pclu (5211b19) plus `oracle-patches/oracle64-oclu/`:
+the same changes, rewritten for OpenCLU's reformatted sources, and one more
+patch (0005). In OpenCLU `int` is 64 bits wide, but `intOPleastint`,
+`intOPmaxint` and `intOPsqrtmax` had their 32-bit values: -2147483648 counted
+as the smallest `int`, so `-(-2147483648)`, `abs(-2147483648)` and
+`-2147483648 * 2` signalled `overflow`, and `real$r2i` signalled `overflow`
+above 2147483647. Patch 0005 gives them their 64-bit values. In OpenCLU,
+`cd cmpclu && make lib regen` regenerates the compiler's C files.
 
 ## Integers
 
@@ -62,11 +75,12 @@ manual. Values for 32 bits:
 
 On the 64-bit builds the same code is affected at the 64-bit limits. In
 addition, `int$power` there is inexact above 2^53 (`7 ** 20` yields
-`79792266297612000`).
+`79792266297612000`). The patches fix this on all three builds.
 
-`tests/spec/` checks all of this. Its expected output is computed from the
-manual's definitions (`tests/spec/gen_int_tests.py`), not taken from an
-implementation.
+`tests/spec/` checks all of this for a 32-bit `int`, `tests/spec64/` for a
+64-bit `int`. Their expected output is computed from the manual's definitions
+(`tests/spec/gen_int_tests.py`, with `--bits 64` for `tests/spec64/`), not taken
+from an implementation. All three oracles pass the tests for their width.
 
 Known remaining deviation: the parts of the runtime written in CLU
 (`sys/clu`, `lib/clu`, shipped as generated C in `code/sysclu` and
@@ -89,6 +103,15 @@ reference semantics they behave as follows (see `golden/index.tsv`):
 
 No other program in the corpus changed its output when the patches were
 applied.
+
+`golden64/` holds the outputs of the same corpus from `oracle64-jon` (patched)
+for an implementation with a 64-bit `int`. It has 223 cases: those of
+`golden/` plus Digital root and Eban numbers. Its `index.tsv` compares each
+case with `oracle32`: 214 cases are identical, the 7 above that overflow on
+32 bits differ, and the 2 that do not compile on 32 bits have no 32-bit
+counterpart (`n/a`). All 9 print exactly the output shown on the Rosetta Code
+page. The patched `oracle64-oclu` produces the same output as `oracle64-jon`
+for every program that does not depend on the clock or on `random`.
 
 ## Unhandled signals
 

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 19:18:09 +0100
+Subject: [PATCH 5/7] int: use the 64-bit range for leastint, maxint and
+ sqrtmax
+
+int is a long (64 bits), but intOPleastint, intOPmaxint and intOPsqrtmax
+had their 32-bit values. -2147483648 was treated as the smallest int, so
+-(-2147483648), abs(-2147483648) and -2147483648 * 2 signalled overflow,
+and real$r2i signalled overflow above 2147483647.
+---
+ code/include/pclu_sys.h | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/code/include/pclu_sys.h b/code/include/pclu_sys.h
+index 879d029..1ca2673 100644
+--- a/code/include/pclu_sys.h
++++ b/code/include/pclu_sys.h
+@@ -36,9 +36,9 @@
+ #define _environ _OPenviron
+ #define UNINIT 0xdeadffff
+ #define MAX_SIG_VALS 	10
+-#define intOPleastint	(-0x7fffffff-1)
+-#define intOPmaxint	0X7FFFFFFF
+-#define intOPsqrtmax	46341
++#define intOPleastint	(-0x7fffffffffffffffL-1)
++#define intOPmaxint	0x7fffffffffffffffL
++#define intOPsqrtmax	3037000499L
+ #define intOPmaxdigits   20
+ 
+ #define UNIT (sizeof(long))

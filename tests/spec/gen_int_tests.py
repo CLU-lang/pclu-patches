@@ -3,8 +3,9 @@
 
 The expected output is computed here with exact (unbounded) integer arithmetic
 from the definitions in the CLU Reference Manual (MIT/LCS/TR-225, 1979),
-Appendix II.3, for a 32-bit int: [Int_Min, Int_Max] = [-2^31, 2^31 - 1].
-It is not taken from any implementation.
+Appendix II.3, for a 32-bit int: [Int_Min, Int_Max] = [-2^31, 2^31 - 1], or
+with --bits 64 for a 64-bit int: [-2^63, 2^63 - 1]. It is not taken from any
+implementation.
 
   add, sub, mul, minus  signal overflow if the result is outside the range
   div                   q with a = b*q + r, 0 <= r < |b|; zero_divide if b = 0
@@ -19,19 +20,21 @@ It is not taken from any implementation.
 Each test is a directory <name>/main/ with src.clu, stdout.txt, stderr.txt and
 case.json, the layout scripts/check_impl.py expects.
 
-Usage: gen_int_tests.py [outdir]   (default: the directory of this script)
+Usage: gen_int_tests.py [--bits 32|64] [outdir]
+  (default outdir: tests/spec for 32 bits, tests/spec64 for 64 bits)
 """
 import json
 import os
 import sys
 
+BITS = 32
 INT_MIN, INT_MAX = -2 ** 31, 2 ** 31 - 1
 SOURCE = "CLU Reference Manual (MIT/LCS/TR-225, 1979), Appendix II.3"
 
 
 def lit(v):
     """A CLU expression for v that does not need a literal outside the range."""
-    return "(-2147483647 - 1)" if v == INT_MIN else str(v)
+    return f"(-{INT_MAX} - 1)" if v == INT_MIN else str(v)
 
 
 def rng(v):
@@ -207,13 +210,13 @@ start_up = proc ()
            except when overflow: stream$putl(po, "parse \\"" || s || "\\" -> overflow")
                   when bad_format: stream$putl(po, "parse \\"" || s || "\\" -> bad_format") end
     end
-    least: int := -2147483647 - 1
+    least: int := ''' + lit(INT_MIN)[1:-1] + '''
     stream$putl(po, "unparse least -> " || int$unparse(least))
-    stream$putl(po, "unparse max -> " || int$unparse(2147483647))
+    stream$putl(po, "unparse max -> " || int$unparse(''' + str(INT_MAX) + '''))
 end start_up
 '''
     out = [f'parse "{s}" -> {parse(s)}' for s in PARSE]
-    out += ["unparse least -> -2147483648", "unparse max -> 2147483647"]
+    out += [f"unparse least -> {INT_MIN}", f"unparse max -> {INT_MAX}"]
     return src, "\n".join(out) + "\n"
 
 
@@ -276,8 +279,44 @@ start_up = proc ()
     return "\n".join(lines), "\n".join(out) + "\n"
 
 
+def use_64_bits():
+    """Switch the range and the test values to a 64-bit int."""
+    global BITS, INT_MIN, INT_MAX, VALUES, BASES, EXPONENTS, PARSE, ITER
+    BITS, INT_MIN, INT_MAX = 64, -2 ** 63, 2 ** 63 - 1
+    # 3037000499 is the integer square root of Int_Max
+    VALUES = [0, 1, -1, 2, -2, 3, -3, 7, -7, 46341, 2 ** 31 - 1, 2 ** 31, -2 ** 31, 2 ** 32,
+              3037000499, -3037000499, 3037000500, -3037000500,
+              INT_MAX, INT_MAX - 1, INT_MIN, INT_MIN + 1]
+    BASES = [0, 1, -1, 2, -2, 3, -3, 7, 10, -10, 2 ** 31, 3037000499, 3037000500, -3037000500,
+             INT_MAX, INT_MIN]
+    EXPONENTS = [0, 1, 2, 3, 5, 9, 10, 19, 20, 22, 23, 30, 31, 32, 39, 40, 62, 63, 64, 1000000,
+                 -1, INT_MIN]
+    PARSE = ["0", "-0", "+0", "+5", "-5", "007", "2147483647", "2147483648", "-2147483649",
+             "9223372036854775807", "+9223372036854775807", "9223372036854775808",
+             "-9223372036854775808", "-9223372036854775809", "+9223372036854775808",
+             "18446744073709551616", "99999999999999999999", "", "-", "+", "12a", " 1", "1 ",
+             "--1", "1e3"]
+    ITER = [
+        (1, 5, None), (5, 1, None), (3, 3, None),
+        (INT_MAX - 3, INT_MAX, None), (INT_MIN, INT_MIN + 2, None),
+        (2 ** 31 - 2, 2 ** 31 + 1, None),
+        (1, 10, 3), (10, 1, -3), (1, 10, -1), (10, 1, 1),
+        (INT_MAX - 5, INT_MAX, 2), (INT_MAX - 4, INT_MAX, 2), (INT_MAX - 1, INT_MAX, INT_MAX),
+        (INT_MIN + 5, INT_MIN, -2), (INT_MIN + 4, INT_MIN, -2), (INT_MIN + 1, INT_MIN, INT_MIN),
+        (7, 0, 0), (7, 9, 0),
+    ]
+
+
 def main():
-    outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    args = sys.argv[1:]
+    if args[:1] == ["--bits"]:
+        if args[1:2] not in (["32"], ["64"]):
+            sys.exit("--bits must be 32 or 64")
+        if args[1] == "64":
+            use_64_bits()
+        args = args[2:]
+    here = os.path.dirname(os.path.abspath(__file__))
+    outdir = args[0] if args else (here if BITS == 32 else os.path.join(os.path.dirname(here), "spec64"))
     write_case(outdir, "int_arith", *int_arith(),
                "add, sub (inline and called), mul, div, mod, minus, abs on boundary values")
     write_case(outdir, "int_power", *int_power(), "power, including overflow and negative_exponent")
