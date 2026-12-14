@@ -1,0 +1,3 @@
+Multi-base primes
+https://rosettacode.org/wiki/Multi-base_primes
+revision 422349

@@ -298,3 +298,27 @@ Word frequency	rejected:data	needs a book that is not on the page
 Ordered partitions	accepted	
 Object serialization	rejected:language-feature	needs inheritance and object serialization
 ASCII art diagram converter	accepted	
+Sierpinski pentagon	rejected:graphics	the task asks for a drawing of a fractal
+Sorting algorithms/Cocktail sort with shifting bounds	rejected:trivial	one sorting loop
+Parse an IP Address	accepted	
+Negative base numbers	rejected:trivial	one conversion loop
+Check if a polygon overlaps with a rectangle	rejected:trivial	one projection test
+Factorial primes	accepted	
+Display an outline as a nested table	accepted	
+Pythagorean quadruples	rejected:trivial	nested loops with a table
+Write language name in 3D ASCII	rejected:trivial	prints one fixed drawing
+Base64 decode data	rejected:trivial	one decoding loop
+Truncatable primes	rejected:trivial	one sieve and two checks
+Strassen's algorithm	accepted	
+Multiplicative order	accepted	
+Find Chess960 starting position identifier	rejected:trivial	a few table lookups
+Five weekends	rejected:trivial	one date loop
+Run-length encoding	rejected:trivial	one pass over the string
+Bernoulli numbers	accepted	
+UPC	accepted	
+Forward difference	rejected:trivial	one difference loop
+Greedy algorithm for Egyptian fractions	accepted	
+Find if a point is within a triangle	rejected:trivial	one sign test
+Statistics/Basic	rejected:trivial	one mean and a histogram
+Multi-base primes	accepted	
+Undulating numbers	rejected:trivial	one enumeration loop

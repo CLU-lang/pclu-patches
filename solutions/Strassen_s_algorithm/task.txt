@@ -1,0 +1,3 @@
+Strassen's algorithm
+https://rosettacode.org/wiki/Strassen%27s_algorithm
+revision 422602

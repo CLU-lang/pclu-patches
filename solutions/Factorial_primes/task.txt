@@ -1,0 +1,3 @@
+Factorial primes
+https://rosettacode.org/wiki/Factorial_primes
+revision 417295
