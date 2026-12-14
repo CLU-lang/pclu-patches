@@ -1,0 +1,3 @@
+Super-Poulet numbers
+https://rosettacode.org/wiki/Super-Poulet_numbers
+revision 422619

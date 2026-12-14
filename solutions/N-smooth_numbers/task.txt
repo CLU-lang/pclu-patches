@@ -1,0 +1,3 @@
+N-smooth numbers
+https://rosettacode.org/wiki/N-smooth_numbers
+revision 422360

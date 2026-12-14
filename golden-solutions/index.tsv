@@ -13,12 +13,14 @@ Arithmetic_numbers	main	0
 Balanced_ternary	main	0
 Bernoulli_numbers	main	0
 Bernstein_basis_polynomials	main	0
+Bioinformatics_Global_alignment	main	0
 Bioinformatics_Sequence_mutation	main	0
 Bitcoin_address_validation	main	0
 Bitcoin_public_point_to_address	main	0
 Bitwise_IO	main	0
 Bor_vka_algorithm	main	0
 Brace_expansion	main	0
+Brazilian_numbers	main	0
 Bron_Kerbosch_algorithm	main	0
 Burrows_Wheeler_transform	main	0
 Calkin-Wilf_sequence	main	0
@@ -104,6 +106,8 @@ Minimum_positive_multiple_in_base_10_using_only_0_and_1	main	0
 Modular_arithmetic	main	0
 Multi-base_primes	main	0
 Multiplicative_order	main	0
+N-smooth_numbers	main	0
+Narcissistic_decimal_number	main	0
 Natural_sorting	main	0
 Nonoblock	main	0
 Nonogram_solver	main	0
@@ -112,7 +116,9 @@ Numbers_which_are_not_the_sum_of_distinct_squares	main	0
 Numerical_and_alphabetical_suffixes	main	0
 One-two_primes	main	0
 Ordered_partitions	main	0
+P-Adic_numbers_basic	main	0
 P-Adic_square_roots	main	0
+Palindromic_gapful_numbers	main	0
 Pancake_numbers	main	0
 Paraffins	main	0
 Parse_an_IP_Address	main	0
@@ -121,7 +127,9 @@ Peaceful_chess_queen_armies	main	0
 Percolation_Bond_percolation	main	0
 Permutations_Derangements	main	0
 Permutations_by_swapping	main	0
+Pi	main	0
 Pisano_period	main	0
+Polynomial_regression	main	0
 Primes_-_allocate_descendants_to_their_ancestors	main	0
 Pseudo-random_numbers_Combined_recursive_generator_MRG32k3a	main	0
 Quine_McCluskey_algorithm	main	0
@@ -150,6 +158,7 @@ Stirling_numbers_of_the_first_kind	main	0
 Stirling_numbers_of_the_second_kind	main	0
 Strassen_s_algorithm	main	0
 Subtractive_generator	main	0
+Super-Poulet_numbers	main	0
 Taxicab_numbers	main	0
 Teacup_rim_text	main	0
 Tree_datastructures	main	0
@@ -160,6 +169,7 @@ Ukkonen_s_suffix_tree_construction	main	0
 Ulam_spiral_for_primes	main	0
 Universal_Lambda_Machine	main	0
 Untouchable_numbers	main	0
+Update_a_configuration_file	main	0
 Vampire_number	main	0
 Vogel_s_approximation_method	main	0
 Wavelet_Matrix	main	0

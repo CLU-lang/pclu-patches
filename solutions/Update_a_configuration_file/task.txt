@@ -1,0 +1,3 @@
+Update a configuration file
+https://rosettacode.org/wiki/Update_a_configuration_file
+revision 422662

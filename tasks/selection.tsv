@@ -424,3 +424,42 @@ Dijkstra's algorithm	accepted
 Currying	rejected:language-feature	needs closures
 Ulam spiral (for primes)	accepted	
 Pi	accepted	
+Parameterized SQL statement	rejected:platform	needs a database
+Polyspiral	rejected:graphics	the task asks for an animation
+Cyclotomic polynomial	rejected:compute	needs cyclotomic polynomials of orders in the millions
+Entropy/Narcissist	rejected:platform	needs the program's own source file
+N-smooth numbers	accepted	
+Gamma function	rejected:real-precision	results printed to many decimal places
+Mad Libs	rejected:trivial	one substitution loop
+Ascending primes	rejected:trivial	one enumeration of digit sets
+Strip block comments	rejected:trivial	one pass over the text
+Simple database	rejected:platform	needs a command line tool with a file store
+Narcissistic decimal number	accepted	
+Polynomial regression	accepted	
+Binomial transform	rejected:trivial	one double loop with binomials
+Polymorphic copy	rejected:language-feature	needs inheritance
+Periodic table	rejected:trivial	one table lookup
+Visualize a tree	rejected:trivial	one recursive print
+File size distribution	rejected:platform	needs the file system
+Punched cards	rejected:trivial	prints one fixed template
+Substitution cipher	rejected:trivial	one substitution loop
+Super-Poulet numbers	accepted	
+Sorting algorithms/Quicksort	rejected:trivial	one sorting routine
+Bioinformatics/Global alignment	accepted	
+Constrained random points on a circle	rejected:graphics	the task asks for a plot
+Unprimeable numbers	rejected:compute	needs primality tests of many numbers in the millions
+Successive prime differences	rejected:trivial	one sieve and a scan
+Brazilian numbers	accepted	
+Update a configuration file	accepted	
+Sort using a custom comparator	rejected:trivial	one sort with a comparison
+Integer overflow	rejected:language-feature	a demonstration of integer overflow
+Flow-control structures	rejected:language-feature	a description of control structures
+Decorate-sort-undecorate idiom	rejected:trivial	one keyed sort
+Barnsley fern	rejected:graphics	the task asks for an image
+Search in paragraph's text	rejected:data	needs a text file that is not on the page
+Monte Carlo methods	rejected:trivial	one sampling loop
+Ormiston triples	rejected:compute	needs primes up to about 10^10
+Palindromic gapful numbers	accepted	
+Flatten a list	rejected:trivial	one recursive walk
+Find common directory path	rejected:trivial	one common prefix
+P-Adic numbers, basic	accepted	

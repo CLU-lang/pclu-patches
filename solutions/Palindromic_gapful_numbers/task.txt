@@ -1,0 +1,3 @@
+Palindromic gapful numbers
+https://rosettacode.org/wiki/Palindromic_gapful_numbers
+revision 422712
