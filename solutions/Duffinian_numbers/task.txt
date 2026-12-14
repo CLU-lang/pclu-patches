@@ -1,0 +1,3 @@
+Duffinian numbers
+https://rosettacode.org/wiki/Duffinian_numbers
+revision 422166

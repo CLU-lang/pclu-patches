@@ -1,0 +1,3 @@
+Long multiplication
+https://rosettacode.org/wiki/Long_multiplication
+revision 422303

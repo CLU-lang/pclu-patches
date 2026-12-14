@@ -1,0 +1,3 @@
+Pancake numbers
+https://rosettacode.org/wiki/Pancake_numbers
+revision 418671

@@ -1,0 +1,3 @@
+Stirling numbers of the first kind
+https://rosettacode.org/wiki/Stirling_numbers_of_the_first_kind
+revision 422599

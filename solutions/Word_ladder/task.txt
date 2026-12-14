@@ -1,0 +1,3 @@
+Word ladder
+https://rosettacode.org/wiki/Word_ladder
+revision 422682
