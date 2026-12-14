@@ -1,0 +1,3 @@
+Compiler/lexical analyzer
+https://rosettacode.org/wiki/Compiler/lexical_analyzer
+revision 420998

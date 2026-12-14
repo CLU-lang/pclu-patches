@@ -1,0 +1,3 @@
+Closest-pair problem
+https://rosettacode.org/wiki/Closest-pair_problem
+revision 422115

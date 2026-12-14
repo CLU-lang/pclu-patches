@@ -1,0 +1,3 @@
+Knapsack problem/Bounded
+https://rosettacode.org/wiki/Knapsack_problem/Bounded
+revision 422283

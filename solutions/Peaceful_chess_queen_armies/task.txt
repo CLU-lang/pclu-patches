@@ -1,0 +1,3 @@
+Peaceful chess queen armies
+https://rosettacode.org/wiki/Peaceful_chess_queen_armies
+revision 422427
