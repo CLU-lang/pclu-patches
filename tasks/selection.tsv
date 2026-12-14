@@ -322,3 +322,37 @@ Find if a point is within a triangle	rejected:trivial	one sign test
 Statistics/Basic	rejected:trivial	one mean and a histogram
 Multi-base primes	accepted	
 Undulating numbers	rejected:trivial	one enumeration loop
+Anagram generator	accepted	
+Taxicab numbers	accepted	
+Stable marriage problem	accepted	
+Check Machin-like formulas	accepted	
+Ramer-Douglas-Peucker line simplification	rejected:trivial	one recursive split
+Untouchable numbers	accepted	
+Arena storage pool	rejected:language-feature	needs control over memory allocation
+K-means++ clustering	rejected:graphics	the task asks for a plot of the clusters
+Averages/Median	rejected:trivial	one sort
+Nested templated data	rejected:trivial	one recursive substitution
+Last list item	rejected:trivial	one loop
+Date format	rejected:platform	needs the current date
+Pseudo-random numbers/Xorshift star	rejected:unsigned-64	built on unsigned 64-bit arithmetic
+Wieferich primes	rejected:trivial	one loop with a modular power
+Aho–Corasick algorithm	accepted	
+Ormiston pairs	rejected:trivial	one sieve and a digit comparison
+Hex words	rejected:trivial	one filter over the word list
+First perfect square in base n with n unique digits	rejected:compute	a long search with numbers beyond 64 bits
+XML/Output	rejected:trivial	prints one fixed document
+Exponentiation operator	rejected:trivial	one loop
+Gaussian elimination	rejected:real-precision	needs a double precision linear solver
+Bitwise IO	accepted	
+Chaocipher	accepted	
+Elliptic curve arithmetic	rejected:real-precision	results printed with double precision coordinates
+Closures/Value capture	rejected:language-feature	needs closures
+Runtime evaluation/In an environment	rejected:language-feature	needs runtime evaluation
+Sorting algorithms/Cocktail sort	rejected:trivial	one sorting loop
+Sort disjoint sublist	rejected:trivial	one sort of selected elements
+Parallel brute force	rejected:compute	needs threads and twelve million SHA-256 hashes
+Inverted index	accepted	
+Four bit adder	rejected:trivial	a few gate functions
+Cocke–Younger–Kasami (CYK) Algorithm	accepted	
+Cullen and Woodall numbers	rejected:compute	needs primality tests of numbers with thousands of digits
+Roots of a quadratic function	rejected:real-precision	the task is about floating point precision

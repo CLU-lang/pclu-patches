@@ -1,0 +1,3 @@
+Anagram generator
+https://rosettacode.org/wiki/Anagram_generator
+revision 420328

@@ -1,0 +1,3 @@
+Chaocipher
+https://rosettacode.org/wiki/Chaocipher
+revision 418308

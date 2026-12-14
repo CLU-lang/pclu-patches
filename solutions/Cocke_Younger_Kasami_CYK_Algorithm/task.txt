@@ -1,0 +1,3 @@
+Cocke–Younger–Kasami (CYK) Algorithm
+https://rosettacode.org/wiki/Cocke%E2%80%93Younger%E2%80%93Kasami_%28CYK%29_Algorithm
+revision 422116

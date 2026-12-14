@@ -1,0 +1,3 @@
+Stable marriage problem
+https://rosettacode.org/wiki/Stable_marriage_problem
+revision 422593
