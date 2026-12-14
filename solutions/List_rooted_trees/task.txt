@@ -1,0 +1,3 @@
+List rooted trees
+https://rosettacode.org/wiki/List_rooted_trees
+revision 422301

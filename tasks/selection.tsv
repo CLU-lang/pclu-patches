@@ -463,3 +463,37 @@ Palindromic gapful numbers	accepted
 Flatten a list	rejected:trivial	one recursive walk
 Find common directory path	rejected:trivial	one common prefix
 P-Adic numbers, basic	accepted	
+CSV data manipulation	rejected:trivial	one pass over the rows
+Pseudo-random numbers/PCG32	rejected:unsigned-64	built on unsigned 64-bit arithmetic
+Distance and Bearing	rejected:data	needs an airport data file that is not on the page
+Left factorials	rejected:compute	needs sums of factorials with tens of thousands of digits
+Euler's constant 0.5772...	rejected:real-precision	results printed to many decimal places
+Imaginary base numbers	accepted	
+Password generator	rejected:trivial	one random selection
+Iterated digits squaring	accepted	
+Steffensen's method	rejected:real-precision	results printed to many decimal places
+Queue/Definition	rejected:trivial	a few list operations
+Draw a clock	rejected:platform	needs the clock and a display
+Rare numbers	rejected:compute	a search over numbers with up to 20 digits
+Sorting algorithms/Merge sort	rejected:trivial	one sorting routine
+AVL tree	accepted	
+Compiler/AST interpreter	accepted	
+List rooted trees	accepted	
+Strong and weak primes	rejected:trivial	one sieve and a scan
+Weiler-Atherton polygon clipping	rejected:real-precision	needs floating point intersections
+Permutations/Rank of a permutation	accepted	
+Galton box animation	rejected:graphics	the task asks for an animation
+Levenshtein distance/Alignment	rejected:trivial	one dynamic programming table
+Sorting algorithms/Cycle sort	rejected:trivial	one sorting routine
+Fast Fourier transform	rejected:real-precision	results printed to many decimal places
+Mind boggling card trick	rejected:trivial	one simulated shuffle
+Prime numbers whose neighboring pairs are tetraprimes	rejected:compute	needs a factor sieve up to ten million
+Best shuffle	rejected:trivial	one swap loop
+SHA-256	accepted	
+Smarandache prime-digital sequence	rejected:trivial	one generation and primality test
+Cycles of a permutation	accepted	
+Fivenum	rejected:trivial	one sort and five quantiles
+MD5	accepted	
+Sexy primes	rejected:trivial	one sieve and a scan
+Animated Spinners	rejected:graphics	the task asks for an animation
+URL parser	accepted	

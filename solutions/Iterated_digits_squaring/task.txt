@@ -1,0 +1,3 @@
+Iterated digits squaring
+https://rosettacode.org/wiki/Iterated_digits_squaring
+revision 422273

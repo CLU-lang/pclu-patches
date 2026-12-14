@@ -1,0 +1,3 @@
+Compiler/AST interpreter
+https://rosettacode.org/wiki/Compiler/AST_interpreter
+revision 417200
