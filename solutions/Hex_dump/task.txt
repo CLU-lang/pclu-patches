@@ -1,0 +1,3 @@
+Hex dump
+https://rosettacode.org/wiki/Hex_dump
+revision 422247

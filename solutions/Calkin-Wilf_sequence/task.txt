@@ -1,0 +1,3 @@
+Calkin-Wilf sequence
+https://rosettacode.org/wiki/Calkin-Wilf_sequence
+revision 419390

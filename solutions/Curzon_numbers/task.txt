@@ -1,0 +1,3 @@
+Curzon numbers
+https://rosettacode.org/wiki/Curzon_numbers
+revision 417221
