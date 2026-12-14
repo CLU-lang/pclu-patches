@@ -356,3 +356,31 @@ Four bit adder	rejected:trivial	a few gate functions
 Cocke–Younger–Kasami (CYK) Algorithm	accepted	
 Cullen and Woodall numbers	rejected:compute	needs primality tests of numbers with thousands of digits
 Roots of a quadratic function	rejected:real-precision	the task is about floating point precision
+Sorting algorithms/Patience sort	accepted	
+Function composition	rejected:language-feature	needs closures
+Pseudo-random numbers/Splitmix64	rejected:unsigned-64	built on unsigned 64-bit arithmetic
+Averages/Mean time of day	rejected:trivial	one mean of angles
+Bitcoin/address validation	accepted	
+Bernstein basis polynomials	accepted	
+Text processing/1	rejected:data	needs a data file that is not on the page
+Euclid-Mullin sequence	rejected:compute	needs factorizations of numbers with dozens of digits
+Table creation/Postal addresses	rejected:platform	needs a database
+Brace expansion	accepted	
+Tree datastructures	accepted	
+ADFGVX cipher	accepted	
+Dice game probabilities	rejected:trivial	two distribution counts
+Greatest subsequential sum	rejected:trivial	one scan
+Sort numbers lexicographically	rejected:trivial	one sort
+Erdős–Woods numbers	rejected:compute	a search over large sets of prime factors
+Count the coins	rejected:trivial	one dynamic programming loop
+Accumulator factory	rejected:language-feature	needs closures
+Primes - allocate descendants to their ancestors	accepted	
+Combinations with repetitions	rejected:trivial	one recursive enumeration
+Abelian sandpile model	rejected:trivial	one toppling loop
+Determine if a string has all the same characters	rejected:trivial	one comparison loop
+Abelian sandpile model/Identity	rejected:trivial	a few sandpile sums
+Colorful numbers	accepted	
+Knight's tour	accepted	
+Ruth-Aaron numbers	rejected:compute	needs prime factor sums up to about 10^8
+Set consolidation	rejected:trivial	one merge loop
+Nonogram solver	accepted	

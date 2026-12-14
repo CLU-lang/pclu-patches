@@ -1,0 +1,3 @@
+Brace expansion
+https://rosettacode.org/wiki/Brace_expansion
+revision 422090

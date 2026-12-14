@@ -1,0 +1,3 @@
+Bitcoin/address validation
+https://rosettacode.org/wiki/Bitcoin/address_validation
+revision 421079

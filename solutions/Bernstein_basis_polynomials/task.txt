@@ -1,0 +1,3 @@
+Bernstein basis polynomials
+https://rosettacode.org/wiki/Bernstein_basis_polynomials
+revision 422071

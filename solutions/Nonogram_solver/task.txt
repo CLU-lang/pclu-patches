@@ -1,0 +1,3 @@
+Nonogram solver
+https://rosettacode.org/wiki/Nonogram_solver
+revision 422376
