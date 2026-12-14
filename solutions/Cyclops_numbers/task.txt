@@ -1,0 +1,3 @@
+Cyclops numbers
+https://rosettacode.org/wiki/Cyclops_numbers
+revision 422145

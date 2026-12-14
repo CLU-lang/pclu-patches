@@ -1,0 +1,3 @@
+Bioinformatics/Sequence mutation
+https://rosettacode.org/wiki/Bioinformatics/Sequence_mutation
+revision 421105

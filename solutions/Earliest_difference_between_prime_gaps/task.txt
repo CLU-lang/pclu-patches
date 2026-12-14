@@ -1,0 +1,3 @@
+Earliest difference between prime gaps
+https://rosettacode.org/wiki/Earliest_difference_between_prime_gaps
+revision 422167

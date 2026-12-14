@@ -276,3 +276,25 @@ Cartesian product of two or more lists	rejected:language-feature	a demonstration
 Schieber-Vishkin algorithm	accepted	
 Earliest difference between prime gaps	accepted	
 Pointers and references	rejected:language-feature	a demonstration of pointers
+Determine if a string is squeezable	rejected:trivial	one pass over the string
+Legendre prime counting function	accepted	
+Multiple regression	rejected:real-precision	needs a double precision linear solver
+Inner classes	rejected:language-feature	needs nested classes
+Metronome	rejected:platform	needs sound and timing
+Ramanujan primes/twins	rejected:compute	needs a sieve of tens of millions of entries
+Gray code	rejected:trivial	two bit formulas
+Fixed length records	rejected:trivial	one copy loop over fixed records
+Numerical and alphabetical suffixes	accepted	
+Sum of elements below main diagonal of matrix	rejected:trivial	one nested loop
+Zebra puzzle	accepted	
+Longest common subsequence	rejected:trivial	one dynamic programming table
+Extensible prime generator	accepted	
+Longest string challenge	rejected:language-feature	a puzzle about language restrictions
+Averages/Pythagorean means	rejected:trivial	three formulas
+Generate Chess960 starting position	rejected:trivial	one random placement
+Phrase reversals	rejected:trivial	three string reversals
+Angles (geometric), normalization and conversion	rejected:real-precision	results printed to many decimal places
+Word frequency	rejected:data	needs a book that is not on the page
+Ordered partitions	accepted	
+Object serialization	rejected:language-feature	needs inheritance and object serialization
+ASCII art diagram converter	accepted	

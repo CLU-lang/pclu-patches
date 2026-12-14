@@ -1,0 +1,3 @@
+Numerical and alphabetical suffixes
+https://rosettacode.org/wiki/Numerical_and_alphabetical_suffixes
+revision 422386

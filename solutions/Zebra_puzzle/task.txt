@@ -1,0 +1,3 @@
+Zebra puzzle
+https://rosettacode.org/wiki/Zebra_puzzle
+revision 418132
