@@ -1,0 +1,1592 @@
+From 0f941acdde4b673d197104782f1ee76fee8e38db Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 04:41:14 +0100
+Subject: [PATCH] bigint: fix the quotient and remainder of div and mod
+
+bigint keeps its value in two's complement digits of base 2^28; for
+division it converts the operands to base 2^14 magnitudes and back. Three
+things went wrong:
+
+- old_base read the quotient and remainder, which are magnitudes, as signed
+  numbers: an odd number of base 2^14 digits got the sign of its top digit,
+  and a top digit >= 2^27 in base 2^28 made the result negative.
+  1717156080320 / 10592 gave -106317246 instead of 162118210.
+- new_base keeps a zero digit above a top digit >= 2^13 of the divisor; the
+  long division then guessed its quotient digits from that zero digit.
+  119712190 / -8192 gave 1771 instead of -14613.
+
+divmodhack now gives the magnitudes an even number of digits and a leading
+zero digit where the sign bit is set, and divmod drops the leading zero
+digits of the divisor. code/libclu/Opt/bigint.c is regenerated from
+lib/clu/bigint.clu.
+---
+ code/libclu/Opt/bigint.c | 574 +++++++++++++++++++--------------------
+ lib/clu/bigint.clu       |  11 +
+ 2 files changed, 288 insertions(+), 297 deletions(-)
+
+diff --git a/code/libclu/Opt/bigint.c b/code/libclu/Opt/bigint.c
+index 61b3763..1baf6f5 100644
+--- a/code/libclu/Opt/bigint.c
++++ b/code/libclu/Opt/bigint.c
+@@ -4,7 +4,6 @@
+ #include "pclu_err.h"
+ #include "pclu_sys.h"
+ 
+-
+ /**** BEGIN CLUSTER bigint ****/
+ 
+ extern errcode intOPge();
+@@ -58,11 +57,11 @@ extern errcode boolOPequal();
+ extern errcode bigintOPsub();
+ extern errcode bigintOPdivmod();
+ extern errcode bigintOPold_base();
++extern errcode arrayOPremh();
+ extern errcode intOPle();
+ extern errcode bigintOPdiv_one();
+ extern errcode bigintOPdiv_lt();
+ extern errcode bigintOPdiv_sub();
+-extern errcode arrayOPremh();
+ extern struct REQS *array_of_t_reqs;
+ extern struct OPS *int_ops;
+ extern OWN_req array_ownreqs;
+@@ -276,9 +275,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = 268435456;
+-        T_2_2.num = at.num - T_2_1.num;
+-         if ((T_2_2.num >= 0 && at.num < 0 && (-T_2_1.num) < 0) || 
+-             (T_2_2.num <= 0 && at.num > 0 && (-T_2_1.num) > 0)) {
++        if (__builtin_sub_overflow(at.num, T_2_1.num, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         at.num = T_2_2.num;
+@@ -307,9 +304,7 @@ CLUREF *ret_1;
+             err = ERR_bounds;
+             goto ex_1;}
+         T_3_3.num = a.array->store->data[1 - a.array->ext_low + a.array->int_low];
+-        T_3_4.num = T_3_2.num + T_3_3.num;
+-         if ((T_3_4.num > 0 && T_3_2.num < 0 && T_3_3.num < 0) || 
+-             (T_3_4.num < 0 && T_3_2.num > 0 && T_3_3.num > 0)) {
++        if (__builtin_add_overflow(T_3_2.num, T_3_3.num, &T_3_4.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         at.num = T_3_4.num;
+@@ -460,7 +455,7 @@ CLUREF *ret_1;
+         err = stringOPsize(a, &T_1_1);
+         if (err != ERR_ok) goto ex_0;
+         T_1_3.num = T_1_1.num;
+-        for (T_1_2.num = i.num; T_1_2.num <= T_1_3.num; T_1_2.num++) {
++        for (T_1_2.num = i.num; T_1_2.num <= T_1_3.num; (T_1_2.num == T_1_3.num) ? (T_1_2.num = 1, T_1_3.num = 0) : T_1_2.num++) {
+             j.num = T_1_2.num;
+ 
+   LINE(61);
+@@ -500,9 +495,7 @@ CLUREF *ret_1;
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+             T_2_1.num = (long)(nc.ch & 0xff);
+-            T_2_2.num = T_2_1.num - 48;
+-             if ((T_2_2.num >= 0 && T_2_1.num < 0 && (-48) < 0) || 
+-                 (T_2_2.num <= 0 && T_2_1.num > 0 && (-48) > 0)) {
++            if (__builtin_sub_overflow(T_2_1.num, 48, &T_2_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             {
+@@ -673,9 +666,7 @@ CLUREF *ret_1;
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+-        T_2_1.num = 48 + rem.num;
+-         if ((T_2_1.num > 0 && 48 < 0 && rem.num < 0) || 
+-             (T_2_1.num < 0 && 48 > 0 && rem.num > 0)) {
++        if (__builtin_add_overflow(48, rem.num, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = charOPi2c(T_2_1, &T_2_2);
+@@ -691,9 +682,7 @@ CLUREF *ret_1;
+   LINE(89);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = cbptr.num - 1;
+-         if ((T_2_1.num >= 0 && cbptr.num < 0 && (-1) < 0) || 
+-             (T_2_1.num <= 0 && cbptr.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(cbptr.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         cbptr.num = T_2_1.num;
+@@ -720,9 +709,7 @@ CLUREF *ret_1;
+   LINE(93);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = cbptr.num - 1;
+-         if ((T_2_1.num >= 0 && cbptr.num < 0 && (-1) < 0) || 
+-             (T_2_1.num <= 0 && cbptr.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(cbptr.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         cbptr.num = T_2_1.num;
+@@ -733,9 +720,7 @@ CLUREF *ret_1;
+   LINE(95);
+     {
+     CLUREF T_1_1;
+-    T_1_1.num = cbptr.num + 1;
+-     if ((T_1_1.num > 0 && cbptr.num < 0 && 1 < 0) || 
+-         (T_1_1.num < 0 && cbptr.num > 0 && 1 > 0)) {
++    if (__builtin_add_overflow(cbptr.num, 1, &T_1_1.num)) {
+         err = ERR_overflow;
+         goto ex_0;}
+     err = arrayOPtrim(cbuff, T_1_1, cbsiz);
+@@ -807,7 +792,7 @@ CLUREF *ret_2;
+         T_1_1.num = rnb.array->ext_size;
+         T_1_3.num = 1;
+         T_1_4.num = -1;
+-        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+             i.num = T_1_2.num;
+ 
+   LINE(104);
+@@ -823,9 +808,7 @@ CLUREF *ret_2;
+                     err = ERR_bounds;
+                     goto ex_0;}
+                 T_2_3.num = rnb.array->store->data[i.num - rnb.array->ext_low + rnb.array->int_low];
+-                T_2_4.num = T_2_2.num + T_2_3.num;
+-                 if ((T_2_4.num > 0 && T_2_2.num < 0 && T_2_3.num < 0) || 
+-                     (T_2_4.num < 0 && T_2_2.num > 0 && T_2_3.num > 0)) {
++                if (__builtin_add_overflow(T_2_2.num, T_2_3.num, &T_2_4.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 rv.num = T_2_4.num;
+@@ -1075,7 +1058,7 @@ CLUREF *ret_1;
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+         T_1_2.num = sz.num;
+-        for (T_1_1.num = 1; T_1_1.num <= T_1_2.num; T_1_1.num++) {
++        for (T_1_1.num = 1; T_1_1.num <= T_1_2.num; (T_1_1.num == T_1_2.num) ? (T_1_1.num = 1, T_1_2.num = 0) : T_1_1.num++) {
+             i.num = T_1_1.num;
+ 
+   LINE(134);
+@@ -1101,9 +1084,7 @@ CLUREF *ret_1;
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 T_3_1.num = 268435455;
+-                T_3_2.num = T_3_1.num - fb.num;
+-                 if ((T_3_2.num >= 0 && T_3_1.num < 0 && (-fb.num) < 0) || 
+-                     (T_3_2.num <= 0 && T_3_1.num > 0 && (-fb.num) > 0)) {
++                if (__builtin_sub_overflow(T_3_1.num, fb.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 fb.num = T_3_2.num;
+@@ -1115,14 +1096,10 @@ CLUREF *ret_1;
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+-            T_2_1.num = fa.num + fb.num;
+-             if ((T_2_1.num > 0 && fa.num < 0 && fb.num < 0) || 
+-                 (T_2_1.num < 0 && fa.num > 0 && fb.num > 0)) {
++            if (__builtin_add_overflow(fa.num, fb.num, &T_2_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+-            T_2_2.num = T_2_1.num + carry.num;
+-             if ((T_2_2.num > 0 && T_2_1.num < 0 && carry.num < 0) || 
+-                 (T_2_2.num < 0 && T_2_1.num > 0 && carry.num > 0)) {
++            if (__builtin_add_overflow(T_2_1.num, carry.num, &T_2_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             psum.num = T_2_2.num;
+@@ -1141,9 +1118,7 @@ CLUREF *ret_1;
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 T_3_1.num = 268435456;
+-                T_3_2.num = psum.num - T_3_1.num;
+-                 if ((T_3_2.num >= 0 && psum.num < 0 && (-T_3_1.num) < 0) || 
+-                     (T_3_2.num <= 0 && psum.num > 0 && (-T_3_1.num) > 0)) {
++                if (__builtin_sub_overflow(psum.num, T_3_1.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 psum.num = T_3_2.num;
+@@ -1888,7 +1863,7 @@ CLUREF *ret_1;
+         if (err != ERR_ok) goto ex_0;
+         T_1_3.num = 1;
+         T_1_4.num = -1;
+-        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+             i.num = T_1_2.num;
+ 
+   LINE(231);
+@@ -2170,9 +2145,7 @@ CLUREF *ret_1;
+         CLUREF T_1_4;
+         T_1_1.num = a.array->ext_size;
+         T_1_2.num = b.array->ext_size;
+-        T_1_3.num = T_1_1.num + T_1_2.num;
+-         if ((T_1_3.num > 0 && T_1_1.num < 0 && T_1_2.num < 0) || 
+-             (T_1_3.num < 0 && T_1_1.num > 0 && T_1_2.num > 0)) {
++        if (__builtin_add_overflow(T_1_1.num, T_1_2.num, &T_1_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = arrayOPfill(CLU_1, T_1_3, CLU_0, &T_1_4);
+@@ -2270,9 +2243,7 @@ CLUREF *ret_1;
+                         if (err != ERR_ok) goto ex_0;
+                         err = intOPmul(digahi, digblo, &T_3_2);
+                         if (err != ERR_ok) goto ex_0;
+-                        T_3_3.num = T_3_1.num + T_3_2.num;
+-                         if ((T_3_3.num > 0 && T_3_1.num < 0 && T_3_2.num < 0) || 
+-                             (T_3_3.num < 0 && T_3_1.num > 0 && T_3_2.num > 0)) {
++                        if (__builtin_add_overflow(T_3_1.num, T_3_2.num, &T_3_3.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         splitd.num = T_3_3.num;
+@@ -2295,9 +2266,7 @@ CLUREF *ret_1;
+                         T_3_4.num = 16384;
+                         err = intOPmul(T_3_3, T_3_4, &T_3_5);
+                         if (err != ERR_ok) goto ex_0;
+-                        T_3_6.num = T_3_1.num + T_3_5.num;
+-                         if ((T_3_6.num > 0 && T_3_1.num < 0 && T_3_5.num < 0) || 
+-                             (T_3_6.num < 0 && T_3_1.num > 0 && T_3_5.num > 0)) {
++                        if (__builtin_add_overflow(T_3_1.num, T_3_5.num, &T_3_6.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         addlo.num = T_3_6.num;
+@@ -2315,9 +2284,7 @@ CLUREF *ret_1;
+                         T_3_2.num = 16384;
+                         err = intOPdiv(splitd, T_3_2, &T_3_3);
+                         if (err != ERR_ok) goto ex_0;
+-                        T_3_4.num = T_3_1.num + T_3_3.num;
+-                         if ((T_3_4.num > 0 && T_3_1.num < 0 && T_3_3.num < 0) || 
+-                             (T_3_4.num < 0 && T_3_1.num > 0 && T_3_3.num > 0)) {
++                        if (__builtin_add_overflow(T_3_1.num, T_3_3.num, &T_3_4.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         addhi.num = T_3_4.num;
+@@ -2337,9 +2304,7 @@ CLUREF *ret_1;
+                         CLUREF T_4_1;
+                         CLUREF T_4_2;
+                         T_4_1.num = 268435456;
+-                        T_4_2.num = addlo.num - T_4_1.num;
+-                         if ((T_4_2.num >= 0 && addlo.num < 0 && (-T_4_1.num) < 0) || 
+-                             (T_4_2.num <= 0 && addlo.num > 0 && (-T_4_1.num) > 0)) {
++                        if (__builtin_sub_overflow(addlo.num, T_4_1.num, &T_4_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         addlo.num = T_4_2.num;
+@@ -2348,9 +2313,7 @@ CLUREF *ret_1;
+   LINE(271);
+                         {
+                         CLUREF T_4_1;
+-                        T_4_1.num = addhi.num + 1;
+-                         if ((T_4_1.num > 0 && addhi.num < 0 && 1 < 0) || 
+-                             (T_4_1.num < 0 && addhi.num > 0 && 1 > 0)) {
++                        if (__builtin_add_overflow(addhi.num, 1, &T_4_1.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         addhi.num = T_4_1.num;
+@@ -2362,14 +2325,10 @@ CLUREF *ret_1;
+                     {
+                         {CLUREF T_3_1;
+                         CLUREF T_3_2;
+-                        T_3_1.num = ia.num + ib.num;
+-                         if ((T_3_1.num > 0 && ia.num < 0 && ib.num < 0) || 
+-                             (T_3_1.num < 0 && ia.num > 0 && ib.num > 0)) {
++                        if (__builtin_add_overflow(ia.num, ib.num, &T_3_1.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+-                        T_3_2.num = T_3_1.num - 1;
+-                         if ((T_3_2.num >= 0 && T_3_1.num < 0 && (-1) < 0) || 
+-                             (T_3_2.num <= 0 && T_3_1.num > 0 && (-1) > 0)) {
++                        if (__builtin_sub_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         store_at.num = T_3_2.num;
+@@ -2384,9 +2343,7 @@ CLUREF *ret_1;
+                             err = ERR_bounds;
+                             goto ex_0;}
+                         T_3_1.num = c.array->store->data[store_at.num - c.array->ext_low + c.array->int_low];
+-                        T_3_2.num = T_3_1.num + addlo.num;
+-                         if ((T_3_2.num > 0 && T_3_1.num < 0 && addlo.num < 0) || 
+-                             (T_3_2.num < 0 && T_3_1.num > 0 && addlo.num > 0)) {
++                        if (__builtin_add_overflow(T_3_1.num, addlo.num, &T_3_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         newd.num = T_3_2.num;
+@@ -2406,9 +2363,7 @@ CLUREF *ret_1;
+                         CLUREF T_4_1;
+                         CLUREF T_4_2;
+                         T_4_1.num = 268435456;
+-                        T_4_2.num = newd.num - T_4_1.num;
+-                         if ((T_4_2.num >= 0 && newd.num < 0 && (-T_4_1.num) < 0) || 
+-                             (T_4_2.num <= 0 && newd.num > 0 && (-T_4_1.num) > 0)) {
++                        if (__builtin_sub_overflow(newd.num, T_4_1.num, &T_4_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         newd.num = T_4_2.num;
+@@ -2417,9 +2372,7 @@ CLUREF *ret_1;
+   LINE(277);
+                         {
+                         CLUREF T_4_1;
+-                        T_4_1.num = addhi.num + 1;
+-                         if ((T_4_1.num > 0 && addhi.num < 0 && 1 < 0) || 
+-                             (T_4_1.num < 0 && addhi.num > 0 && 1 > 0)) {
++                        if (__builtin_add_overflow(addhi.num, 1, &T_4_1.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         addhi.num = T_4_1.num;
+@@ -2440,9 +2393,7 @@ CLUREF *ret_1;
+   LINE(280);
+                     {
+                     CLUREF T_3_1;
+-                    T_3_1.num = store_at.num + 1;
+-                     if ((T_3_1.num > 0 && store_at.num < 0 && 1 < 0) || 
+-                         (T_3_1.num < 0 && store_at.num > 0 && 1 > 0)) {
++                    if (__builtin_add_overflow(store_at.num, 1, &T_3_1.num)) {
+                         err = ERR_overflow;
+                         goto ex_0;}
+                     store_at.num = T_3_1.num;
+@@ -2456,9 +2407,7 @@ CLUREF *ret_1;
+                         err = ERR_bounds;
+                         goto ex_0;}
+                     T_3_1.num = c.array->store->data[store_at.num - c.array->ext_low + c.array->int_low];
+-                    T_3_2.num = T_3_1.num + addhi.num;
+-                     if ((T_3_2.num > 0 && T_3_1.num < 0 && addhi.num < 0) || 
+-                         (T_3_2.num < 0 && T_3_1.num > 0 && addhi.num > 0)) {
++                    if (__builtin_add_overflow(T_3_1.num, addhi.num, &T_3_2.num)) {
+                         err = ERR_overflow;
+                         goto ex_0;}
+                     newd.num = T_3_2.num;
+@@ -2477,9 +2426,7 @@ CLUREF *ret_1;
+                         CLUREF T_4_1;
+                         CLUREF T_4_2;
+                         T_4_1.num = 268435456;
+-                        T_4_2.num = newd.num - T_4_1.num;
+-                         if ((T_4_2.num >= 0 && newd.num < 0 && (-T_4_1.num) < 0) || 
+-                             (T_4_2.num <= 0 && newd.num > 0 && (-T_4_1.num) > 0)) {
++                        if (__builtin_sub_overflow(newd.num, T_4_1.num, &T_4_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         newd.num = T_4_2.num;
+@@ -2488,9 +2435,7 @@ CLUREF *ret_1;
+   LINE(284);
+                         {
+                             {CLUREF T_4_1;
+-                            T_4_1.num = store_at.num + 1;
+-                             if ((T_4_1.num > 0 && store_at.num < 0 && 1 < 0) || 
+-                                 (T_4_1.num < 0 && store_at.num > 0 && 1 > 0)) {
++                            if (__builtin_add_overflow(store_at.num, 1, &T_4_1.num)) {
+                                 err = ERR_overflow;
+                                 goto ex_0;}
+                             add_in.num = T_4_1.num;
+@@ -2523,9 +2468,7 @@ CLUREF *ret_1;
+   LINE(287);
+                             {
+                             CLUREF T_5_1;
+-                            T_5_1.num = add_in.num + 1;
+-                             if ((T_5_1.num > 0 && add_in.num < 0 && 1 < 0) || 
+-                                 (T_5_1.num < 0 && add_in.num > 0 && 1 > 0)) {
++                            if (__builtin_add_overflow(add_in.num, 1, &T_5_1.num)) {
+                                 err = ERR_overflow;
+                                 goto ex_0;}
+                             add_in.num = T_5_1.num;
+@@ -2541,9 +2484,7 @@ CLUREF *ret_1;
+                             err = ERR_bounds;
+                             goto ex_0;}
+                         T_4_1.num = c.array->store->data[add_in.num - c.array->ext_low + c.array->int_low];
+-                        T_4_2.num = T_4_1.num + 1;
+-                         if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                             (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++                        if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                             err = ERR_overflow;
+                             goto ex_0;}
+                         {
+@@ -2588,9 +2529,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = a.array->ext_size;
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = bigintOPmul_sub_in(c, b, T_2_2);
+@@ -2615,9 +2554,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = b.array->ext_size;
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = bigintOPmul_sub_in(c, a, T_2_2);
+@@ -2702,19 +2639,13 @@ CLUREF p;
+                     goto ex_0;}
+                 T_2_1.num = c.array->store->data[p.num - c.array->ext_low + c.array->int_low];
+                 T_2_2.num = 268435455;
+-                T_2_3.num = T_2_2.num - aa.num;
+-                 if ((T_2_3.num >= 0 && T_2_2.num < 0 && (-aa.num) < 0) || 
+-                     (T_2_3.num <= 0 && T_2_2.num > 0 && (-aa.num) > 0)) {
++                if (__builtin_sub_overflow(T_2_2.num, aa.num, &T_2_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+-                T_2_4.num = T_2_1.num + T_2_3.num;
+-                 if ((T_2_4.num > 0 && T_2_1.num < 0 && T_2_3.num < 0) || 
+-                     (T_2_4.num < 0 && T_2_1.num > 0 && T_2_3.num > 0)) {
++                if (__builtin_add_overflow(T_2_1.num, T_2_3.num, &T_2_4.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+-                T_2_5.num = T_2_4.num + carry.num;
+-                 if ((T_2_5.num > 0 && T_2_4.num < 0 && carry.num < 0) || 
+-                     (T_2_5.num < 0 && T_2_4.num > 0 && carry.num > 0)) {
++                if (__builtin_add_overflow(T_2_4.num, carry.num, &T_2_5.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 newc.num = T_2_5.num;
+@@ -2734,9 +2665,7 @@ CLUREF p;
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 T_3_1.num = 268435456;
+-                T_3_2.num = newc.num - T_3_1.num;
+-                 if ((T_3_2.num >= 0 && newc.num < 0 && (-T_3_1.num) < 0) || 
+-                     (T_3_2.num <= 0 && newc.num > 0 && (-T_3_1.num) > 0)) {
++                if (__builtin_sub_overflow(newc.num, T_3_1.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 newc.num = T_3_2.num;
+@@ -2768,9 +2697,7 @@ CLUREF p;
+   LINE(317);
+             {
+             CLUREF T_2_1;
+-            T_2_1.num = p.num + 1;
+-             if ((T_2_1.num > 0 && p.num < 0 && 1 < 0) || 
+-                 (T_2_1.num < 0 && p.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(p.num, 1, &T_2_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             p.num = T_2_1.num;
+@@ -2835,9 +2762,7 @@ CLUREF r;
+             {CLUREF T_2_1;
+             CLUREF T_2_2;
+             T_2_1.num = r.array->ext_size;
+-            T_2_2.num = T_2_1.num - 1;
+-             if ((T_2_2.num >= 0 && T_2_1.num < 0 && (-1) < 0) || 
+-                 (T_2_2.num <= 0 && T_2_1.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(T_2_1.num, 1, &T_2_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             rsz.num = T_2_2.num;
+@@ -2859,9 +2784,7 @@ CLUREF r;
+                 if (T_4_2.num != true) { break; }
+                 {
+                 CLUREF T_5_1;
+-                T_5_1.num = rsz.num - 1;
+-                 if ((T_5_1.num >= 0 && rsz.num < 0 && (-1) < 0) || 
+-                     (T_5_1.num <= 0 && rsz.num > 0 && (-1) > 0)) {
++                if (__builtin_sub_overflow(rsz.num, 1, &T_5_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 rsz.num = T_5_1.num;
+@@ -2915,9 +2838,7 @@ CLUREF r;
+   LINE(331);
+                 {
+                 CLUREF T_5_1;
+-                T_5_1.num = rsz.num + 1;
+-                 if ((T_5_1.num > 0 && rsz.num < 0 && 1 < 0) || 
+-                     (T_5_1.num < 0 && rsz.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(rsz.num, 1, &T_5_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 rsz.num = T_5_1.num;
+@@ -3035,7 +2956,7 @@ CLUREF *ret_1;
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+                 T_2_2.num = 31;
+-                for (T_2_1.num = 0; T_2_1.num <= T_2_2.num; T_2_1.num++) {
++                for (T_2_1.num = 0; T_2_1.num <= T_2_2.num; (T_2_1.num == T_2_2.num) ? (T_2_1.num = 1, T_2_2.num = 0) : T_2_1.num++) {
+                     d.num = T_2_1.num;
+ 
+   LINE(351);
+@@ -3433,7 +3354,53 @@ CLUREF *ret_5;
+             goto ex_0;}
+     end_1:;
+ 
+-  LINE(402);
++  LINE(406);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    CLUREF T_1_3;
++    T_1_1.num = q.array->ext_size;
++    err = intOPmod(T_1_1, CLU_2, &T_1_2);
++    if (err != ERR_ok) goto ex_0;
++    T_1_3.num = (T_1_2.num == 1)? true : false;
++    if (T_1_3.num == true) {
++        {
++        {
++        if ((q.array->int_low + q.array->ext_size + 1) < q.array->int_size) {
++            q.array->store->data[q.array->int_low + q.array->ext_size] = 0;
++            q.array->ext_size++; q.array->ext_high++;}
++        else {
++            err = arrayOPaddh(q, CLU_0);
++            if (err != ERR_ok) goto ex_0;}
++        }
++        }
++        }
++        }/* end if */
++
++  LINE(407);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    CLUREF T_1_3;
++    T_1_1.num = r.array->ext_size;
++    err = intOPmod(T_1_1, CLU_2, &T_1_2);
++    if (err != ERR_ok) goto ex_0;
++    T_1_3.num = (T_1_2.num == 1)? true : false;
++    if (T_1_3.num == true) {
++        {
++        {
++        if ((r.array->int_low + r.array->ext_size + 1) < r.array->int_size) {
++            r.array->store->data[r.array->int_low + r.array->ext_size] = 0;
++            r.array->ext_size++; r.array->ext_high++;}
++        else {
++            err = arrayOPaddh(r, CLU_0);
++            if (err != ERR_ok) goto ex_0;}
++        }
++        }
++        }
++        }/* end if */
++
++  LINE(408);
+     {
+     CLUREF T_1_1;
+     err = bigintOPold_base(q, &T_1_1);
+@@ -3441,7 +3408,7 @@ CLUREF *ret_5;
+     q.num = T_1_1.num;
+     }
+ 
+-  LINE(403);
++  LINE(409);
+     {
+     CLUREF T_1_1;
+     err = bigintOPold_base(r, &T_1_1);
+@@ -3449,7 +3416,53 @@ CLUREF *ret_5;
+     r.num = T_1_1.num;
+     }
+ 
+-  LINE(404);
++  LINE(410);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    CLUREF T_1_3;
++    err = arrayOPtop(q, &T_1_1);
++    if (err != ERR_ok) goto ex_0;
++    T_1_2.num = 134217728;
++    T_1_3.num = (T_1_1.num >= T_1_2.num)? true : false;
++    if (T_1_3.num == true) {
++        {
++        {
++        if ((q.array->int_low + q.array->ext_size + 1) < q.array->int_size) {
++            q.array->store->data[q.array->int_low + q.array->ext_size] = 0;
++            q.array->ext_size++; q.array->ext_high++;}
++        else {
++            err = arrayOPaddh(q, CLU_0);
++            if (err != ERR_ok) goto ex_0;}
++        }
++        }
++        }
++        }/* end if */
++
++  LINE(411);
++    {
++    CLUREF T_1_1;
++    CLUREF T_1_2;
++    CLUREF T_1_3;
++    err = arrayOPtop(r, &T_1_1);
++    if (err != ERR_ok) goto ex_0;
++    T_1_2.num = 134217728;
++    T_1_3.num = (T_1_1.num >= T_1_2.num)? true : false;
++    if (T_1_3.num == true) {
++        {
++        {
++        if ((r.array->int_low + r.array->ext_size + 1) < r.array->int_size) {
++            r.array->store->data[r.array->int_low + r.array->ext_size] = 0;
++            r.array->ext_size++; r.array->ext_high++;}
++        else {
++            err = arrayOPaddh(r, CLU_0);
++            if (err != ERR_ok) goto ex_0;}
++        }
++        }
++        }
++        }/* end if */
++
++  LINE(412);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -3469,20 +3482,20 @@ CLUREF *ret_5;
+     }
+     if (T_1_1.num == true) {
+ 
+-  LINE(405);
++  LINE(413);
+         {
+         mod0.tf = true;
+         }
+         }
+     else {
+ 
+-  LINE(407);
++  LINE(415);
+         {
+         mod0.tf = false;
+         }
+         }}/* end if */
+ 
+-  LINE(409);
++  LINE(417);
+     {
+     {
+     ret_1->num = q.num;
+@@ -3535,9 +3548,9 @@ CLUREF *ret_2;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(412);
++    enter_proc(420);
+ 
+-  LINE(413);
++  LINE(421);
+     {
+         {CLUREF T_1_1;
+         err = bigintOPnew_base(a, &T_1_1);
+@@ -3546,7 +3559,7 @@ CLUREF *ret_2;
+         }
+         }
+ 
+-  LINE(414);
++  LINE(422);
+     {
+         {CLUREF T_1_1;
+         err = bigintOPnew_base(b, &T_1_1);
+@@ -3555,7 +3568,32 @@ CLUREF *ret_2;
+         }
+         }
+ 
+-  LINE(415);
++  LINE(425);
++    for (;;) {
++        CLUREF T_1_1;
++        CLUREF T_1_2;
++        CLUREF T_1_3;
++        CLUREF T_1_4;
++        CLUREF T_1_5;
++        T_1_2.num = newbb.array->ext_size;
++        T_1_3.num = (T_1_2.num > 1)? true : false;
++        T_1_1.num = T_1_3.num;
++        if (T_1_3.num) {
++            err = arrayOPtop(newbb, &T_1_4);
++            if (err != ERR_ok) goto ex_0;
++            T_1_5.num = (T_1_4.num == 0)? true : false;
++            T_1_1.num = T_1_5.num;
++        }
++        if (T_1_1.num != true) { break; }
++        {
++        CLUREF T_2_1;
++        err = arrayOPremh(newbb, &T_2_1);
++        if (err != ERR_ok) goto ex_0;
++        }
++        }
++        end_while_1:;
++
++  LINE(426);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -3563,7 +3601,7 @@ CLUREF *ret_2;
+     T_1_2.num = (T_1_1.num == 1)? true : false;
+     if (T_1_2.num == true) {
+ 
+-  LINE(416);
++  LINE(427);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -3578,7 +3616,7 @@ CLUREF *ret_2;
+             }
+             }/* end if */
+ 
+-  LINE(417);
++  LINE(428);
+         {
+             {CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -3594,7 +3632,7 @@ CLUREF *ret_2;
+             }
+             }
+ 
+-  LINE(418);
++  LINE(429);
+         {
+         {
+         ret_1->num = newba.num;
+@@ -3611,7 +3649,7 @@ CLUREF *ret_2;
+         }
+         }/* end if */
+ 
+-  LINE(420);
++  LINE(431);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+@@ -3619,27 +3657,23 @@ CLUREF *ret_2;
+         CLUREF T_1_4;
+         T_1_1.num = newba.array->ext_size;
+         T_1_2.num = newbb.array->ext_size;
+-        T_1_3.num = T_1_1.num - T_1_2.num;
+-         if ((T_1_3.num >= 0 && T_1_1.num < 0 && (-T_1_2.num) < 0) || 
+-             (T_1_3.num <= 0 && T_1_1.num > 0 && (-T_1_2.num) > 0)) {
++        if (__builtin_sub_overflow(T_1_1.num, T_1_2.num, &T_1_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+-        T_1_4.num = T_1_3.num + 1;
+-         if ((T_1_4.num > 0 && T_1_3.num < 0 && 1 < 0) || 
+-             (T_1_4.num < 0 && T_1_3.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_1_3.num, 1, &T_1_4.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         rsize.num = T_1_4.num;
+         }
+         }
+ 
+-  LINE(421);
++  LINE(432);
+     {
+     CLUREF T_1_1;
+     T_1_1.num = (rsize.num <= 0)? true : false;
+     if (T_1_1.num == true) {
+ 
+-  LINE(422);
++  LINE(433);
+         {
+         {
+         CLUREF T_2_1;
+@@ -3656,7 +3690,7 @@ CLUREF *ret_2;
+         }
+         }/* end if */
+ 
+-  LINE(424);
++  LINE(435);
+     {
+     {
+     if ((newba.array->int_low + newba.array->ext_size + 1) < newba.array->int_size) {
+@@ -3668,7 +3702,7 @@ CLUREF *ret_2;
+     }
+     }
+ 
+-  LINE(425);
++  LINE(436);
+     {
+         {CLUREF T_1_1;
+         err = arrayOPfill(CLU_1, rsize, CLU_0, &T_1_1);
+@@ -3677,17 +3711,17 @@ CLUREF *ret_2;
+         }
+         }
+ 
+-  LINE(426);
++  LINE(437);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     CLUREF T_1_3;
+         T_1_2.num = 1;
+         T_1_3.num = -1;
+-        for (T_1_1.num = rsize.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); T_1_1.num += T_1_3.num) {
++        for (T_1_1.num = rsize.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); __builtin_add_overflow(T_1_1.num, T_1_3.num, &T_1_1.num) ? (T_1_3.num = 1, T_1_1.num = 1, T_1_2.num = 0) : 0) {
+             e.num = T_1_1.num;
+ 
+-  LINE(427);
++  LINE(438);
+             {
+             CLUREF T_2_1;
+             err = bigintOPdiv_one(newba, newbb, e, &T_2_1);
+@@ -3703,7 +3737,7 @@ CLUREF *ret_2;
+     }
+     end_inline_for_1:;
+ 
+-  LINE(429);
++  LINE(440);
+     {
+     {
+     ret_1->num = r.num;
+@@ -3744,9 +3778,9 @@ CLUREF *ret_1;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(434);
++    enter_proc(445);
+ 
+-  LINE(435);
++  LINE(446);
+     {
+         {CLUREF T_1_1;
+         T_1_1.num = isor.array->ext_size;
+@@ -3754,33 +3788,29 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(436);
++  LINE(447);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+         CLUREF T_1_3;
+         T_1_1.num = isor.array->ext_size;
+-        T_1_2.num = e.num + T_1_1.num;
+-         if ((T_1_2.num > 0 && e.num < 0 && T_1_1.num < 0) || 
+-             (T_1_2.num < 0 && e.num > 0 && T_1_1.num > 0)) {
++        if (__builtin_add_overflow(e.num, T_1_1.num, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+-        T_1_3.num = T_1_2.num - 1;
+-         if ((T_1_3.num >= 0 && T_1_2.num < 0 && (-1) < 0) || 
+-             (T_1_3.num <= 0 && T_1_2.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(T_1_2.num, 1, &T_1_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         d.num = T_1_3.num;
+         }
+         }
+ 
+-  LINE(440);
++  LINE(451);
+     {
+         {divsofar.num = 0;
+         }
+         }
+ 
+-  LINE(441);
++  LINE(452);
+     for (;;) {
+         CLUREF T_1_1;
+         CLUREF T_1_2;
+@@ -3789,14 +3819,12 @@ CLUREF *ret_1;
+         T_1_2.num = T_1_1.num ^ 1;
+         if (T_1_2.num != true) { break; }
+ 
+-  LINE(444);
++  LINE(455);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         CLUREF T_2_3;
+-        T_2_1.num = d.num + 1;
+-         if ((T_2_1.num > 0 && d.num < 0 && 1 < 0) || 
+-             (T_2_1.num < 0 && d.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(d.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         if (T_2_1.num < iden.array->ext_low || T_2_1.num > iden.array->ext_high ) {
+@@ -3806,7 +3834,7 @@ CLUREF *ret_1;
+         T_2_3.num = (T_2_2.num == 0)? true : false;
+         if (T_2_3.num == true) {
+ 
+-  LINE(445);
++  LINE(456);
+             {
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+@@ -3829,18 +3857,14 @@ CLUREF *ret_1;
+             T_3_2.num = 16384;
+             err = intOPmul(T_3_1, T_3_2, &T_3_3);
+             if (err != ERR_ok) goto ex_0;
+-            T_3_4.num = d.num - 1;
+-             if ((T_3_4.num >= 0 && d.num < 0 && (-1) < 0) || 
+-                 (T_3_4.num <= 0 && d.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(d.num, 1, &T_3_4.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             if (T_3_4.num < iden.array->ext_low || T_3_4.num > iden.array->ext_high ) {
+                 err = ERR_bounds;
+                 goto ex_0;}
+             T_3_5.num = iden.array->store->data[T_3_4.num - iden.array->ext_low + iden.array->int_low];
+-            T_3_6.num = T_3_3.num + T_3_5.num;
+-             if ((T_3_6.num > 0 && T_3_3.num < 0 && T_3_5.num < 0) || 
+-                 (T_3_6.num < 0 && T_3_3.num > 0 && T_3_5.num > 0)) {
++            if (__builtin_add_overflow(T_3_3.num, T_3_5.num, &T_3_6.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             if (ssz.num < isor.array->ext_low || ssz.num > isor.array->ext_high ) {
+@@ -3850,23 +3874,17 @@ CLUREF *ret_1;
+             T_3_8.num = 16384;
+             err = intOPmul(T_3_7, T_3_8, &T_3_9);
+             if (err != ERR_ok) goto ex_0;
+-            T_3_10.num = ssz.num - 1;
+-             if ((T_3_10.num >= 0 && ssz.num < 0 && (-1) < 0) || 
+-                 (T_3_10.num <= 0 && ssz.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(ssz.num, 1, &T_3_10.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             if (T_3_10.num < isor.array->ext_low || T_3_10.num > isor.array->ext_high ) {
+                 err = ERR_bounds;
+                 goto ex_0;}
+             T_3_11.num = isor.array->store->data[T_3_10.num - isor.array->ext_low + isor.array->int_low];
+-            T_3_12.num = T_3_9.num + T_3_11.num;
+-             if ((T_3_12.num > 0 && T_3_9.num < 0 && T_3_11.num < 0) || 
+-                 (T_3_12.num < 0 && T_3_9.num > 0 && T_3_11.num > 0)) {
++            if (__builtin_add_overflow(T_3_9.num, T_3_11.num, &T_3_12.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+-            T_3_13.num = T_3_12.num + 1;
+-             if ((T_3_13.num > 0 && T_3_12.num < 0 && 1 < 0) || 
+-                 (T_3_13.num < 0 && T_3_12.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_12.num, 1, &T_3_13.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             err = intOPdiv(T_3_6, T_3_13, &T_3_14);
+@@ -3876,7 +3894,7 @@ CLUREF *ret_1;
+             }
+         else {
+ 
+-  LINE(448);
++  LINE(459);
+             {
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+@@ -3887,9 +3905,7 @@ CLUREF *ret_1;
+             CLUREF T_3_7;
+             CLUREF T_3_8;
+             CLUREF T_3_9;
+-            T_3_1.num = d.num + 1;
+-             if ((T_3_1.num > 0 && d.num < 0 && 1 < 0) || 
+-                 (T_3_1.num < 0 && d.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(d.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             if (T_3_1.num < iden.array->ext_low || T_3_1.num > iden.array->ext_high ) {
+@@ -3903,18 +3919,14 @@ CLUREF *ret_1;
+                 err = ERR_bounds;
+                 goto ex_0;}
+             T_3_5.num = iden.array->store->data[d.num - iden.array->ext_low + iden.array->int_low];
+-            T_3_6.num = T_3_4.num + T_3_5.num;
+-             if ((T_3_6.num > 0 && T_3_4.num < 0 && T_3_5.num < 0) || 
+-                 (T_3_6.num < 0 && T_3_4.num > 0 && T_3_5.num > 0)) {
++            if (__builtin_add_overflow(T_3_4.num, T_3_5.num, &T_3_6.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             if (ssz.num < isor.array->ext_low || ssz.num > isor.array->ext_high ) {
+                 err = ERR_bounds;
+                 goto ex_0;}
+             T_3_7.num = isor.array->store->data[ssz.num - isor.array->ext_low + isor.array->int_low];
+-            T_3_8.num = T_3_7.num + 1;
+-             if ((T_3_8.num > 0 && T_3_7.num < 0 && 1 < 0) || 
+-                 (T_3_8.num < 0 && T_3_7.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_7.num, 1, &T_3_8.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             err = intOPdiv(T_3_6, T_3_8, &T_3_9);
+@@ -3923,7 +3935,7 @@ CLUREF *ret_1;
+             }
+             }}/* end if */
+ 
+-  LINE(450);
++  LINE(461);
+         {
+         CLUREF T_2_1;
+         T_2_1.num = (quess.num == 0)? true : false;
+@@ -3934,18 +3946,16 @@ CLUREF *ret_1;
+             }
+             }/* end if */
+ 
+-  LINE(451);
++  LINE(462);
+         {
+         err = bigintOPdiv_sub(iden, isor, e, quess);
+         if (err != ERR_ok) goto ex_0;
+         }
+ 
+-  LINE(452);
++  LINE(463);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = divsofar.num + quess.num;
+-         if ((T_2_1.num > 0 && divsofar.num < 0 && quess.num < 0) || 
+-             (T_2_1.num < 0 && divsofar.num > 0 && quess.num > 0)) {
++        if (__builtin_add_overflow(divsofar.num, quess.num, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         divsofar.num = T_2_1.num;
+@@ -3953,7 +3963,7 @@ CLUREF *ret_1;
+         }
+         end_while_1:;
+ 
+-  LINE(454);
++  LINE(465);
+     {
+     {
+     ret_1->num = divsofar.num;
+@@ -3991,36 +4001,30 @@ CLUREF *ret_1;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(458);
++    enter_proc(469);
+ 
+-  LINE(459);
++  LINE(470);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+         CLUREF T_1_3;
+         T_1_1.num = isor.array->ext_size;
+-        T_1_2.num = e.num + T_1_1.num;
+-         if ((T_1_2.num > 0 && e.num < 0 && T_1_1.num < 0) || 
+-             (T_1_2.num < 0 && e.num > 0 && T_1_1.num > 0)) {
++        if (__builtin_add_overflow(e.num, T_1_1.num, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+-        T_1_3.num = T_1_2.num - 1;
+-         if ((T_1_3.num >= 0 && T_1_2.num < 0 && (-1) < 0) || 
+-             (T_1_3.num <= 0 && T_1_2.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(T_1_2.num, 1, &T_1_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         d.num = T_1_3.num;
+         }
+         }
+ 
+-  LINE(460);
++  LINE(471);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     CLUREF T_1_3;
+-    T_1_1.num = d.num + 1;
+-     if ((T_1_1.num > 0 && d.num < 0 && 1 < 0) || 
+-         (T_1_1.num < 0 && d.num > 0 && 1 > 0)) {
++    if (__builtin_add_overflow(d.num, 1, &T_1_1.num)) {
+         err = ERR_overflow;
+         goto ex_0;}
+     if (T_1_1.num < iden.array->ext_low || T_1_1.num > iden.array->ext_high ) {
+@@ -4037,7 +4041,7 @@ CLUREF *ret_1;
+         }
+         }/* end if */
+ 
+-  LINE(461);
++  LINE(472);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -4046,10 +4050,10 @@ CLUREF *ret_1;
+         T_1_1.num = isor.array->ext_size;
+         T_1_3.num = 1;
+         T_1_4.num = -1;
+-        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+             s.num = T_1_2.num;
+ 
+-  LINE(462);
++  LINE(473);
+             {
+                 {CLUREF T_2_1;
+                 if (d.num < iden.array->ext_low || d.num > iden.array->ext_high ) {
+@@ -4069,7 +4073,7 @@ CLUREF *ret_1;
+                 }
+                 }
+ 
+-  LINE(463);
++  LINE(474);
+             {
+             CLUREF T_2_1;
+             T_2_1.num = (dd.num < ss.num)? true : false;
+@@ -4082,7 +4086,7 @@ CLUREF *ret_1;
+                 }
+                 }/* end if */
+ 
+-  LINE(464);
++  LINE(475);
+             {
+             CLUREF T_2_1;
+             T_2_1.num = (dd.num > ss.num)? true : false;
+@@ -4095,12 +4099,10 @@ CLUREF *ret_1;
+                 }
+                 }/* end if */
+ 
+-  LINE(465);
++  LINE(476);
+             {
+             CLUREF T_2_1;
+-            T_2_1.num = d.num - 1;
+-             if ((T_2_1.num >= 0 && d.num < 0 && (-1) < 0) || 
+-                 (T_2_1.num <= 0 && d.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(d.num, 1, &T_2_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             d.num = T_2_1.num;
+@@ -4109,7 +4111,7 @@ CLUREF *ret_1;
+     }
+     end_inline_for_1:;
+ 
+-  LINE(467);
++  LINE(478);
+     {
+     {
+     ret_1->tf = false;
+@@ -4147,15 +4149,15 @@ CLUREF x;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(471);
++    enter_proc(482);
+ 
+-  LINE(472);
++  LINE(483);
+     {
+         {borry.num = 0;
+         }
+         }
+ 
+-  LINE(473);
++  LINE(484);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -4169,22 +4171,20 @@ CLUREF x;
+                 goto ex_0;}
+             ss.num = T_1_3.array->store->data[T_1_1.num - T_1_3.array->ext_low + T_1_3.array->int_low];
+ 
+-  LINE(474);
++  LINE(485);
+             {
+                 {CLUREF T_2_1;
+                 CLUREF T_2_2;
+                 err = intOPmul(ss, x, &T_2_1);
+                 if (err != ERR_ok) goto ex_0;
+-                T_2_2.num = borry.num + T_2_1.num;
+-                 if ((T_2_2.num > 0 && borry.num < 0 && T_2_1.num < 0) || 
+-                     (T_2_2.num < 0 && borry.num > 0 && T_2_1.num > 0)) {
++                if (__builtin_add_overflow(borry.num, T_2_1.num, &T_2_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 psum.num = T_2_2.num;
+                 }
+                 }
+ 
+-  LINE(475);
++  LINE(486);
+             {
+                 {CLUREF T_2_1;
+                 CLUREF T_2_2;
+@@ -4197,16 +4197,14 @@ CLUREF x;
+                 T_2_2.num = 16384;
+                 err = intOPmod(psum, T_2_2, &T_2_3);
+                 if (err != ERR_ok) goto ex_0;
+-                T_2_4.num = T_2_1.num - T_2_3.num;
+-                 if ((T_2_4.num >= 0 && T_2_1.num < 0 && (-T_2_3.num) < 0) || 
+-                     (T_2_4.num <= 0 && T_2_1.num > 0 && (-T_2_3.num) > 0)) {
++                if (__builtin_sub_overflow(T_2_1.num, T_2_3.num, &T_2_4.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 newee.num = T_2_4.num;
+                 }
+                 }
+ 
+-  LINE(476);
++  LINE(487);
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -4216,31 +4214,27 @@ CLUREF x;
+             borry.num = T_2_2.num;
+             }
+ 
+-  LINE(477);
++  LINE(488);
+             {
+             CLUREF T_2_1;
+             T_2_1.num = (newee.num < 0)? true : false;
+             if (T_2_1.num == true) {
+ 
+-  LINE(478);
++  LINE(489);
+                 {
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 T_3_1.num = 16384;
+-                T_3_2.num = newee.num + T_3_1.num;
+-                 if ((T_3_2.num > 0 && newee.num < 0 && T_3_1.num < 0) || 
+-                     (T_3_2.num < 0 && newee.num > 0 && T_3_1.num > 0)) {
++                if (__builtin_add_overflow(newee.num, T_3_1.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 newee.num = T_3_2.num;
+                 }
+ 
+-  LINE(479);
++  LINE(490);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = borry.num + 1;
+-                 if ((T_3_1.num > 0 && borry.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && borry.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(borry.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 borry.num = T_3_1.num;
+@@ -4248,7 +4242,7 @@ CLUREF x;
+                 }
+                 }/* end if */
+ 
+-  LINE(481);
++  LINE(492);
+             {
+             {
+             if (e.num < iden.array->ext_low || e.num > iden.array->ext_high) {
+@@ -4258,12 +4252,10 @@ CLUREF x;
+             }
+             }
+ 
+-  LINE(482);
++  LINE(493);
+             {
+             CLUREF T_2_1;
+-            T_2_1.num = e.num + 1;
+-             if ((T_2_1.num > 0 && e.num < 0 && 1 < 0) || 
+-                 (T_2_1.num < 0 && e.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(e.num, 1, &T_2_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             e.num = T_2_1.num;
+@@ -4272,13 +4264,13 @@ CLUREF x;
+     }
+     end_inline_for_1:;
+ 
+-  LINE(484);
++  LINE(495);
+     {
+     CLUREF T_1_1;
+     T_1_1.num = (borry.num > 0)? true : false;
+     if (T_1_1.num == true) {
+ 
+-  LINE(485);
++  LINE(496);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -4286,9 +4278,7 @@ CLUREF x;
+             err = ERR_bounds;
+             goto ex_0;}
+         T_2_1.num = iden.array->store->data[e.num - iden.array->ext_low + iden.array->int_low];
+-        T_2_2.num = T_2_1.num - borry.num;
+-         if ((T_2_2.num >= 0 && T_2_1.num < 0 && (-borry.num) < 0) || 
+-             (T_2_2.num <= 0 && T_2_1.num > 0 && (-borry.num) > 0)) {
++        if (__builtin_sub_overflow(T_2_1.num, borry.num, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         {
+@@ -4328,9 +4318,9 @@ CLUREF *ret_1;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(491);
++    enter_proc(502);
+ 
+-  LINE(492);
++  LINE(503);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+@@ -4344,7 +4334,7 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(493);
++  LINE(504);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -4358,7 +4348,7 @@ CLUREF *ret_1;
+                 goto ex_0;}
+             adig.num = T_1_3.array->store->data[T_1_1.num - T_1_3.array->ext_low + T_1_3.array->int_low];
+ 
+-  LINE(494);
++  LINE(505);
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -4375,7 +4365,7 @@ CLUREF *ret_1;
+             }
+             }
+ 
+-  LINE(495);
++  LINE(506);
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -4395,7 +4385,7 @@ CLUREF *ret_1;
+     }
+     end_inline_for_1:;
+ 
+-  LINE(497);
++  LINE(508);
+     {
+         {CLUREF T_1_1;
+         err = arrayOPtop(a, &T_1_1);
+@@ -4404,7 +4394,7 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(498);
++  LINE(509);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -4412,7 +4402,7 @@ CLUREF *ret_1;
+     T_1_2.num = (topa.num < T_1_1.num)? true : false;
+     if (T_1_2.num == true) {
+ 
+-  LINE(499);
++  LINE(510);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -4429,7 +4419,7 @@ CLUREF *ret_1;
+         }
+     else {
+ 
+-  LINE(502);
++  LINE(513);
+         {
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+@@ -4445,7 +4435,7 @@ CLUREF *ret_1;
+             }/* end if */
+         }}/* end if */
+ 
+-  LINE(504);
++  LINE(515);
+     {
+     {
+     ret_1->num = r.num;
+@@ -4484,9 +4474,9 @@ CLUREF *ret_1;
+             err = bigint_own_init_proc();
+             if (err != ERR_ok) goto ex_0;
+             }
+-    enter_proc(509);
++    enter_proc(520);
+ 
+-  LINE(510);
++  LINE(521);
+     {
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+@@ -4497,7 +4487,7 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(511);
++  LINE(522);
+     {
+         {CLUREF T_1_1;
+         err = arrayOPpredict(CLU_1, rsz, &T_1_1);
+@@ -4506,13 +4496,13 @@ CLUREF *ret_1;
+         }
+         }
+ 
+-  LINE(512);
++  LINE(523);
+     {
+         {carry.num = 0;
+         }
+         }
+ 
+-  LINE(513);
++  LINE(524);
+     {
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+@@ -4521,10 +4511,10 @@ CLUREF *ret_1;
+         T_1_1.num = a.array->ext_size;
+         T_1_3.num = T_1_1.num;
+         T_1_4.num = 2;
+-        for (T_1_2.num = 1; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++        for (T_1_2.num = 1; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+             i.num = T_1_2.num;
+ 
+-  LINE(514);
++  LINE(525);
+             {
+                 {CLUREF T_2_1;
+                 if (i.num < a.array->ext_low || i.num > a.array->ext_high ) {
+@@ -4535,13 +4525,11 @@ CLUREF *ret_1;
+                 }
+                 }
+ 
+-  LINE(515);
++  LINE(526);
+             {
+                 {CLUREF T_3_1;
+                 CLUREF T_3_2;
+-                T_3_1.num = i.num + 1;
+-                 if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 if (T_3_1.num < a.array->ext_low || T_3_1.num > a.array->ext_high ) {
+@@ -4555,7 +4543,7 @@ CLUREF *ret_1;
+                 ex_1:
+                     if ((err == ERR_bounds)) {
+ 
+-  LINE(518);
++  LINE(529);
+                         {
+                         CLUREF T_3_1;
+                         CLUREF T_3_2;
+@@ -4563,14 +4551,14 @@ CLUREF *ret_1;
+                         T_3_2.num = (ai.num < T_3_1.num)? true : false;
+                         if (T_3_2.num == true) {
+ 
+-  LINE(519);
++  LINE(530);
+                             {
+                             aip1.num = 0;
+                             }
+                             }
+                         else {
+ 
+-  LINE(521);
++  LINE(532);
+                             {
+                             aip1.num = 16383;
+                             }
+@@ -4581,7 +4569,7 @@ CLUREF *ret_1;
+                     }
+                 end_1:;
+ 
+-  LINE(524);
++  LINE(535);
+             {
+                 {CLUREF T_2_1;
+                 CLUREF T_2_2;
+@@ -4595,21 +4583,17 @@ CLUREF *ret_1;
+                 T_2_3.num = 16384;
+                 err = intOPmul(T_2_2, T_2_3, &T_2_4);
+                 if (err != ERR_ok) goto ex_0;
+-                T_2_5.num = T_2_4.num + ai.num;
+-                 if ((T_2_5.num > 0 && T_2_4.num < 0 && ai.num < 0) || 
+-                     (T_2_5.num < 0 && T_2_4.num > 0 && ai.num > 0)) {
++                if (__builtin_add_overflow(T_2_4.num, ai.num, &T_2_5.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+-                T_2_6.num = T_2_5.num + carry.num;
+-                 if ((T_2_6.num > 0 && T_2_5.num < 0 && carry.num < 0) || 
+-                     (T_2_6.num < 0 && T_2_5.num > 0 && carry.num > 0)) {
++                if (__builtin_add_overflow(T_2_5.num, carry.num, &T_2_6.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 nsum.num = T_2_6.num;
+                 }
+                 }
+ 
+-  LINE(525);
++  LINE(536);
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -4619,7 +4603,7 @@ CLUREF *ret_1;
+             carry.num = T_2_2.num;
+             }
+ 
+-  LINE(526);
++  LINE(537);
+             {
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+@@ -4627,25 +4611,21 @@ CLUREF *ret_1;
+             T_2_2.num = (nsum.num >= T_2_1.num)? true : false;
+             if (T_2_2.num == true) {
+ 
+-  LINE(527);
++  LINE(538);
+                 {
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 T_3_1.num = 268435456;
+-                T_3_2.num = nsum.num - T_3_1.num;
+-                 if ((T_3_2.num >= 0 && nsum.num < 0 && (-T_3_1.num) < 0) || 
+-                     (T_3_2.num <= 0 && nsum.num > 0 && (-T_3_1.num) > 0)) {
++                if (__builtin_sub_overflow(nsum.num, T_3_1.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 nsum.num = T_3_2.num;
+                 }
+ 
+-  LINE(528);
++  LINE(539);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = carry.num + 1;
+-                 if ((T_3_1.num > 0 && carry.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && carry.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(carry.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 carry.num = T_3_1.num;
+@@ -4653,7 +4633,7 @@ CLUREF *ret_1;
+                 }
+                 }/* end if */
+ 
+-  LINE(530);
++  LINE(541);
+             {
+             {
+             if ((r.array->int_low + r.array->ext_size + 1) < r.array->int_size) {
+@@ -4668,13 +4648,13 @@ CLUREF *ret_1;
+     }
+     end_inline_for_1:;
+ 
+-  LINE(533);
++  LINE(544);
+     {
+     err = bigintOPclear_leads(r);
+     if (err != ERR_ok) goto ex_0;
+     }
+ 
+-  LINE(534);
++  LINE(545);
+     {
+     {
+     ret_1->num = r.num;
+diff --git a/lib/clu/bigint.clu b/lib/clu/bigint.clu
+index d8aec94..e1941ce 100644
+--- a/lib/clu/bigint.clu
++++ b/lib/clu/bigint.clu
+@@ -399,8 +399,16 @@ bigint = cluster is
+       negB := false
+     end
+     Q, R := divmod(A, B) resignal zero_divide
++    % Q and R are magnitudes in base 2^14. old_base takes an odd number of
++    % digits as signed (it extends the sign of the top digit), and a top digit
++    % >= b27 in base 2^28 would read as negative: so give them an even number
++    % of digits, and a leading zero digit where the sign bit is set.
++    if aint$size(Q) // 2 = 1 then aint$addh(Q, 0) end
++    if aint$size(R) // 2 = 1 then aint$addh(R, 0) end
+     Q := old_base(Q)	% you really don't need to do one of these!!
+     R := old_base(R)
++    if aint$top(Q) >= b27 then aint$addh(Q, 0) end
++    if aint$top(R) >= b27 then aint$addh(R, 0) end
+     if aint$size(R) = 1 cand R[1]=0 then
+       mod0 := true
+     else
+@@ -412,6 +420,9 @@ bigint = cluster is
+   divmod = proc(A, B: aint) returns (aint, aint) signals (zero_divide)
+     newbA: aint := new_base(A)
+     newbB: aint := new_base(B)
++    % new_base keeps a zero digit above a top digit >= b13 (the sign of the
++    % base 2^14 form); the long division below needs the divisor's top digit
++    while aint$size(newbB) > 1 cand aint$top(newbB) = 0 do aint$remh(newbB) end
+     if aint$size(newbB) = 1 then
+       if newbB[1] = 0 then signal zero_divide end
+       forget_it: bool, remainder: int := one_digit_divide(newbA, newbB[1])
+-- 
+2.53.0
+

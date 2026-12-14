@@ -1,0 +1,3 @@
+Four is magic
+https://rosettacode.org/wiki/Four_is_magic
+revision 419048

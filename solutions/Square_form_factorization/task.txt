@@ -1,0 +1,3 @@
+Square form factorization
+https://rosettacode.org/wiki/Square_form_factorization
+revision 422591

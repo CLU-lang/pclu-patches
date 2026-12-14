@@ -1,0 +1,3 @@
+Lychrel numbers
+https://rosettacode.org/wiki/Lychrel_numbers
+revision 422313

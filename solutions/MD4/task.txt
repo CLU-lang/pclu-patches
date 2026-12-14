@@ -1,0 +1,3 @@
+MD4
+https://rosettacode.org/wiki/MD4
+revision 420354

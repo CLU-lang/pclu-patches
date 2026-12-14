@@ -1,0 +1,3 @@
+Latin Squares in reduced form
+https://rosettacode.org/wiki/Latin_Squares_in_reduced_form
+revision 422293

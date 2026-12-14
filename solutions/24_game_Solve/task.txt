@@ -1,0 +1,3 @@
+24 game/Solve
+https://rosettacode.org/wiki/24_game/Solve
+revision 422048

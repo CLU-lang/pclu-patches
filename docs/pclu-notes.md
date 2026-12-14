@@ -366,6 +366,19 @@ also have conformance tests (`tests/spec*/int_bits`, `tests/spec*/hash`).
   `overflow` and `underflow` (not for `exp` of minus infinity, which is 0),
   `tan` signals `overflow`. `log` was correct already. `tests/lib/lib_math`
   shows the results bit for bit.
+- `bigint$div` (and in some cases `bigint$mod`) gave wrong results. bigint
+  keeps two's complement digits of base 2^28; for division the operands
+  become base 2^14 magnitudes and the quotient and remainder are converted
+  back. The conversion read those magnitudes as signed numbers (an odd number
+  of digits got the sign of the top digit, and a top digit >= 2^27 made the
+  number negative), and a divisor whose top base 2^14 digit was >= 2^13
+  kept a leading zero digit that misled the long division:
+  `1717156080320 / 10592` gave `-106317246` instead of `162118210`,
+  `119712190 / -8192` gave `1771` instead of `-14613`. The oracles are
+  patched (`lib/clu/bigint.clu`, `code/libclu/Opt/bigint.c` regenerated);
+  `tests/spec/bigint_arith` (`gen_bigint_tests.py`) checks add, sub, mul,
+  div and mod on 1500 random pairs against Python's integers. div and mod
+  follow `int$div` and `int$mod`: x = q y + r with 0 <= r < |y|.
 - `hash` and `hash_int` determine the order in which `table$elements` yields
   the pairs: bucket by bucket, newest pair first.
 - `file_spec` (`sys/clu/file_spec.clu`), an older form of `file_name`,
