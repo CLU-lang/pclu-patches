@@ -27,9 +27,18 @@ and checked on the JVM implementation, `oracle32` and `oracle64-jon`.
    language feature. `selection.tsv` gives the reason for each rejection.
    As every drawn task is judged, the accepted tasks are a uniform random
    sample of the candidates that pass the judgment.
-4. Each solution is checked with `scripts/check_solution.py`: no error or
-   warning from the JVM checker, accepted by `oracle32`, and byte-identical
-   output on the JVM and the oracle of the same `int` width.
+4. Each solution (`solutions/<slug>/`) is checked with
+   `scripts/check_solution.py`: no error or warning from the JVM checker,
+   accepted by `oracle32`, and byte-identical output on the JVM and the
+   oracle of the same `int` width. `scripts/make_solution_golden.py` turns
+   the solutions into golden cases (`golden-solutions/` from `oracle32`,
+   `golden64-solutions/` from `oracle64-jon`).
+
+```sh
+scripts/check_solution.py solutions/* --jar <clu-jvm.jar>
+scripts/make_solution_golden.py solutions golden-solutions --oracle oracle32
+scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-jon
+```
 
 ## Figures
 

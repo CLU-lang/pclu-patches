@@ -1,0 +1,3 @@
+Esthetic numbers
+https://rosettacode.org/wiki/Esthetic_numbers
+revision 422179

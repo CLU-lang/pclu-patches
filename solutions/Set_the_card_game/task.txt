@@ -1,0 +1,3 @@
+Set, the card game
+https://rosettacode.org/wiki/Set%2C_the_card_game
+revision 420982

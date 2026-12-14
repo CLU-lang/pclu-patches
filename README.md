@@ -27,6 +27,8 @@ arithmetic, and in the bit operations and real functions of its library, `oracle
 | `tests/reject/`, `tests/reject64/` | wrong programs, each line with an error marked `% error` (a line that deserves a warning: `% warn`); `expected.tsv` has the verdict of `oracle32` or `oracle64-jon` (`make_reject_tests.py`) | yes |
 | `tests/accept/`, `tests/accept64/` | correct programs at the edges of the compile-time rules, checked the same way | yes |
 | `tasks/` | the Rosetta Code tasks without a CLU solution (`open.tsv`), their classification (`candidates.tsv`) and the tasks drawn for new solutions, with the decision on each (`selection.tsv`); see `tasks/README.md` | yes |
+| `solutions/` | new CLU solutions of Rosetta Code tasks (see `tasks/`): `prog.clu`, `task.txt`, and `expected.txt` where the output reproduces the task page exactly | yes |
+| `golden-solutions/`, `golden64-solutions/` | the solutions as golden cases from `oracle32` and `oracle64-jon` (`make_solution_golden.py`) | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |

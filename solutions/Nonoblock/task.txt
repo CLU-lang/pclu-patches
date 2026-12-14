@@ -1,0 +1,3 @@
+Nonoblock
+https://rosettacode.org/wiki/Nonoblock
+revision 418571
