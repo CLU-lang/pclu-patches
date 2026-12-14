@@ -5,11 +5,14 @@ Usage: make_unit_golden.py <cases dir> <goldendir> [--oracle NAME] [--jobs N] [-
 
 A case (<cases dir>/<name>/) holds the program src.clu, the library units
 lib/*.clu, equate files lib/*.equ for them, and optionally stdin.txt and
-args.txt. Each case is compiled and run twice with the oracle (default:
+args.txt. Libraries from libraries/ that the case names in libs.txt are added
+to lib/ (with the libraries they require); expected.txt, if present, is the
+output the program must print (see check_units.py). Each case is compiled and run twice with the oracle (default:
 oracle32) through scripts/pclu_run_units.sh. It becomes a golden case only if
 the program compiled and both runs agree byte for byte:
 
-  <goldendir>/<name>/main/src.clu, lib/, stdin.txt, args.txt   the case as it is
+  <goldendir>/<name>/main/src.clu, lib/, stdin.txt, args.txt   the case as it is,
+                              with the libraries of libs.txt in lib/
   <goldendir>/<name>/main/stdout.txt, stderr.txt, case.json
                               (case.json: exit status and the seconds the
                               faster run took, compiling included)
@@ -18,7 +21,7 @@ the program compiled and both runs agree byte for byte:
 import concurrent.futures as cf, json, os, shlex, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_impl import ROOT, arg  # noqa: E402
+from check_impl import ROOT, arg, materialize_libs  # noqa: E402
 from make_golden import oracle_commits  # noqa: E402
 
 
@@ -50,6 +53,22 @@ def case_names(cases):
     return sorted(c for c in os.listdir(cases) if os.path.isfile(os.path.join(cases, c, "src.clu")))
 
 
+def prepare(cases, names, tmp):
+    """The directory of each case, ready to run: a case with libs.txt is copied to tmp,
+    without libs.txt, and the libraries it names are added to its lib/."""
+    dirs = {}
+    for n in names:
+        case = os.path.join(cases, n)
+        if not os.path.isfile(os.path.join(case, "libs.txt")):
+            dirs[n] = case
+            continue
+        d = os.path.join(tmp, n)
+        shutil.copytree(case, d, ignore=shutil.ignore_patterns("libs.txt"))
+        materialize_libs(case, d)
+        dirs[n] = d
+    return dirs
+
+
 def main():
     args = sys.argv[1:]
     oracle = arg(args, "--oracle", "oracle32")
@@ -62,10 +81,19 @@ def main():
     names = case_names(cases)
     runner = os.path.join(ROOT, "scripts", "pclu_run_units.sh")
     commits = oracle_commits()
-    with cf.ThreadPoolExecutor(jobs) as ex:
-        runs = {(n, k): ex.submit(run_units, os.path.join(cases, n), [runner, oracle, os.path.join(cases, n)],
-                                  timeout) for n in names for k in (1, 2)}
-        results = {key: f.result() for key, f in runs.items()}
+    tmp = tempfile.mkdtemp(prefix="clu-unitgolden-", dir=os.path.join(os.path.dirname(ROOT), "clu-scratch"))
+    try:
+        dirs = prepare(cases, names, tmp)
+        with cf.ThreadPoolExecutor(jobs) as ex:
+            runs = {(n, k): ex.submit(run_units, dirs[n], [runner, oracle, dirs[n]], timeout)
+                    for n in names for k in (1, 2)}
+            results = {key: f.result() for key, f in runs.items()}
+        write(golden, names, dirs, results, oracle, commits)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def write(golden, names, dirs, results, oracle, commits):
     if os.path.isdir(golden):
         shutil.rmtree(golden)
     os.makedirs(golden)
@@ -83,7 +111,7 @@ def main():
             excluded.append((n, "second run differs"))
             continue
         g = os.path.join(golden, n, "main")
-        shutil.copytree(os.path.join(cases, n), g)
+        shutil.copytree(dirs[n], g)
         open(os.path.join(g, "stdout.txt"), "wb").write(out)
         open(os.path.join(g, "stderr.txt"), "wb").write(err)
         case = {"unit": "main", "oracle": oracle,

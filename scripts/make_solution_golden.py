@@ -16,13 +16,15 @@ make_golden.py, so check_impl.py can use it:
                                   (case.json: exit status and the seconds the
                                   faster run took, compiling included)
   <goldendir>/<slug>/main/stdin.txt, args.txt, files/   if the solution has them
+  <goldendir>/<slug>/main/lib/<name>.clu   the libraries the solution names in
+                                  libs.txt (compiled with scripts/pclu_run_units.sh)
   <goldendir>/index.tsv, excluded.tsv
 """
 import concurrent.futures as cf, json, os, shutil, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_impl import ROOT, arg, run_case  # noqa: E402
-from check_solution import case_dir  # noqa: E402
+from check_solution import case_dir, has_units  # noqa: E402
 from make_golden import oracle_commits  # noqa: E402
 
 
@@ -75,6 +77,7 @@ def main():
     sols, golden = pos[0], pos[1]
     slugs = sorted(s for s in os.listdir(sols) if os.path.isfile(os.path.join(sols, s, "prog.clu")))
     cmd = f"{os.path.join(ROOT, 'scripts', 'pclu_run.sh')} {oracle} {{src}}"
+    units_cmd = f"{os.path.join(ROOT, 'scripts', 'pclu_run_units.sh')} {oracle} {{dir}}"
     commits = oracle_commits()
     tmp = tempfile.mkdtemp(prefix="clu-solgolden-", dir=os.path.join(os.path.dirname(ROOT), "clu-scratch"))
     try:
@@ -85,7 +88,8 @@ def main():
             shutil.copytree(os.path.join(golden, s, "main"), os.path.join(kept, s))
         todo = [s for s in slugs if s not in keep]
         with cf.ThreadPoolExecutor(jobs) as ex:
-            runs = {(s, k): ex.submit(timed_run, cases[s], cmd, timeout) for s in todo for k in (1, 2)}
+            runs = {(s, k): ex.submit(timed_run, cases[s], units_cmd if has_units(cases[s]) else cmd, timeout)
+                    for s in todo for k in (1, 2)}
             results = {key: f.result() for key, f in runs.items()}
         if os.path.isdir(golden):
             shutil.rmtree(golden)

@@ -4,7 +4,8 @@
 Usage: check_units.py <cases dir> --jar JAR [--jobs N] [--timeout S] [--diff N]
 
 A case is a directory as for make_unit_golden.py: src.clu, lib/*.clu,
-lib/*.equ, and optionally stdin.txt and args.txt. Each case is
+lib/*.equ, and optionally stdin.txt, args.txt, libs.txt and expected.txt.
+Each case is
 
   - run four times: on the JVM ("java -jar JAR --lib <case>/lib <case>/src.clu")
     with a 32-bit and with a 64-bit int, and with scripts/pclu_run_units.sh on
@@ -14,7 +15,9 @@ lib/*.equ, and optionally stdin.txt and args.txt. Each case is
     interface of every library unit. Then oracle32 must take these interfaces
     with "-spec" and compile the program against them, without the library
     units, and "java -jar JAR --check" must accept the program with the
-    interfaces in place of the library units.
+    interfaces in place of the library units;
+  - compared with expected.txt, if the case has one: an output computed
+    independently of CLU, which the stdout of oracle32 must equal.
 
 Exits 1 if any case fails.
 """
@@ -22,7 +25,7 @@ import concurrent.futures as cf, difflib, glob, os, shutil, subprocess, sys, tem
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_impl import ROOT, arg  # noqa: E402
-from make_unit_golden import case_names, run_units  # noqa: E402
+from make_unit_golden import case_names, prepare, run_units  # noqa: E402
 from pclu_verdict import errors  # noqa: E402
 
 WIDTHS = ((32, "oracle32"), (64, "oracle64-jon"))
@@ -90,9 +93,19 @@ def main():
     cases = os.path.abspath(args[0])
     names = case_names(cases)
     runner = os.path.join(ROOT, "scripts", "pclu_run_units.sh")
+    tmp = tempfile.mkdtemp(prefix="clu-checkunits-", dir=os.path.join(os.path.dirname(ROOT), "clu-scratch"))
+    try:
+        dirs = prepare(cases, names, tmp)
+        failed = run_checks(names, dirs, jar, runner, jobs, timeout, ndiff)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\n{len(names) - failed} passed, {failed} failed, {len(names)} total")
+    sys.exit(1 if failed else 0)
 
+
+def run_checks(names, dirs, jar, runner, jobs, timeout, ndiff):
     def check(name):
-        case = os.path.join(cases, name)
+        case = dirs[name]
         problems = []
         for bits, oracle in WIDTHS:
             want = run_units(case, [runner, oracle, case], timeout)[:3]
@@ -101,6 +114,14 @@ def main():
             if want[0] == 125:
                 problems.append(f"{oracle} does not compile it:\n{want[2].decode('utf-8', 'replace')[-1500:]}")
                 continue
+            expected = os.path.join(case, "expected.txt")
+            if oracle == "oracle32" and os.path.isfile(expected) and open(expected, "rb").read() != want[1]:
+                problems.append("oracle32 stdout differs from expected.txt")
+                if ndiff:
+                    problems.extend(list(difflib.unified_diff(
+                        open(expected, "rb").read().decode("utf-8", "replace").splitlines(),
+                        want[1].decode("utf-8", "replace").splitlines(), "expected", oracle, lineterm="",
+                        n=1))[:ndiff])
             for what, a, b in zip(("exit status", "stdout", "stderr"), want, got):
                 if a != b:
                     problems.append(f"{bits}-bit: {what} differs")
@@ -121,8 +142,7 @@ def main():
                     print("     " + p.replace("\n", "\n     "))
             else:
                 print(f"pass {name}", flush=True)
-    print(f"\n{len(names) - failed} passed, {failed} failed, {len(names)} total")
-    sys.exit(1 if failed else 0)
+    return failed
 
 
 if __name__ == "__main__":

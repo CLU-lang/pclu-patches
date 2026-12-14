@@ -9,7 +9,9 @@ TEMPLATE is a shell command that compiles and runs one CLU program. In it,
 work directory. The command runs with {dir} as the current directory; the
 files in corpus/data are linked into {dir}. If the case has them, stdin.txt is
 the standard input (otherwise /dev/null), the lines of args.txt are appended to
-the command as arguments, and the files in files/ are copied into {dir}.
+the command as arguments, and the files in files/ are copied into {dir}. The
+library units of a case that consists of several units (lib/) are copied to
+{dir}/lib.
 
 Examples:
   check_impl.py golden --cmd 'java -jar ~/clu-jvm/clu.jar {src}'
@@ -24,10 +26,56 @@ import concurrent.futures as cf, difflib, json, os, shlex, shutil, subprocess, s
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "corpus", "data")
+LIBRARIES = os.path.join(ROOT, "libraries")
 
 
 def arg(args, name, default):
     return type(default)(args[args.index(name) + 1]) if name in args else default
+
+
+def read_names(path):
+    """The names in a file such as libs.txt: one per line; blank lines and lines that
+    start with # are skipped. A missing file holds no names."""
+    if not os.path.isfile(path):
+        return []
+    lines = (line.strip() for line in open(path, encoding="utf-8"))
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def library_names(src_dir):
+    """The libraries a program in src_dir uses: those its libs.txt names and, transitively,
+    those they name in libraries/<name>/requires.txt. Each library comes after the libraries
+    it requires. Raises ValueError for an unknown library or a cycle."""
+    order, state = [], {}
+
+    def visit(name, path):
+        if state.get(name) == "done":
+            return
+        if state.get(name) == "busy":
+            raise ValueError("libraries require each other: " + " -> ".join(path + [name]))
+        lib = os.path.join(LIBRARIES, name)
+        if not os.path.isfile(os.path.join(lib, name + ".clu")):
+            raise ValueError(f"no library {name} (looked for {lib}/{name}.clu)")
+        state[name] = "busy"
+        for required in read_names(os.path.join(lib, "requires.txt")):
+            visit(required, path + [name])
+        state[name] = "done"
+        order.append(name)
+
+    for name in read_names(os.path.join(src_dir, "libs.txt")):
+        visit(name, [])
+    return order
+
+
+def materialize_libs(src_dir, case_dir):
+    """Copy the sources of the libraries the program in src_dir uses (see library_names)
+    to case_dir/lib/<name>.clu. Returns their names."""
+    names = library_names(src_dir)
+    if names:
+        os.makedirs(os.path.join(case_dir, "lib"), exist_ok=True)
+    for name in names:
+        shutil.copyfile(os.path.join(LIBRARIES, name, name + ".clu"), os.path.join(case_dir, "lib", name + ".clu"))
+    return names
 
 
 def run_case(case_dir, template, timeout):
@@ -38,6 +86,8 @@ def run_case(case_dir, template, timeout):
         for f in os.listdir(case_dir):  # equate files for # include
             if f.endswith(".equ"):
                 shutil.copyfile(os.path.join(case_dir, f), os.path.join(w, f))
+        if os.path.isdir(os.path.join(case_dir, "lib")):  # library units, for {dir}/lib
+            shutil.copytree(os.path.join(case_dir, "lib"), os.path.join(w, "lib"))
         for f in os.listdir(DATA) if os.path.isdir(DATA) else []:
             os.symlink(os.path.join(DATA, f), os.path.join(w, f))
         files = os.path.join(case_dir, "files")
