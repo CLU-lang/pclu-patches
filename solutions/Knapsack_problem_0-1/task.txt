@@ -1,0 +1,3 @@
+Knapsack problem/0-1
+https://rosettacode.org/wiki/Knapsack_problem/0-1
+revision 419247

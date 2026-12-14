@@ -1,0 +1,3 @@
+Engel expansion
+https://rosettacode.org/wiki/Engel_expansion
+revision 422172

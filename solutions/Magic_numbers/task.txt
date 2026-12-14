@@ -1,0 +1,3 @@
+Magic numbers
+https://rosettacode.org/wiki/Magic_numbers
+revision 422317
