@@ -1,0 +1,3 @@
+Long primes
+https://rosettacode.org/wiki/Long_primes
+revision 422304

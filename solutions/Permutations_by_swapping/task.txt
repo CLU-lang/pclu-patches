@@ -1,0 +1,3 @@
+Permutations by swapping
+https://rosettacode.org/wiki/Permutations_by_swapping
+revision 417539

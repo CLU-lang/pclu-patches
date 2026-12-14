@@ -1,0 +1,3 @@
+LZW compression
+https://rosettacode.org/wiki/LZW_compression
+revision 420503

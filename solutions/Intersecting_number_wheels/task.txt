@@ -1,0 +1,3 @@
+Intersecting number wheels
+https://rosettacode.org/wiki/Intersecting_number_wheels
+revision 422268

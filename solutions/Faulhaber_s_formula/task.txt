@@ -1,0 +1,3 @@
+Faulhaber's formula
+https://rosettacode.org/wiki/Faulhaber%27s_formula
+revision 422197

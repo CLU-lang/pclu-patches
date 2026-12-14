@@ -1,0 +1,3 @@
+Kirkpatrick–Seidel algorithm
+https://rosettacode.org/wiki/Kirkpatrick%E2%80%93Seidel_algorithm
+revision 418200
