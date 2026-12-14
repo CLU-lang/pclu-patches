@@ -1,0 +1,3 @@
+Minimal steps down to 1
+https://rosettacode.org/wiki/Minimal_steps_down_to_1
+revision 422338

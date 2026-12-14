@@ -1,0 +1,3 @@
+Quine–McCluskey algorithm
+https://rosettacode.org/wiki/Quine%E2%80%93McCluskey_algorithm
+revision 422489

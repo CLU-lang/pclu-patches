@@ -1,0 +1,3 @@
+RIPEMD-160
+https://rosettacode.org/wiki/RIPEMD-160
+revision 422490

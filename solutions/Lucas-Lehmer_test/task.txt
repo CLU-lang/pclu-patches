@@ -1,0 +1,3 @@
+Lucas-Lehmer test
+https://rosettacode.org/wiki/Lucas-Lehmer_test
+revision 416693

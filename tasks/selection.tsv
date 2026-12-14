@@ -384,3 +384,43 @@ Knight's tour	accepted
 Ruth-Aaron numbers	rejected:compute	needs prime factor sums up to about 10^8
 Set consolidation	rejected:trivial	one merge loop
 Nonogram solver	accepted	
+Jacobsthal numbers	rejected:trivial	one recurrence
+Abbreviations, easy	rejected:trivial	one prefix match per word
+Matrix chain multiplication	accepted	
+Perlin noise	rejected:real-precision	results printed to many decimal places
+Arithmetic evaluation	accepted	
+Chinese zodiac	rejected:trivial	a few table lookups
+Kronecker product	rejected:trivial	nested loops
+Largest int from concatenated ints	rejected:trivial	one sort with a comparison
+Lucas-Lehmer test	accepted	
+ABC correlation	rejected:trivial	one count
+Partial function application	rejected:language-feature	needs closures
+Cramer's rule	rejected:trivial	a few determinants
+Fortunate numbers	rejected:compute	needs primality tests of many numbers with over 100 digits
+Prime triangle	rejected:compute	counts hundreds of millions of arrangements
+Quine–McCluskey algorithm	accepted	
+Continued fraction	rejected:real-precision	results printed to many decimal places
+Rate counter	rejected:platform	needs timing
+Odd word problem	rejected:language-feature	a puzzle about stream processing without buffers
+Juggler sequence	rejected:trivial	one iteration with integer square roots
+Jacobi symbol	rejected:trivial	one loop
+RIPEMD-160	accepted	
+Twin primes	rejected:trivial	one sieve count
+Faces from a mesh	accepted	
+Minimal steps down to 1	accepted	
+Abbreviations, automatic	rejected:trivial	one prefix comparison per line
+Humble numbers	rejected:trivial	one generation loop
+Sorting algorithms/Radix sort	rejected:trivial	one sorting loop
+Sisyphus sequence	rejected:compute	needs a hundred million terms
+Law of cosines - triples	rejected:trivial	three nested loops
+Dutch national flag problem	rejected:trivial	one partition pass
+Create an HTML table	rejected:trivial	prints one fixed table
+Square-free integers	rejected:trivial	one sieve
+Blum integer	rejected:trivial	one factor test per number
+Word wheel	rejected:trivial	one filter over the word list
+Walsh matrix	rejected:trivial	one recursive construction
+Compiler/virtual machine interpreter	accepted	
+Dijkstra's algorithm	accepted	
+Currying	rejected:language-feature	needs closures
+Ulam spiral (for primes)	accepted	
+Pi	accepted	

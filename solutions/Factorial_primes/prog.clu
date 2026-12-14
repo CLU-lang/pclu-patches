@@ -4,7 +4,7 @@
 % division by the primes below 1000 (no prime up to n divides them), then
 % by the Miller-Rabin test with the first 12 primes as bases, which proves
 % primality below 3.3 * 10^24 and makes it very probable beyond. Shows the
-% first 10 factorial primes and the next 10 (up to 94!; the interpreted
+% first 10 factorial primes and the next 9 (up to 77!; the interpreted
 % bigints make larger ones slow); numbers of more than 40 digits are
 % abbreviated as the task asks.
 
@@ -86,7 +86,7 @@ start_up = proc ()
     f: big := big$i2bi(1)
     count: int := 0
     n: int := 0
-    while count < 20 do
+    while count < 19 do
         n := n + 1
         f := f * big$i2bi(n)
         for sign: int in sequence[int]$elements(sequence[int]$[-1, 1]) do

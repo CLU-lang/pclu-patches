@@ -1,0 +1,3 @@
+Matrix chain multiplication
+https://rosettacode.org/wiki/Matrix_chain_multiplication
+revision 418342
