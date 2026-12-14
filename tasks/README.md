@@ -1,7 +1,9 @@
 # New Rosetta Code solutions
 
-100 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
-and checked on the JVM implementation, `oracle32` and `oracle64-jon`.
+200 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
+set of 100, and a second set of 100 drawn on in the same order by the same
+rules.
 
 ## Procedure
 
@@ -20,7 +22,7 @@ and checked on the JVM implementation, `oracle32` and `oracle64-jon`.
    candidates.
 3. `scripts/draw_tasks.py tasks/candidates.tsv tasks/selection.tsv` shuffles
    the candidates with a fixed seed. The drawn tasks are judged by hand, in
-   draw order, until 100 are accepted: the task must be solvable with the
+   draw order, until 100 are accepted (and then another 100): the task must be solvable with the
    CLU language and libraries (no threads, no regular expression library,
    no Unicode, `real` is single precision), its output must be
    deterministic, and it must be more than a formula or a demonstration of a
@@ -49,10 +51,20 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | without a CLU solution (`open.tsv`) | 1160 |
 | excluded automatically: platform / game / trivial / no reference | 159 / 32 / 276 / 5 |
 | candidates | 688 |
-| drawn and judged | 212 |
-| accepted | 100 |
+| drawn and judged, first set (draws 1 to 212) | 212 |
+| accepted, first set | 100 |
+| drawn and judged, second set (draws 213 to 527) | 315 |
+| accepted, second set | 100 |
+
+The reasons for rejecting a drawn task, in both sets: trivial 188,
+floating point precision beyond single precision `real` 31, a demonstration
+of a language feature CLU lacks 30, too much computation for the
+interpreted JVM implementation 27, graphics 18, platform services 18, data
+not on the page 7, unsigned 64-bit arithmetic 4, others 4.
 
 ## Findings
+
+### First set
 
 Writing the 100 solutions found no difference between the JVM
 implementation and PCLU in the language itself: every program ran byte for
@@ -84,9 +96,27 @@ The JVM implementation is an interpreter: most solutions ran 3 to 5 times
 slower than with PCLU's native code, Peaceful chess queen armies about 16
 times slower (26 seconds against 7 minutes).
 
+### Second set
+
+The second 100 solutions found no difference between the JVM
+implementation and PCLU at all, neither in the language nor in the
+libraries: every program ran byte for byte the same, with both int widths,
+and every mistake was rejected alike, among them the reserved words `own`,
+`has` and `where` as names, a recursive equate, `resignal` after the end of
+a procedure, an `except` arm that should have covered a whole block, a
+`continue` in the `except` of a loop, and `array[t]$copy` on a type
+parameter without `copy`. The one behavior that differed was a resource
+limit: a program caught in a loop that grows a string without end stopped
+on `oracle32` with `failure: huge allocation request`, while the JVM
+implementation went on until its time ran out.
+
+Two solutions were cut back so that the JVM implementation stays well
+inside the 20 second limit of the golden tests: Factorial primes stops at
+the 19th factorial prime, and Lucas-Lehmer test at exponent 300.
+
 ## The solutions
 
-In draw order. "Page output" marks the 44 solutions whose output
+In draw order. "Page output" marks the 93 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -194,3 +224,103 @@ cases).
 | 98 | [Permutations by swapping](https://rosettacode.org/wiki/Permutations_by_swapping) | `Permutations_by_swapping` |  |
 | 99 | [Jordan-Pólya numbers](https://rosettacode.org/wiki/Jordan-P%C3%B3lya_numbers) | `Jordan-P_lya_numbers` | yes |
 | 100 | [Kirkpatrick–Seidel algorithm](https://rosettacode.org/wiki/Kirkpatrick%E2%80%93Seidel_algorithm) | `Kirkpatrick_Seidel_algorithm` |  |
+| 101 | [Modular arithmetic](https://rosettacode.org/wiki/Modular_arithmetic) | `Modular_arithmetic` |  |
+| 102 | [Compiler/code generator](https://rosettacode.org/wiki/Compiler/code_generator) | `Compiler_code_generator` | yes |
+| 103 | [Pisano period](https://rosettacode.org/wiki/Pisano_period) | `Pisano_period` | yes |
+| 104 | [Jaro-Winkler distance](https://rosettacode.org/wiki/Jaro-Winkler_distance) | `Jaro-Winkler_distance` | yes |
+| 105 | [Cut a rectangle](https://rosettacode.org/wiki/Cut_a_rectangle) | `Cut_a_rectangle` |  |
+| 106 | [Determinant and permanent](https://rosettacode.org/wiki/Determinant_and_permanent) | `Determinant_and_permanent` |  |
+| 107 | [Paraffins](https://rosettacode.org/wiki/Paraffins) | `Paraffins` |  |
+| 108 | [Algebraic data types](https://rosettacode.org/wiki/Algebraic_data_types) | `Algebraic_data_types` | yes |
+| 109 | [Metallic ratios](https://rosettacode.org/wiki/Metallic_ratios) | `Metallic_ratios` | yes |
+| 110 | [Statistics/Normal distribution](https://rosettacode.org/wiki/Statistics/Normal_distribution) | `Statistics_Normal_distribution` |  |
+| 111 | [Borůvka algorithm](https://rosettacode.org/wiki/Bor%C5%AFvka_algorithm) | `Bor_vka_algorithm` |  |
+| 112 | [Wilson primes of order n](https://rosettacode.org/wiki/Wilson_primes_of_order_n) | `Wilson_primes_of_order_n` | yes |
+| 113 | [Rhonda numbers](https://rosettacode.org/wiki/Rhonda_numbers) | `Rhonda_numbers` | yes |
+| 114 | [Set puzzle](https://rosettacode.org/wiki/Set_puzzle) | `Set_puzzle` |  |
+| 115 | [Burrows–Wheeler transform](https://rosettacode.org/wiki/Burrows%E2%80%93Wheeler_transform) | `Burrows_Wheeler_transform` | yes |
+| 116 | [Cistercian numerals](https://rosettacode.org/wiki/Cistercian_numerals) | `Cistercian_numerals` | yes |
+| 117 | [Vogel's approximation method](https://rosettacode.org/wiki/Vogel%27s_approximation_method) | `Vogel_s_approximation_method` |  |
+| 118 | [Isograms and heterograms](https://rosettacode.org/wiki/Isograms_and_heterograms) | `Isograms_and_heterograms` | yes |
+| 119 | [JSON](https://rosettacode.org/wiki/JSON) | `JSON` |  |
+| 120 | [Balanced ternary](https://rosettacode.org/wiki/Balanced_ternary) | `Balanced_ternary` |  |
+| 121 | [Bioinformatics/Sequence mutation](https://rosettacode.org/wiki/Bioinformatics/Sequence_mutation) | `Bioinformatics_Sequence_mutation` |  |
+| 122 | [Cyclops numbers](https://rosettacode.org/wiki/Cyclops_numbers) | `Cyclops_numbers` | yes |
+| 123 | [Zumkeller numbers](https://rosettacode.org/wiki/Zumkeller_numbers) | `Zumkeller_numbers` | yes |
+| 124 | [Schieber-Vishkin algorithm](https://rosettacode.org/wiki/Schieber-Vishkin_algorithm) | `Schieber-Vishkin_algorithm` |  |
+| 125 | [Earliest difference between prime gaps](https://rosettacode.org/wiki/Earliest_difference_between_prime_gaps) | `Earliest_difference_between_prime_gaps` | yes |
+| 126 | [Legendre prime counting function](https://rosettacode.org/wiki/Legendre_prime_counting_function) | `Legendre_prime_counting_function` | yes |
+| 127 | [Numerical and alphabetical suffixes](https://rosettacode.org/wiki/Numerical_and_alphabetical_suffixes) | `Numerical_and_alphabetical_suffixes` |  |
+| 128 | [Zebra puzzle](https://rosettacode.org/wiki/Zebra_puzzle) | `Zebra_puzzle` |  |
+| 129 | [Extensible prime generator](https://rosettacode.org/wiki/Extensible_prime_generator) | `Extensible_prime_generator` |  |
+| 130 | [Ordered partitions](https://rosettacode.org/wiki/Ordered_partitions) | `Ordered_partitions` |  |
+| 131 | [ASCII art diagram converter](https://rosettacode.org/wiki/ASCII_art_diagram_converter) | `ASCII_art_diagram_converter` | yes |
+| 132 | [Parse an IP Address](https://rosettacode.org/wiki/Parse_an_IP_Address) | `Parse_an_IP_Address` |  |
+| 133 | [Factorial primes](https://rosettacode.org/wiki/Factorial_primes) | `Factorial_primes` |  |
+| 134 | [Display an outline as a nested table](https://rosettacode.org/wiki/Display_an_outline_as_a_nested_table) | `Display_an_outline_as_a_nested_table` | yes |
+| 135 | [Strassen's algorithm](https://rosettacode.org/wiki/Strassen%27s_algorithm) | `Strassen_s_algorithm` | yes |
+| 136 | [Multiplicative order](https://rosettacode.org/wiki/Multiplicative_order) | `Multiplicative_order` |  |
+| 137 | [Bernoulli numbers](https://rosettacode.org/wiki/Bernoulli_numbers) | `Bernoulli_numbers` |  |
+| 138 | [UPC](https://rosettacode.org/wiki/UPC) | `UPC` | yes |
+| 139 | [Greedy algorithm for Egyptian fractions](https://rosettacode.org/wiki/Greedy_algorithm_for_Egyptian_fractions) | `Greedy_algorithm_for_Egyptian_fractions` |  |
+| 140 | [Multi-base primes](https://rosettacode.org/wiki/Multi-base_primes) | `Multi-base_primes` |  |
+| 141 | [Anagram generator](https://rosettacode.org/wiki/Anagram_generator) | `Anagram_generator` | yes |
+| 142 | [Taxicab numbers](https://rosettacode.org/wiki/Taxicab_numbers) | `Taxicab_numbers` |  |
+| 143 | [Stable marriage problem](https://rosettacode.org/wiki/Stable_marriage_problem) | `Stable_marriage_problem` | yes |
+| 144 | [Check Machin-like formulas](https://rosettacode.org/wiki/Check_Machin-like_formulas) | `Check_Machin-like_formulas` | yes |
+| 145 | [Untouchable numbers](https://rosettacode.org/wiki/Untouchable_numbers) | `Untouchable_numbers` | yes |
+| 146 | [Aho–Corasick algorithm](https://rosettacode.org/wiki/Aho%E2%80%93Corasick_algorithm) | `Aho_Corasick_algorithm` | yes |
+| 147 | [Bitwise IO](https://rosettacode.org/wiki/Bitwise_IO) | `Bitwise_IO` |  |
+| 148 | [Chaocipher](https://rosettacode.org/wiki/Chaocipher) | `Chaocipher` | yes |
+| 149 | [Inverted index](https://rosettacode.org/wiki/Inverted_index) | `Inverted_index` |  |
+| 150 | [Cocke–Younger–Kasami (CYK) Algorithm](https://rosettacode.org/wiki/Cocke%E2%80%93Younger%E2%80%93Kasami_%28CYK%29_Algorithm) | `Cocke_Younger_Kasami_CYK_Algorithm` |  |
+| 151 | [Sorting algorithms/Patience sort](https://rosettacode.org/wiki/Sorting_algorithms/Patience_sort) | `Sorting_algorithms_Patience_sort` |  |
+| 152 | [Bitcoin/address validation](https://rosettacode.org/wiki/Bitcoin/address_validation) | `Bitcoin_address_validation` |  |
+| 153 | [Bernstein basis polynomials](https://rosettacode.org/wiki/Bernstein_basis_polynomials) | `Bernstein_basis_polynomials` |  |
+| 154 | [Brace expansion](https://rosettacode.org/wiki/Brace_expansion) | `Brace_expansion` | yes |
+| 155 | [Tree datastructures](https://rosettacode.org/wiki/Tree_datastructures) | `Tree_datastructures` |  |
+| 156 | [ADFGVX cipher](https://rosettacode.org/wiki/ADFGVX_cipher) | `ADFGVX_cipher` |  |
+| 157 | [Primes - allocate descendants to their ancestors](https://rosettacode.org/wiki/Primes_-_allocate_descendants_to_their_ancestors) | `Primes_-_allocate_descendants_to_their_ancestors` |  |
+| 158 | [Colorful numbers](https://rosettacode.org/wiki/Colorful_numbers) | `Colorful_numbers` | yes |
+| 159 | [Knight's tour](https://rosettacode.org/wiki/Knight%27s_tour) | `Knight_s_tour` |  |
+| 160 | [Nonogram solver](https://rosettacode.org/wiki/Nonogram_solver) | `Nonogram_solver` | yes |
+| 161 | [Matrix chain multiplication](https://rosettacode.org/wiki/Matrix_chain_multiplication) | `Matrix_chain_multiplication` | yes |
+| 162 | [Arithmetic evaluation](https://rosettacode.org/wiki/Arithmetic_evaluation) | `Arithmetic_evaluation` | yes |
+| 163 | [Lucas-Lehmer test](https://rosettacode.org/wiki/Lucas-Lehmer_test) | `Lucas-Lehmer_test` |  |
+| 164 | [Quine–McCluskey algorithm](https://rosettacode.org/wiki/Quine%E2%80%93McCluskey_algorithm) | `Quine_McCluskey_algorithm` |  |
+| 165 | [RIPEMD-160](https://rosettacode.org/wiki/RIPEMD-160) | `RIPEMD-160` |  |
+| 166 | [Faces from a mesh](https://rosettacode.org/wiki/Faces_from_a_mesh) | `Faces_from_a_mesh` | yes |
+| 167 | [Minimal steps down to 1](https://rosettacode.org/wiki/Minimal_steps_down_to_1) | `Minimal_steps_down_to_1` | yes |
+| 168 | [Compiler/virtual machine interpreter](https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter) | `Compiler_virtual_machine_interpreter` |  |
+| 169 | [Dijkstra's algorithm](https://rosettacode.org/wiki/Dijkstra%27s_algorithm) | `Dijkstra_s_algorithm` |  |
+| 170 | [Ulam spiral (for primes)](https://rosettacode.org/wiki/Ulam_spiral_%28for_primes%29) | `Ulam_spiral_for_primes` | yes |
+| 171 | [Pi](https://rosettacode.org/wiki/Pi) | `Pi` |  |
+| 172 | [N-smooth numbers](https://rosettacode.org/wiki/N-smooth_numbers) | `N-smooth_numbers` | yes |
+| 173 | [Narcissistic decimal number](https://rosettacode.org/wiki/Narcissistic_decimal_number) | `Narcissistic_decimal_number` | yes |
+| 174 | [Polynomial regression](https://rosettacode.org/wiki/Polynomial_regression) | `Polynomial_regression` | yes |
+| 175 | [Super-Poulet numbers](https://rosettacode.org/wiki/Super-Poulet_numbers) | `Super-Poulet_numbers` | yes |
+| 176 | [Bioinformatics/Global alignment](https://rosettacode.org/wiki/Bioinformatics/Global_alignment) | `Bioinformatics_Global_alignment` |  |
+| 177 | [Brazilian numbers](https://rosettacode.org/wiki/Brazilian_numbers) | `Brazilian_numbers` | yes |
+| 178 | [Update a configuration file](https://rosettacode.org/wiki/Update_a_configuration_file) | `Update_a_configuration_file` |  |
+| 179 | [Palindromic gapful numbers](https://rosettacode.org/wiki/Palindromic_gapful_numbers) | `Palindromic_gapful_numbers` | yes |
+| 180 | [P-Adic numbers, basic](https://rosettacode.org/wiki/P-Adic_numbers%2C_basic) | `P-Adic_numbers_basic` | yes |
+| 181 | [Imaginary base numbers](https://rosettacode.org/wiki/Imaginary_base_numbers) | `Imaginary_base_numbers` |  |
+| 182 | [Iterated digits squaring](https://rosettacode.org/wiki/Iterated_digits_squaring) | `Iterated_digits_squaring` |  |
+| 183 | [AVL tree](https://rosettacode.org/wiki/AVL_tree) | `AVL_tree` |  |
+| 184 | [Compiler/AST interpreter](https://rosettacode.org/wiki/Compiler/AST_interpreter) | `Compiler_AST_interpreter` | yes |
+| 185 | [List rooted trees](https://rosettacode.org/wiki/List_rooted_trees) | `List_rooted_trees` |  |
+| 186 | [Permutations/Rank of a permutation](https://rosettacode.org/wiki/Permutations/Rank_of_a_permutation) | `Permutations_Rank_of_a_permutation` |  |
+| 187 | [SHA-256](https://rosettacode.org/wiki/SHA-256) | `SHA-256` |  |
+| 188 | [Cycles of a permutation](https://rosettacode.org/wiki/Cycles_of_a_permutation) | `Cycles_of_a_permutation` | yes |
+| 189 | [MD5](https://rosettacode.org/wiki/MD5) | `MD5` |  |
+| 190 | [URL parser](https://rosettacode.org/wiki/URL_parser) | `URL_parser` |  |
+| 191 | [Cheryl's birthday](https://rosettacode.org/wiki/Cheryl%27s_birthday) | `Cheryl_s_birthday` | yes |
+| 192 | [Pierpont primes](https://rosettacode.org/wiki/Pierpont_primes) | `Pierpont_primes` | yes |
+| 193 | [Boyer-Moore string search](https://rosettacode.org/wiki/Boyer-Moore_string_search) | `Boyer-Moore_string_search` | yes |
+| 194 | [Almkvist-Giullera formula for pi](https://rosettacode.org/wiki/Almkvist-Giullera_formula_for_pi) | `Almkvist-Giullera_formula_for_pi` | yes |
+| 195 | [Zhang-Suen thinning algorithm](https://rosettacode.org/wiki/Zhang-Suen_thinning_algorithm) | `Zhang-Suen_thinning_algorithm` | yes |
+| 196 | [Compiler/Simple file inclusion pre processor](https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor) | `Compiler_Simple_file_inclusion_pre_processor` |  |
+| 197 | [Percolation/Site percolation](https://rosettacode.org/wiki/Percolation/Site_percolation) | `Percolation_Site_percolation` |  |
+| 198 | [Wasteful, equidigital and frugal numbers](https://rosettacode.org/wiki/Wasteful%2C_equidigital_and_frugal_numbers) | `Wasteful_equidigital_and_frugal_numbers` | yes |
+| 199 | [Bifid cipher](https://rosettacode.org/wiki/Bifid_cipher) | `Bifid_cipher` | yes |
+| 200 | [Number names](https://rosettacode.org/wiki/Number_names) | `Number_names` | yes |

@@ -1,0 +1,3 @@
+Compiler/Simple file inclusion pre processor
+https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
+revision 419744

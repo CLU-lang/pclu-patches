@@ -497,3 +497,32 @@ MD5	accepted
 Sexy primes	rejected:trivial	one sieve and a scan
 Animated Spinners	rejected:graphics	the task asks for an animation
 URL parser	accepted	
+Topswops	rejected:compute	a search over all permutations of ten cards
+Set	rejected:trivial	a few list operations
+Date manipulation	rejected:trivial	one time calculation
+Cheryl's birthday	accepted	
+Deepcopy	rejected:language-feature	needs a generic deep copy
+Pierpont primes	accepted	
+Boyer-Moore string search	accepted	
+Average loop length	rejected:real-precision	results printed to several decimal places
+Reduced row echelon form	rejected:trivial	one elimination loop
+CSV to HTML translation	rejected:trivial	one pass over the lines
+Sparkline in unicode	rejected:trivial	one scaling loop
+Strip whitespace from a string/Top and tail	rejected:trivial	two trims
+Yellowstone sequence	rejected:trivial	one generation loop
+Minkowski question-mark function	rejected:real-precision	results printed to many decimal places
+Almkvist-Giullera formula for pi	accepted	
+Zhang-Suen thinning algorithm	accepted	
+Superellipse	rejected:graphics	the task asks for a drawing
+Pentagram	rejected:graphics	the task asks for a drawing
+Möbius function	rejected:trivial	one factorization per number
+De Polignac numbers	rejected:trivial	one sieve and a check per number
+Superpermutation minimisation	rejected:compute	the strings grow to hundreds of millions of characters
+Compiler/Simple file inclusion pre processor	accepted	
+Find the missing permutation	rejected:trivial	one count per position
+XML/XPath	rejected:trivial	three fixed queries
+Order disjoint list items	rejected:trivial	one placement loop
+Percolation/Site percolation	accepted	
+Wasteful, equidigital and frugal numbers	accepted	
+Bifid cipher	accepted	
+Number names	accepted	

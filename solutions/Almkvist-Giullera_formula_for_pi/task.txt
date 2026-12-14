@@ -1,0 +1,3 @@
+Almkvist-Giullera formula for pi
+https://rosettacode.org/wiki/Almkvist-Giullera_formula_for_pi
+revision 422054

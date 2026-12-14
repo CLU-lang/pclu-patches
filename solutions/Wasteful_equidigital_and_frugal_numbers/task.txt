@@ -1,0 +1,3 @@
+Wasteful, equidigital and frugal numbers
+https://rosettacode.org/wiki/Wasteful%2C_equidigital_and_frugal_numbers
+revision 422674

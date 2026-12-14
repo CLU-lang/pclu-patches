@@ -1,0 +1,3 @@
+Percolation/Site percolation
+https://rosettacode.org/wiki/Percolation/Site_percolation
+revision 422436

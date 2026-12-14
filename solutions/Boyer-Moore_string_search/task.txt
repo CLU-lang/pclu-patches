@@ -1,0 +1,3 @@
+Boyer-Moore string search
+https://rosettacode.org/wiki/Boyer-Moore_string_search
+revision 422089

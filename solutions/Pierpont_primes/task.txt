@@ -1,0 +1,3 @@
+Pierpont primes
+https://rosettacode.org/wiki/Pierpont_primes
+revision 422446
