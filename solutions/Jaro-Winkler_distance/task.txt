@@ -1,0 +1,3 @@
+Jaro-Winkler distance
+https://rosettacode.org/wiki/Jaro-Winkler_distance
+revision 414277

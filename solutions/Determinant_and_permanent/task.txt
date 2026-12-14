@@ -1,0 +1,3 @@
+Determinant and permanent
+https://rosettacode.org/wiki/Determinant_and_permanent
+revision 422154

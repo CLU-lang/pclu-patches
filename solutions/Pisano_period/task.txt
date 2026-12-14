@@ -1,0 +1,3 @@
+Pisano period
+https://rosettacode.org/wiki/Pisano_period
+revision 422448

@@ -211,3 +211,43 @@ Random number generator (device)	rejected:platform	needs a hardware random sourc
 P-value correction	rejected:real-precision	results printed to many decimal places
 Range consolidation	rejected:trivial	one sort and merge
 Kirkpatrick–Seidel algorithm	accepted	
+Sylvester's sequence	rejected:trivial	one bigint recurrence
+Modular arithmetic	accepted	
+Compiler/code generator	accepted	
+LU decomposition	rejected:real-precision	results printed to five decimal places
+Voronoi diagram	rejected:graphics	the task asks for a rendered image
+Pisano period	accepted	
+Vigenère cipher	rejected:trivial	one loop over the text
+Factors of a Mersenne number	rejected:trivial	one modular power loop
+Maximum triangle path sum	rejected:trivial	one dynamic programming loop
+Jaro-Winkler distance	accepted	
+Cut a rectangle	accepted	
+Polynomial long division	rejected:trivial	one division loop
+Determinant and permanent	accepted	
+Word wrap	rejected:trivial	one greedy loop
+Paraffins	accepted	
+Sub-unit squares	rejected:trivial	one search loop
+Carmichael 3 strong pseudoprimes	rejected:trivial	nested search loops
+Top rank per group	rejected:trivial	one sort and grouping
+Amb	rejected:language-feature	a demonstration of nondeterministic choice
+Verhoeff algorithm	rejected:trivial	one checksum loop
+Algebraic data types	accepted	
+Write entire file	rejected:trivial	one file write
+Particle fountain	rejected:graphics	the task asks for an animation
+Delegates	rejected:language-feature	needs dynamic message dispatch
+Thiele's interpolation formula	rejected:real-precision	results printed to 14 digits
+Metallic ratios	accepted	
+Euclidean rhythm	rejected:trivial	one recursive split
+Text processing/2	rejected:data	needs a data file that is not on the page
+Statistics/Normal distribution	accepted	
+Borůvka algorithm	accepted	
+Wilson primes of order n	accepted	
+Rhonda numbers	accepted	
+Set puzzle	accepted	
+Regular expressions	rejected:platform	needs a regular expression library
+Euler method	rejected:trivial	one loop
+First class environments	rejected:language-feature	a demonstration of first-class environments
+Check if two polygons overlap	rejected:trivial	one projection test
+Burrows–Wheeler transform	accepted	
+Pell's equation	rejected:trivial	one continued fraction loop
+Cistercian numerals	accepted	

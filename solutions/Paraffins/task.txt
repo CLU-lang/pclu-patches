@@ -1,0 +1,3 @@
+Paraffins
+https://rosettacode.org/wiki/Paraffins
+revision 422417
