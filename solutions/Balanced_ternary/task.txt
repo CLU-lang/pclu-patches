@@ -1,0 +1,3 @@
+Balanced ternary
+https://rosettacode.org/wiki/Balanced_ternary
+revision 419695

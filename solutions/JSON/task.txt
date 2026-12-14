@@ -1,0 +1,3 @@
+JSON
+https://rosettacode.org/wiki/JSON
+revision 420267

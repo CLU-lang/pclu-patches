@@ -5,9 +5,13 @@ Algebraic_data_types	main	0
 Anagrams_Deranged_anagrams	main	0
 Anaprimes	main	0
 Arithmetic_numbers	main	0
+Balanced_ternary	main	0
 Bitcoin_public_point_to_address	main	0
+Bor_vka_algorithm	main	0
 Bron_Kerbosch_algorithm	main	0
+Burrows_Wheeler_transform	main	0
 Calkin-Wilf_sequence	main	0
+Cistercian_numerals	main	0
 Closest-pair_problem	main	0
 Compiler_code_generator	main	0
 Compiler_lexical_analyzer	main	0
@@ -41,6 +45,8 @@ Holidays_related_to_Easter	main	0
 Hopcroft-Karp_Algorithm	main	0
 I_m_a_software_engineer_get_me_out_of_here	main	0
 Intersecting_number_wheels	main	0
+Isograms_and_heterograms	main	0
+JSON	main	0
 JSON_pointer	main	0
 Jaro-Winkler_distance	main	0
 Johnson_s_algorithm	main	0
@@ -83,11 +89,13 @@ Pisano_period	main	0
 Pseudo-random_numbers_Combined_recursive_generator_MRG32k3a	main	0
 RSA_code	main	0
 Ray-casting_algorithm	main	0
+Rhonda_numbers	main	0
 Rosetta_Code_Fix_code_tags	main	0
 S-expressions	main	0
 SHA-1	main	0
 Same_fringe	main	0
 Sequence_nth_number_with_exactly_n_divisors	main	0
+Set_puzzle	main	0
 Set_the_card_game	main	0
 Solve_a_Hidato_puzzle	main	0
 Solve_the_no_connection_puzzle	main	0
@@ -105,7 +113,9 @@ Twelve_statements	main	0
 Ukkonen_s_suffix_tree_construction	main	0
 Universal_Lambda_Machine	main	0
 Vampire_number	main	0
+Vogel_s_approximation_method	main	0
 Wavelet_Matrix	main	0
+Wilson_primes_of_order_n	main	0
 Word_ladder	main	0
 World_Cup_group_stage	main	0
 Zeckendorf_arithmetic	main	0

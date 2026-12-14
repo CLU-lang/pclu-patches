@@ -1,0 +1,3 @@
+Borůvka algorithm
+https://rosettacode.org/wiki/Bor%C5%AFvka_algorithm
+revision 417160

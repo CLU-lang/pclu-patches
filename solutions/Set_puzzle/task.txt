@@ -1,0 +1,3 @@
+Set puzzle
+https://rosettacode.org/wiki/Set_puzzle
+revision 422541

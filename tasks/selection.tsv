@@ -251,3 +251,28 @@ Check if two polygons overlap	rejected:trivial	one projection test
 Burrows–Wheeler transform	accepted	
 Pell's equation	rejected:trivial	one continued fraction loop
 Cistercian numerals	accepted	
+Vogel's approximation method	accepted	
+Centre and radius of a circle passing through 3 points in a plane	rejected:trivial	one formula
+Isograms and heterograms	accepted	
+FASTA format	rejected:trivial	one pass over the lines
+JSON	accepted	
+Matrix transposition	rejected:trivial	one nested loop
+Balanced ternary	accepted	
+Resistor mesh	rejected:real-precision	needs a double precision linear solver
+Rosetta Code/Find bare lang tags	rejected:platform	needs pages fetched over the network
+Calendar - for "REAL" programmers	rejected:language-feature	needs a language without lowercase
+Erdős-primes	rejected:trivial	one sieve and loop
+Bioinformatics/Sequence mutation	accepted	
+Cyclops numbers	accepted	
+Sum multiples of 3 and 5	rejected:trivial	one formula
+History variables	rejected:language-feature	a demonstration of history variables
+Farey sequence	rejected:trivial	one generation loop
+Zumkeller numbers	accepted	
+Canonicalize CIDR	rejected:trivial	one mask
+Random sentence from book	rejected:data	needs a book that is not on the page
+Semordnilap	rejected:trivial	one table lookup per word
+Tropical algebra overloading	rejected:trivial	two operators on reals
+Cartesian product of two or more lists	rejected:language-feature	a demonstration of list comprehension
+Schieber-Vishkin algorithm	accepted	
+Earliest difference between prime gaps	accepted	
+Pointers and references	rejected:language-feature	a demonstration of pointers
