@@ -355,12 +355,17 @@ C (`code/libasm/`, `code/sysasm/`). `tests/lib` and `tests/lib64` check them
 operations and hash routines are patched (see "Bit operations" below) and
 also have conformance tests (`tests/spec*/int_bits`, `tests/spec*/hash`).
 
-- `sqrt`, `exp` and `sin` are declared in `lib/etc.spc` but implemented
-  nowhere in PCLU. The calls link to the C library functions of the same name,
-  which take and return a `double`: `sqrt(2.0)` returns `6.062385e+13`, and
-  `exp(1.0)` fails with `failure: anyize`. `cos` and `tan` (`lib/clu/`) call
-  `sin` and are wrong as well. `log` works. An implementation should compute
-  them correctly (in single precision); the corpus does not use them.
+- `sqrt`, `exp` and `sin` were declared in `lib/etc.spc` but implemented
+  nowhere in PCLU. The calls linked to the C library functions of the same
+  name, which take and return a `double`: `sqrt(2.0)` returned
+  `6.062385e+13`, and `exp(1.0)` failed with `failure: anyize`. `cos` and
+  `tan` (`lib/clu/`) called `sin` and were wrong as well. The oracles are
+  patched: `code/sysasm/Opt/math.c` implements all five; each result is
+  computed in extended precision and rounded to the single-precision `real`.
+  `sqrt` signals `complex_result` for a negative argument, `exp` signals
+  `overflow` and `underflow` (not for `exp` of minus infinity, which is 0),
+  `tan` signals `overflow`. `log` was correct already. `tests/lib/lib_math`
+  shows the results bit for bit.
 - `hash` and `hash_int` determine the order in which `table$elements` yields
   the pairs: bucket by bucket, newest pair first.
 - `file_spec` (`sys/clu/file_spec.clu`), an older form of `file_name`,

@@ -37,6 +37,7 @@ NOTES = {
     "lib_file_spec": "file_spec: create, parse, unparse, parts, equal, bad_format",
     "lib_print": "pstream and the print operations of the built-in and library types",
     "lib64_print": "int$print with a 64-bit int",
+    "lib_math": "sqrt, exp, sin, cos, tan and log, shown exactly",
     "lib_real_edges": "real$mantissa, real$exponent, e_form, f_form and g_form of 0.0, -0.0, infinities and NaN; real$parse without a number",
     "lib_array_bounds": "array bounds that would leave the int range: failure; int$parse: bad_format before overflow",
     "lib64_array_bounds": "the same with a 64-bit int",

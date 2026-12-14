@@ -6,7 +6,7 @@ differential testing of an independent CLU implementation on the JVM.
 
 The reference semantics are those of the CLU Reference Manual (MIT/LCS/TR-225,
 1979) with a 32-bit `int`. Where PCLU deviates from the manual in `int`
-arithmetic, and in the bit operations of its library, `oracle32` is patched
+arithmetic, and in the bit operations and real functions of its library, `oracle32` is patched
 (`oracle-patches/oracle32/`, see `docs/pclu-notes.md`). The 64-bit builds carry the same fixes
 (`oracle-patches/oracle64-*/`); `oracle64-jon` is the reference for a 64-bit
 `int` (`golden64/`).
@@ -26,6 +26,7 @@ arithmetic, and in the bit operations of its library, `oracle32` is patched
 | `tests/lib/`, `tests/lib64/` | tests of the libraries `misc.lib` and `useful.lib` and of `stream`; expected output from `oracle32` and `oracle64-jon` (`make_lib_tests.py`) | yes |
 | `tests/reject/`, `tests/reject64/` | wrong programs, each line with an error marked `% error` (a line that deserves a warning: `% warn`); `expected.tsv` has the verdict of `oracle32` or `oracle64-jon` (`make_reject_tests.py`) | yes |
 | `tests/accept/`, `tests/accept64/` | correct programs at the edges of the compile-time rules, checked the same way | yes |
+| `tasks/` | the Rosetta Code tasks without a CLU solution (`open.tsv`), their classification (`candidates.tsv`) and the tasks drawn for new solutions, with the decision on each (`selection.tsv`); see `tasks/README.md` | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |

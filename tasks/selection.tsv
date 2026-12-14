@@ -1,0 +1,213 @@
+title	decision	note
+Numbers which are not the sum of distinct squares	accepted	
+Death Star	rejected:graphics	the task asks for a rendered image
+Subtractive generator	accepted	
+Compare sorting algorithms' performance	rejected:timing	output is measured run time and a plot
+Averages/Simple moving average	rejected:trivial	one running sum
+Determine if a string has all unique characters	rejected:trivial	one nested loop
+Doubly-linked list/Definition	accepted	
+Set, the card game	accepted	dealing uses a fixed generator of the program's own
+Find the intersection of a line with a plane	rejected:trivial	one formula
+Esthetic numbers	accepted	
+Sorting algorithms/Permutation sort	rejected:trivial	next permutation plus a sortedness test
+Numerical integration	rejected:real-precision	results are compared to many decimal places
+Range expansion	rejected:trivial	one split and loop
+Chernick's Carmichael numbers	rejected:compute	needs primality tests of numbers with hundreds of bits for minutes
+Element-wise operations	rejected:trivial	one loop per operator
+Fraction reduction	accepted	
+Count occurrences of a substring	rejected:trivial	one loop
+Four is the number of letters in the ...	accepted	
+Nonoblock	accepted	
+Hashtron inference	rejected:unsigned-64	built on unsigned 64-bit arithmetic
+Doubly-linked list/Traversal	rejected:trivial	two loops over the list of an earlier task
+Gaussian primes	accepted	the list part; the plot is optional output
+Josephus problem	rejected:trivial	one loop
+Loops/Nested	rejected:trivial	one nested loop
+Latin Squares in reduced form/Randomizing using Jacobson and Matthews' technique	accepted	uses a fixed generator of the program's own
+Continued fraction/Arithmetic/Construct from rational number	accepted	
+Anaprimes	accepted	
+Arithmetic-geometric mean	rejected:real-precision	result is shown to 15 digits
+Sorting algorithms/Strand sort	rejected:trivial	one merge loop
+Vampire number	accepted	
+Sierpinski triangle/Graphical	rejected:graphics	image output
+Achilles numbers	accepted	
+Functional coverage tree	accepted	
+Gotchas	rejected:no-output	an essay about the language
+Rosetta Code/Fix code tags	accepted	
+Extend your language	rejected:language-feature	needs syntax extension
+Langton's ant	accepted	
+Numbers k such that the last letter of k is the same as the first letter of k+1	accepted	
+Teacup rim text	accepted	
+Diversity prediction theorem	rejected:trivial	a few sums
+Problem of Apollonius	rejected:trivial	one closed formula
+First-class functions	rejected:language-feature	needs closures and inverse trigonometric functions
+OLE automation	rejected:platform	Windows COM
+Elementary cellular automaton	accepted	
+Solve a Rubik's cube	rejected:too-large	references run to thousands of lines
+Geohash	rejected:real-precision	needs double precision coordinates
+QR decomposition	rejected:real-precision	results printed to many decimal places
+Find the intersection of two lines	rejected:trivial	one formula
+Convert decimal number to rational	rejected:trivial	one loop
+Exceptions/Catch an exception thrown in a nested call	rejected:trivial	three procedures and a signal
+Validate International Securities Identification Number	rejected:trivial	one checksum loop
+Eertree	accepted	
+Stirling numbers of the second kind	accepted	
+Long multiplication	accepted	
+Zeckendorf arithmetic	accepted	
+Stirling numbers of the first kind	accepted	
+Fairshare between two and more	rejected:trivial	one digit-sum loop
+Pancake numbers	accepted	
+P-Adic square roots	accepted	
+Smarandache-Wellin primes	rejected:compute	needs primality tests of numbers with hundreds of digits
+Knapsack problem/Unbounded	accepted	volumes are scaled to integers
+Runtime evaluation	rejected:language-feature	needs an evaluator at run time
+XML/DOM serialization	rejected:trivial	prints one fixed document
+Anadromes	rejected:data	needs words.txt (466,000 words), not unixdict
+Word ladder	accepted	
+Quad-power prime seeds	rejected:compute	primality tests of numbers near 10^24 for a million candidates
+One-time pad	rejected:platform	needs a secure random source and a file-based command line tool
+Duffinian numbers	accepted	
+Camel case and snake case	rejected:trivial	one character loop
+Percolation/Bond percolation	accepted	uses a fixed generator of the program's own
+Sort an outline at every level	accepted	
+OpenWebNet password	rejected:trivial	one loop of bit operations
+SEDOLs	rejected:trivial	one checksum loop
+Archimedean spiral	rejected:graphics	image output
+Ludic numbers	accepted	
+Power set	rejected:trivial	one bit-mask loop
+Find the last Sunday of each month	rejected:trivial	one date loop
+Fermat pseudoprimes	accepted	
+Erdős-Nicolas numbers	rejected:compute	needs divisor sums for all numbers up to 10^8
+Sequence: nth number with exactly n divisors	accepted	
+French Republican calendar	accepted	
+Hopcroft-Karp Algorithm	accepted	
+Singleton	rejected:language-feature	a design pattern without output
+Kosaraju	accepted	
+Experimental Verification of the NKTg Law in Earth Orbit Based on NASA’s 2025 Earth Dataset	rejected:unclear	no well-defined computation
+Parsing/Shunting-yard algorithm	accepted	
+Suffixation of decimal numbers	rejected:real-precision	needs arbitrary precision decimals
+Sorting algorithms/Bogosort	rejected:trivial	shuffle until sorted
+Numerical integration/Gauss-Legendre Quadrature	rejected:real-precision	result shown to many digits
+Sequence of primorial primes	rejected:compute	primality tests of numbers with thousands of digits
+World Cup group stage	accepted	
+Chinese remainder theorem	rejected:trivial	one loop with a modular inverse
+Ramanujan's constant	rejected:real-precision	needs 32 digits and more
+Knapsack problem/0-1	accepted	
+Lah numbers	accepted	
+Universal Lambda Machine	accepted	
+Composite numbers k with no single digit factors whose factors are all substrings of k	accepted	
+Magic numbers	accepted	
+Horse racing	rejected:trivial	a few time calculations
+Numbers which are the cube roots of the product of their proper divisors	rejected:trivial	one divisor count
+Engel expansion	accepted	exact arithmetic with bigint instead of reals
+Mayan calendar	accepted	
+Routh–Hurwitz stability criterion	rejected:trivial	one small table
+Dinesman's multiple-dwelling problem	rejected:trivial	brute force over permutations
+SHA-1	accepted	
+Pascal's triangle/Puzzle	rejected:trivial	a few linear equations
+Monads/Maybe monad	rejected:language-feature	needs closures
+Draw a cuboid	rejected:graphics	image output
+Natural sorting	accepted	
+Penta-power prime seeds	rejected:compute	primality tests of numbers near 10^30 for many candidates
+Tupper's self-referential formula	accepted	
+Compiler/lexical analyzer	accepted	
+Perfect shuffle	rejected:trivial	one loop
+Remove duplicate elements	rejected:trivial	one loop
+Heronian triangles	accepted	
+Closest-pair problem	accepted	
+Calculating the value of e	rejected:real-precision	result shown to 15 digits
+Peaceful chess queen armies	accepted	
+File modification time	rejected:platform	needs file system time stamps
+Knapsack problem/Bounded	accepted	
+Deconvolution/2D+	rejected:real-precision	needs a double precision linear solver
+Church numerals	rejected:language-feature	needs closures
+Logistic curve fitting in epidemiology	rejected:real-precision	needs double precision optimization
+Solve a Hidato puzzle	accepted	
+Spelling of ordinal numbers	accepted	
+XML/Input	rejected:trivial	extracts attributes from a fixed text
+Determine if two triangles overlap	accepted	
+Cholesky decomposition	rejected:real-precision	results printed to many decimal places
+Bitcoin/public point to address	accepted	
+S-expressions	accepted	
+Solve the no connection puzzle	accepted	
+Deming's funnel	accepted	
+Wordle comparison	rejected:trivial	two character loops
+Read a specific line from a file	rejected:trivial	one loop
+Convex hull	accepted	
+One-two primes	accepted	
+Reverse words in a string	rejected:trivial	one split
+Greyscale bars/Display	rejected:graphics	image output
+Arithmetic numbers	accepted	
+Specific characters	rejected:trivial	one count
+Calkin-Wilf sequence	accepted	
+Non-decimal radices/Convert	rejected:trivial	one loop
+Numerical integration/Romberg integration	rejected:real-precision	result shown to many digits
+Plot coordinate pairs	rejected:graphics	image output
+Hex dump	accepted	
+Sphenic numbers	accepted	
+Worthwhile task shaving	rejected:trivial	one table of products
+Curzon numbers	accepted	
+Holidays related to Easter	accepted	
+Anagrams/Deranged anagrams	accepted	
+RSA code	accepted	
+Stream merge	rejected:trivial	one merge loop over open files
+I'm a software engineer, get me out of here	accepted	
+Rosetta Code/Count examples	rejected:platform	needs web access
+Ray-casting algorithm	accepted	
+Test integerness	rejected:trivial	one comparison per type
+JSON pointer	accepted	
+Factorial base numbers indexing permutations of a collection	accepted	
+Same fringe	accepted	
+Elementary cellular automaton/Infinite length	accepted	
+Ukkonen’s suffix tree construction	accepted	
+Minimum positive multiple in base 10 using only 0 and 1	accepted	
+Globally replace text in several files	rejected:trivial	one replace per file
+Nautical bell	rejected:platform	needs the clock and a timer
+SQL-based authentication	rejected:platform	needs a database server
+Self numbers	rejected:compute	needs a sieve up to 10^9
+Wavelet Matrix	accepted	
+Four is magic	accepted	
+Letter frequency	rejected:trivial	one count loop
+Roots of a function	rejected:trivial	one scan with sign changes
+Johnson's algorithm	accepted	
+Lychrel numbers	accepted	
+Read a configuration file	rejected:trivial	one line parser
+Bioinformatics/Base count	rejected:trivial	one count loop
+Permutations/Derangements	accepted	
+Non-continuous subsequences	rejected:trivial	one bit-mask loop
+Circular primes	rejected:compute	needs primality tests of repunits with thousands of digits
+Benford's law	rejected:trivial	one count and a logarithm table
+MD4	accepted	
+24 game/Solve	accepted	
+Latin Squares in reduced form	accepted	
+Penrose tiling	rejected:graphics	image output
+Square form factorization	accepted	
+Bron–Kerbosch algorithm	accepted	
+Extreme floating point values	rejected:trivial	prints a few special values
+Generate random chess position	rejected:trivial	random placement with two checks
+Binary strings	rejected:trivial	library calls only
+Long primes	accepted	
+Visitor pattern	rejected:language-feature	a design pattern
+Sort an array of composite structures	rejected:trivial	one sort call
+Pascal's triangle	rejected:trivial	one nested loop
+Pathological floating point problems	rejected:real-precision	needs arbitrary precision decimals
+Faulhaber's formula	accepted	
+Matrix-exponentiation operator	rejected:trivial	repeated squaring of a small matrix
+Spiral matrix	rejected:trivial	one walk around the matrix
+Home primes	rejected:compute	needs factorization of numbers with dozens of digits
+Intersecting number wheels	accepted	
+Sealed classes and methods	rejected:language-feature	a class hierarchy feature
+Ternary logic	rejected:trivial	truth tables
+LZW compression	accepted	
+Magic squares of singly even order	accepted	
+Prime decomposition	rejected:trivial	trial division
+Twelve statements	accepted	
+Pseudo-random numbers/Combined recursive generator MRG32k3a	accepted	
+Combinations and permutations	rejected:trivial	two products
+Strip control codes and extended characters from a string	rejected:trivial	one filter loop
+Permutations by swapping	accepted	
+Jordan-Pólya numbers	accepted	
+Random number generator (device)	rejected:platform	needs a hardware random source
+P-value correction	rejected:real-precision	results printed to many decimal places
+Range consolidation	rejected:trivial	one sort and merge
+Kirkpatrick–Seidel algorithm	accepted	

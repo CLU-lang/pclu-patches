@@ -1,0 +1,1162 @@
+# Rosetta Code tasks without a CLU solution, fetched 2026-12-14
+title	slug	revid	status	detail
+15 puzzle game	15_puzzle_game	421318	excluded:platform	every reference uses a platform library
+15 puzzle solver	15_puzzle_solver	420181	excluded:interactive	category Games
+2048	2048	420191	excluded:platform	every reference uses a platform library
+21 game	21_game	420192	excluded:interactive	category Games
+24 game	24_game	420395	excluded:interactive	category Games
+24 game/Solve	24_game_Solve	422048	candidate	Java 222, C 68, Python 538 lines
+4-rings or 4-squares puzzle	4-rings_or_4-squares_puzzle	419283	excluded:interactive	category Games
+9 billion names of God the integer	9_billion_names_of_God_the_integer	420199	excluded:trivial	largest Java/C solution has 35 code lines
+A+B	A_B	421210	excluded:trivial	category Simple
+ABC correlation	ABC_correlation	420238	candidate	Java 19, C 46, Python 34 lines
+ADFGVX cipher	ADFGVX_cipher	422050	candidate	Java 97, C 0, Python 58 lines
+AKS test for primes	AKS_test_for_primes	418650	excluded:trivial	largest Java/C solution has 39 code lines
+ASCII art diagram converter	ASCII_art_diagram_converter	420362	candidate	Java 135, C 115, Python 120 lines
+AVL tree	AVL_tree	422696	candidate	Java 176, C 0, Python 1370 lines
+Abbreviations, automatic	Abbreviations_automatic	420509	candidate	Java 48, C 81, Python 152 lines
+Abbreviations, easy	Abbreviations_easy	420562	candidate	Java 48, C 133, Python 37 lines
+Abbreviations, simple	Abbreviations_simple	420959	candidate	Java 86, C 137, Python 184 lines
+Abelian sandpile model	Abelian_sandpile_model	417101	candidate	Java 101, C 98, Python 230 lines
+Abelian sandpile model/Identity	Abelian_sandpile_model_Identity	417102	candidate	Java 104, C 0, Python 264 lines
+Abstract type	Abstract_type	420249	excluded:trivial	category Basic language learning
+Accumulator factory	Accumulator_factory	420547	candidate	Java 47, C 18, Python 43 lines
+Achilles numbers	Achilles_numbers	422052	candidate	Java 98, C 91, Python 30 lines
+Active Directory/Connect	Active_Directory_Connect	375420	excluded:platform	category Programming environment operations
+Active Directory/Search for a user	Active_Directory_Search_for_a_user	375444	excluded:platform	category Programming environment operations
+Active object	Active_object	420311	excluded:platform	category Concurrency
+Add a variable to a class instance at runtime	Add_a_variable_to_a_class_instance_at_runtime	417044	excluded:trivial	largest Java/C solution has 27 code lines
+Address of a variable	Address_of_a_variable	421319	excluded:trivial	largest Java/C solution has 20 code lines
+Aho–Corasick algorithm	Aho_Corasick_algorithm	422053	candidate	Java 127, C 0, Python 91 lines
+Algebraic data types	Algebraic_data_types	421283	candidate	Java 65, C 0, Python 70 lines
+Align columns	Align_columns	420318	candidate	Java 133, C 0, Python 148 lines
+Almkvist-Giullera formula for pi	Almkvist-Giullera_formula_for_pi	422054	candidate	Java 43, C 0, Python 23 lines
+Amb	Amb	420326	candidate	Java 40, C 31, Python 218 lines
+Anadromes	Anadromes	422055	candidate	Java 17, C 52, Python 15 lines
+Anagram generator	Anagram_generator	420328	candidate	Java 77, C 0, Python 38 lines
+Anagrams/Deranged anagrams	Anagrams_Deranged_anagrams	419515	candidate	Java 41, C 90, Python 118 lines
+Anaprimes	Anaprimes	422056	candidate	Java 62, C 0, Python 75 lines
+Angle difference between two bearings	Angle_difference_between_two_bearings	419274	excluded:trivial	largest Java/C solution has 28 code lines
+Angles (geometric), normalization and conversion	Angles_geometric_normalization_and_conversion	419275	candidate	Java 93, C 34, Python 334 lines
+Animate a pendulum	Animate_a_pendulum	420344	excluded:platform	category Temporal media
+Animated Spinners	Animated_Spinners	419277	candidate	Java 101, C 67, Python 63 lines
+Animation	Animation	420345	excluded:platform	category GUI, Temporal media
+Anonymous recursion	Anonymous_recursion	422057	excluded:trivial	largest Java/C solution has 37 code lines
+Append a record to the end of a text file	Append_a_record_to_the_end_of_a_text_file	422058	candidate	Java 69, C 48, Python 104 lines
+Apply a digital filter (direct form II transposed)	Apply_a_digital_filter_direct_form_II_transposed	418394	candidate	Java 35, C 87, Python 19 lines
+Approximate equality	Approximate_equality	418405	excluded:trivial	largest Java/C solution has 21 code lines
+Apéry's constant	Ap_ry_s_constant	422059	candidate	Java 92, C 0, Python 45 lines
+Archimedean spiral	Archimedean_spiral	419287	candidate	Java 68, C 21, Python 11 lines
+Arena storage pool	Arena_storage_pool	422060	candidate	Java 14, C 126, Python 0 lines
+Arithmetic evaluation	Arithmetic_evaluation	422061	candidate	Java 140, C 122, Python 120 lines
+Arithmetic numbers	Arithmetic_numbers	422062	candidate	Java 44, C 52, Python 29 lines
+Arithmetic-geometric mean	Arithmetic-geometric_mean	420215	candidate	Java 21, C 53, Python 21 lines
+Arithmetic-geometric mean/Calculate Pi	Arithmetic-geometric_mean_Calculate_Pi	422063	excluded:trivial	largest Java/C solution has 38 code lines
+Arithmetic/Complex	Arithmetic_Complex	420068	candidate	Java 43, C 81, Python 23 lines
+Arithmetic/Integer	Arithmetic_Integer	419820	excluded:trivial	category Basic language learning, Simple
+Arithmetic/Rational	Arithmetic_Rational	422064	candidate	Java 25, C 57, Python 40 lines
+Array concatenation	Array_concatenation	421211	excluded:trivial	category Simple
+Array length	Array_length	421212	excluded:trivial	category Simple
+Arrays	Arrays	420360	excluded:trivial	category Basic language learning, Simple
+Ascending primes	Ascending_primes	420361	candidate	Java 67, C 79, Python 21 lines
+Assertions	Assertions	420364	excluded:trivial	category Basic language learning
+Associative array/Creation	Associative_array_Creation	420493	excluded:trivial	category Basic language learning
+Associative array/Iteration	Associative_array_Iteration	420492	excluded:trivial	category Basic language learning
+Associative array/Merging	Associative_array_Merging	420367	excluded:trivial	largest Java/C solution has 30 code lines
+Atomic updates	Atomic_updates	421006	excluded:platform	category Concurrency
+Autogram checker	Autogram_checker	422065	candidate	Java 0, C 0, Python 206 lines
+Average loop length	Average_loop_length	420561	candidate	Java 51, C 49, Python 23 lines
+Averages/Arithmetic mean	Averages_Arithmetic_mean	421057	excluded:trivial	category Simple
+Averages/Mean angle	Averages_Mean_angle	420373	excluded:trivial	largest Java/C solution has 25 code lines
+Averages/Mean time of day	Averages_Mean_time_of_day	420374	candidate	Java 41, C 56, Python 19 lines
+Averages/Median	Averages_Median	420375	candidate	Java 71, C 98, Python 8 lines
+Averages/Mode	Averages_Mode	420376	candidate	Java 26, C 44, Python 22 lines
+Averages/Pythagorean means	Averages_Pythagorean_means	420377	candidate	Java 71, C 20, Python 12 lines
+Averages/Root mean square	Averages_Root_mean_square	419878	excluded:trivial	largest Java/C solution has 18 code lines
+Averages/Simple moving average	Averages_Simple_moving_average	421299	candidate	Java 34, C 79, Python 45 lines
+Babbage problem	Babbage_problem	420176	excluded:trivial	largest Java/C solution has 20 code lines
+Babylonian spiral	Babylonian_spiral	422066	excluded:platform	every reference uses a platform library
+Balanced ternary	Balanced_ternary	419695	candidate	Java 190, C 171, Python 78 lines
+Barnsley fern	Barnsley_fern	422067	candidate	Java 58, C 44, Python 34 lines
+Base64 decode data	Base64_decode_data	420411	candidate	Java 20, C 63, Python 3 lines
+Benford's law	Benford_s_law	420134	candidate	Java 24, C 52, Python 30 lines
+Berlekamp–Massey algorithm	Berlekamp_Massey_algorithm	422069	candidate	Java 155, C 0, Python 96 lines
+Bernoulli numbers	Bernoulli_numbers	422070	candidate	Java 19, C 44, Python 26 lines
+Bernoulli's triangle	Bernoulli_s_triangle	420405	excluded:trivial	largest Java/C solution has 21 code lines
+Bernstein basis polynomials	Bernstein_basis_polynomials	422071	candidate	Java 143, C 116, Python 123 lines
+Best shuffle	Best_shuffle	417147	candidate	Java 41, C 217, Python 66 lines
+Bifid cipher	Bifid_cipher	422072	candidate	Java 89, C 78, Python 79 lines
+Binary strings	Binary_strings	422074	candidate	Java 148, C 120, Python 52 lines
+Binomial transform	Binomial_transform	417150	candidate	Java 77, C 78, Python 118 lines
+Bioinformatics/Base count	Bioinformatics_Base_count	417151	candidate	Java 78, C 31, Python 185 lines
+Bioinformatics/Global alignment	Bioinformatics_Global_alignment	422075	candidate	Java 116, C 0, Python 89 lines
+Bioinformatics/Sequence mutation	Bioinformatics_Sequence_mutation	421105	candidate	Java 198, C 168, Python 41 lines
+Biorhythms	Biorhythms	419291	candidate	Java 62, C 33, Python 44 lines
+Bitcoin/address validation	Bitcoin_address_validation	421079	candidate	Java 120, C 48, Python 21 lines
+Bitcoin/public point to address	Bitcoin_public_point_to_address	417156	candidate	Java 86, C 59, Python 18 lines
+Bitmap	Bitmap	415673	excluded:platform	category Raster graphics operations
+Bitmap/Bresenham's line algorithm	Bitmap_Bresenham_s_line_algorithm	422077	excluded:platform	category Graphics algorithms, Raster graphics operations
+Bitmap/Bézier curves/Cubic	Bitmap_B_zier_curves_Cubic	422078	excluded:platform	category Raster graphics operations
+Bitmap/Bézier curves/Quadratic	Bitmap_B_zier_curves_Quadratic	422079	excluded:platform	category Raster graphics operations
+Bitmap/Flood fill	Bitmap_Flood_fill	422080	excluded:platform	category Graphics algorithms, Raster graphics operations
+Bitmap/Histogram	Bitmap_Histogram	422081	excluded:platform	category Image processing
+Bitmap/Midpoint circle algorithm	Bitmap_Midpoint_circle_algorithm	422082	excluded:platform	category Raster graphics operations
+Bitmap/PPM conversion through a pipe	Bitmap_PPM_conversion_through_a_pipe	421080	excluded:platform	category Raster graphics operations
+Bitmap/Read a PPM file	Bitmap_Read_a_PPM_file	422083	excluded:platform	category Raster graphics operations
+Bitmap/Read an image through a pipe	Bitmap_Read_an_image_through_a_pipe	421081	excluded:platform	category Raster graphics operations
+Bitmap/Write a PPM file	Bitmap_Write_a_PPM_file	422084	excluded:platform	category Raster graphics operations
+Bitwise IO	Bitwise_IO	422085	candidate	Java 92, C 97, Python 90 lines
+Bitwise operations	Bitwise_operations	419985	excluded:trivial	largest Java/C solution has 24 code lines
+Blossom algorithm	Blossom_algorithm	420679	candidate	Java 141, C 0, Python 106 lines
+Blum integer	Blum_integer	422087	candidate	Java 61, C 67, Python 25 lines
+Boolean values	Boolean_values	421286	excluded:trivial	category Basic language learning, Simple
+Borůvka algorithm	Bor_vka_algorithm	417160	candidate	Java 102, C 0, Python 92 lines
+Boustrophedon transform	Boustrophedon_transform	422088	candidate	Java 102, C 86, Python 42 lines
+Box the compass	Box_the_compass	418263	candidate	Java 62, C 49, Python 23 lines
+Boyer-Moore string search	Boyer-Moore_string_search	422089	candidate	Java 216, C 0, Python 150 lines
+Brace expansion	Brace_expansion	422090	candidate	Java 42, C 271, Python 35 lines
+Brazilian numbers	Brazilian_numbers	420075	candidate	Java 91, C 67, Python 95 lines
+Break OO privacy	Break_OO_privacy	421017	excluded:trivial	largest Java/C solution has 26 code lines
+Brilliant numbers	Brilliant_numbers	422091	candidate	Java 73, C 0, Python 37 lines
+Bron–Kerbosch algorithm	Bron_Kerbosch_algorithm	422092	candidate	Java 75, C 0, Python 63 lines
+Brownian tree	Brownian_tree	422093	excluded:platform	category Fractals, Raster graphics operations
+Bulls and cows/Player	Bulls_and_cows_Player	420995	excluded:interactive	category Games
+Burrows–Wheeler transform	Burrows_Wheeler_transform	419299	candidate	Java 70, C 93, Python 14 lines
+Bézier curves/Intersections	B_zier_curves_Intersections	422094	excluded:platform	category Graphics algorithms
+CRC-32	CRC-32	419977	candidate	Java 7, C 52, Python 76 lines
+CSV data manipulation	CSV_data_manipulation	422096	candidate	Java 293, C 276, Python 39 lines
+CSV to HTML translation	CSV_to_HTML_translation	422097	candidate	Java 122, C 34, Python 97 lines
+Caesar cipher	Caesar_cipher	420371	excluded:trivial	largest Java/C solution has 36 code lines
+Calculating the value of e	Calculating_the_value_of_e	420227	candidate	Java 46, C 49, Python 78 lines
+Calendar	Calendar	422098	candidate	Java 45, C 169, Python 37 lines
+Calendar - for "REAL" programmers	Calendar_-_for_REAL_programmers	416375	candidate	Java 0, C 150, Python 0 lines
+Calkin-Wilf sequence	Calkin-Wilf_sequence	419390	candidate	Java 103, C 0, Python 25 lines
+Call a foreign-language function	Call_a_foreign-language_function	421321	excluded:platform	category Programming environment operations
+Call a function	Call_a_function	422099	excluded:trivial	category Simple
+Call a function in a shared library	Call_a_function_in_a_shared_library	421320	excluded:platform	category Programming environment operations
+Call an object method	Call_an_object_method	418395	excluded:trivial	category Basic language learning
+Camel case and snake case	Camel_case_and_snake_case	421028	candidate	Java 55, C 0, Python 77 lines
+Canny edge detector	Canny_edge_detector	422100	excluded:platform	category Image processing
+Canonicalize CIDR	Canonicalize_CIDR	418410	candidate	Java 60, C 60, Python 65 lines
+Carmichael 3 strong pseudoprimes	Carmichael_3_strong_pseudoprimes	422102	candidate	Java 36, C 40, Python 60 lines
+Cartesian product of two or more lists	Cartesian_product_of_two_or_more_lists	422104	candidate	Java 68, C 88, Python 105 lines
+Case-sensitivity of identifiers	Case-sensitivity_of_identifiers	422105	excluded:trivial	largest Java/C solution has 9 code lines
+Casting out nines	Casting_out_nines	419300	excluded:trivial	largest Java/C solution has 28 code lines
+Catalan numbers/Pascal's triangle	Catalan_numbers_Pascal_s_triangle	422106	excluded:trivial	largest Java/C solution has 36 code lines
+Catmull–Clark subdivision surface	Catmull_Clark_subdivision_surface	414106	excluded:platform	category Graphics algorithms
+Centre and radius of a circle passing through 3 points in a plane	Centre_and_radius_of_a_circle_passing_through_3_points_in_a_plane	422107	candidate	Java 44, C 116, Python 12 lines
+Chaocipher	Chaocipher	418308	candidate	Java 69, C 62, Python 217 lines
+Chaos game	Chaos_game	422108	candidate	Java 75, C 35, Python 90 lines
+Chat server	Chat_server	421266	excluded:platform	category Networking and Web Interaction
+Check Machin-like formulas	Check_Machin-like_formulas	422110	candidate	Java 121, C 0, Python 62 lines
+Check if a polygon overlaps with a rectangle	Check_if_a_polygon_overlaps_with_a_rectangle	417181	candidate	Java 96, C 118, Python 75 lines
+Check if two polygons overlap	Check_if_two_polygons_overlap	417182	candidate	Java 90, C 100, Python 55 lines
+Check input device is a terminal	Check_input_device_is_a_terminal	417183	excluded:platform	category Hardware, Terminal control
+Check output device is a terminal	Check_output_device_is_a_terminal	417185	excluded:platform	category Hardware, Terminal control
+Check that file exists	Check_that_file_exists	421327	excluded:platform	category File System Operations
+Checkpoint synchronization	Checkpoint_synchronization	420118	excluded:platform	category Concurrency
+Chernick's Carmichael numbers	Chernick_s_Carmichael_numbers	422111	candidate	Java 179, C 40, Python 42 lines
+Cheryl's birthday	Cheryl_s_birthday	419302	candidate	Java 76, C 109, Python 106 lines
+Chinese remainder theorem	Chinese_remainder_theorem	422112	candidate	Java 36, C 41, Python 209 lines
+Chinese zodiac	Chinese_zodiac	418264	candidate	Java 25, C 45, Python 190 lines
+Cholesky decomposition	Cholesky_decomposition	414112	candidate	Java 29, C 44, Python 30 lines
+Christofides algorithm	Christofides_algorithm	422113	candidate	Java 283, C 0, Python 167 lines
+Chrome simulated search	Chrome_simulated_search	421347	excluded:no-reference	no Java, C or Python solution
+Church numerals	Church_numerals	422114	candidate	Java 50, C 0, Python 97 lines
+Circles of given radius through two points	Circles_of_given_radius_through_two_points	419303	candidate	Java 79, C 50, Python 42 lines
+Circular primes	Circular_primes	419148	candidate	Java 85, C 93, Python 95 lines
+Cistercian numerals	Cistercian_numerals	419304	candidate	Java 192, C 229, Python 136 lines
+Classes	Classes	420250	excluded:trivial	category Basic language learning
+Clipboard manager/display	Clipboard_manager_display	415701	excluded:no-reference	no Java, C or Python solution
+Closest-pair problem	Closest-pair_problem	422115	candidate	Java 164, C 0, Python 81 lines
+Closures/Value capture	Closures_Value_capture	420619	candidate	Java 27, C 71, Python 20 lines
+Cocke–Younger–Kasami (CYK) Algorithm	Cocke_Younger_Kasami_CYK_Algorithm	422116	candidate	Java 78, C 0, Python 54 lines
+Collections	Collections	422117	excluded:trivial	category Basic language learning
+Color of a screen pixel	Color_of_a_screen_pixel	421010	excluded:platform	category GUI
+Color quantization	Color_quantization	422118	excluded:platform	category Raster graphics operations
+Color wheel	Color_wheel	419306	excluded:trivial	category Basic language learning
+Colorful numbers	Colorful_numbers	422119	candidate	Java 77, C 82, Python 32 lines
+Colour bars/Display	Colour_bars_Display	417195	excluded:platform	category Terminal control
+Colour pinstripe/Display	Colour_pinstripe_Display	415708	excluded:platform	every reference uses a platform library
+Colour pinstripe/Printer	Colour_pinstripe_Printer	420804	excluded:platform	every reference uses a platform library
+Combinations and permutations	Combinations_and_permutations	422121	candidate	Java 61, C 22, Python 23 lines
+Combinations with repetitions	Combinations_with_repetitions	422122	candidate	Java 64, C 57, Python 59 lines
+Commatizing numbers	Commatizing_numbers	422123	excluded:trivial	largest Java/C solution has 31 code lines
+Comments	Comments	420470	excluded:trivial	category Basic language learning
+Compare a list of strings	Compare_a_list_of_strings	421215	excluded:trivial	largest Java/C solution has 31 code lines
+Compare length of two strings	Compare_length_of_two_strings	421334	excluded:trivial	category Simple
+Compare sorting algorithms' performance	Compare_sorting_algorithms_performance	421068	candidate	Java 169, C 182, Python 104 lines
+Compile-time calculation	Compile-time_calculation	420082	excluded:trivial	largest Java/C solution has 14 code lines
+Compiler/AST interpreter	Compiler_AST_interpreter	417200	candidate	Java 229, C 226, Python 139 lines
+Compiler/Simple file inclusion pre processor	Compiler_Simple_file_inclusion_pre_processor	419744	candidate	Java 0, C 215, Python 0 lines
+Compiler/code generator	Compiler_code_generator	418184	candidate	Java 327, C 329, Python 223 lines
+Compiler/lexical analyzer	Compiler_lexical_analyzer	420998	candidate	Java 223, C 208, Python 150 lines
+Compiler/syntax analyzer	Compiler_syntax_analyzer	417764	candidate	Java 336, C 302, Python 237 lines
+Compiler/virtual machine interpreter	Compiler_virtual_machine_interpreter	421276	candidate	Java 144, C 231, Python 148 lines
+Composite numbers k with no single digit factors whose factors are all substrings of k	Composite_numbers_k_with_no_single_digit_factors_whose_factors_are_all_substrings_of_k	422124	candidate	Java 61, C 38, Python 14 lines
+Concurrent computing	Concurrent_computing	421071	excluded:platform	category Concurrency
+Conditional structures	Conditional_structures	421339	excluded:trivial	category Simple
+Conjugate transpose	Conjugate_transpose	422126	candidate	Java 142, C 148, Python 59 lines
+Consecutive primes with ascending or descending differences	Consecutive_primes_with_ascending_or_descending_differences	422127	candidate	Java 73, C 83, Python 35 lines
+Constrained genericity	Constrained_genericity	416890	excluded:trivial	largest Java/C solution has 15 code lines
+Constrained random points on a circle	Constrained_random_points_on_a_circle	422128	candidate	Java 28, C 58, Python 72 lines
+Continued fraction	Continued_fraction	422129	candidate	Java 21, C 56, Python 69 lines
+Continued fraction/Arithmetic/Construct from rational number	Continued_fraction_Arithmetic_Construct_from_rational_number	422130	candidate	Java 69, C 48, Python 24 lines
+Continued fraction/Arithmetic/G(matrix ng, continued fraction n)	Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n	422131	candidate	Java 117, C 837, Python 35 lines
+Continued fraction/Arithmetic/G(matrix ng, continued fraction n1, continued fraction n2)	Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n1_continued_fraction_n2	416796	candidate	Java 182, C 548, Python 204 lines
+Convert decimal number to rational	Convert_decimal_number_to_rational	422132	candidate	Java 41, C 77, Python 106 lines
+Convex hull	Convex_hull	422133	candidate	Java 73, C 104, Python 5 lines
+Conway's Game of Life	Conway_s_Game_of_Life	420488	excluded:interactive	category Games
+Copy a string	Copy_a_string	418049	excluded:trivial	category Basic language learning, Simple
+Count in factors	Count_in_factors	419020	candidate	Java 32, C 56, Python 31 lines
+Count in octal	Count_in_octal	419838	excluded:trivial	category Basic language learning
+Count occurrences of a substring	Count_occurrences_of_a_substring	419022	candidate	Java 46, C 38, Python 4 lines
+Count the coins	Count_the_coins	419839	candidate	Java 41, C 86, Python 36 lines
+Cramer's rule	Cramer_s_rule	422138	candidate	Java 88, C 90, Python 13 lines
+Create a file	Create_a_file	421241	excluded:platform	category File System Operations
+Create a file on magnetic tape	Create_a_file_on_magnetic_tape	421082	excluded:platform	category File System Operations, Hardware
+Create an HTML table	Create_an_HTML_table	419953	candidate	Java 49, C 14, Python 142 lines
+Create an object at a given address	Create_an_object_at_a_given_address	412075	excluded:trivial	largest Java/C solution has 31 code lines
+Cuban primes	Cuban_primes	422139	candidate	Java 52, C 129, Python 54 lines
+Cullen and Woodall numbers	Cullen_and_Woodall_numbers	422141	candidate	Java 54, C 0, Python 23 lines
+Cumulative standard deviation	Cumulative_standard_deviation	422142	candidate	Java 18, C 52, Python 76 lines
+Currency	Currency	418444	excluded:trivial	largest Java/C solution has 28 code lines
+Currying	Currying	422143	candidate	Java 58, C 23, Python 68 lines
+Curzon numbers	Curzon_numbers	417221	candidate	Java 42, C 38, Python 13 lines
+Cut a rectangle	Cut_a_rectangle	417222	candidate	Java 51, C 262, Python 95 lines
+Cycles of a permutation	Cycles_of_a_permutation	422144	candidate	Java 219, C 0, Python 128 lines
+Cyclops numbers	Cyclops_numbers	422145	candidate	Java 118, C 0, Python 62 lines
+Cyclotomic polynomial	Cyclotomic_polynomial	422146	candidate	Java 587, C 0, Python 103 lines
+DNS query	DNS_query	420766	excluded:platform	category Networking and Web Interaction
+Date format	Date_format	420698	candidate	Java 43, C 20, Python 9 lines
+Date manipulation	Date_manipulation	422148	candidate	Java 16, C 115, Python 10 lines
+Dating agency	Dating_agency	417226	excluded:trivial	largest Java/C solution has 27 code lines
+De Polignac numbers	De_Polignac_numbers	421138	candidate	Java 48, C 52, Python 19 lines
+Deal cards for FreeCell	Deal_cards_for_FreeCell	422149	excluded:interactive	category Games
+Death Star	Death_Star	422036	candidate	Java 288, C 95, Python 57 lines
+Deceptive numbers	Deceptive_numbers	421277	excluded:trivial	largest Java/C solution has 37 code lines
+Deconvolution/1D	Deconvolution_1D	412008	candidate	Java 26, C 75, Python 77 lines
+Deconvolution/2D+	Deconvolution_2D	422150	candidate	Java 227, C 204, Python 93 lines
+Decorate-sort-undecorate idiom	Decorate-sort-undecorate_idiom	418447	candidate	Java 22, C 43, Python 4 lines
+Deepcopy	Deepcopy	422151	candidate	Java 139, C 101, Python 2 lines
+Define a primitive data type	Define_a_primitive_data_type	420544	excluded:trivial	category Basic language learning
+Delegates	Delegates	422152	candidate	Java 108, C 73, Python 20 lines
+Delete a file	Delete_a_file	421242	excluded:platform	category File System Operations
+Deming's funnel	Deming_s_funnel	419312	candidate	Java 65, C 0, Python 98 lines
+Descending primes	Descending_primes	422153	candidate	Java 41, C 22, Python 8 lines
+Determinant and permanent	Determinant_and_permanent	422154	candidate	Java 67, C 97, Python 38 lines
+Determine if a string has all the same characters	Determine_if_a_string_has_all_the_same_characters	421219	candidate	Java 72, C 33, Python 186 lines
+Determine if a string has all unique characters	Determine_if_a_string_has_all_unique_characters	417238	candidate	Java 57, C 37, Python 300 lines
+Determine if a string is numeric	Determine_if_a_string_is_numeric	421220	excluded:trivial	category Simple
+Determine if a string is squeezable	Determine_if_a_string_is_squeezable	418373	candidate	Java 39, C 132, Python 24 lines
+Determine if only one instance is running	Determine_if_only_one_instance_is_running	415765	excluded:platform	category Concurrency, Programming environment operations
+Determine if two triangles overlap	Determine_if_two_triangles_overlap	420999	candidate	Java 152, C 121, Python 99 lines
+Dice game probabilities	Dice_game_probabilities	417242	candidate	Java 49, C 45, Python 55 lines
+Dijkstra's algorithm	Dijkstra_s_algorithm	418839	candidate	Java 138, C 167, Python 42 lines
+Dinesman's multiple-dwelling problem	Dinesman_s_multiple-dwelling_problem	422155	candidate	Java 77, C 68, Python 270 lines
+Dining philosophers	Dining_philosophers	420726	excluded:platform	category Concurrency
+Dirac delta function	Dirac_delta_function	422156	excluded:trivial	largest Java/C solution has 10 code lines
+Display a linear combination	Display_a_linear_combination	417245	candidate	Java 43, C 53, Python 5 lines
+Display an outline as a nested table	Display_an_outline_as_a_nested_table	422159	candidate	Java 216, C 0, Python 499 lines
+Distance and Bearing	Distance_and_Bearing	422160	candidate	Java 136, C 232, Python 36 lines
+Distributed programming	Distributed_programming	418188	excluded:platform	category Networking and Web Interaction
+Distribution of 0 digits in factorial series	Distribution_of_0_digits_in_factorial_series	422161	excluded:trivial	largest Java/C solution has 25 code lines
+Diversity prediction theorem	Diversity_prediction_theorem	422162	candidate	Java 24, C 51, Python 225 lines
+Documentation	Documentation	413697	excluded:trivial	largest Java/C solution has 21 code lines
+Dominoes	Dominoes	422163	excluded:interactive	category Games
+Doubly-linked list/Definition	Doubly-linked_list_Definition	418484	candidate	Java 20, C 164, Python 135 lines
+Doubly-linked list/Element definition	Doubly-linked_list_Element_definition	418483	excluded:trivial	largest Java/C solution has 33 code lines
+Doubly-linked list/Element insertion	Doubly-linked_list_Element_insertion	422164	excluded:trivial	largest Java/C solution has 34 code lines
+Doubly-linked list/Traversal	Doubly-linked_list_Traversal	422165	candidate	Java 15, C 116, Python 30 lines
+Dragon curve	Dragon_curve	419233	excluded:platform	category Fractals
+Draw a clock	Draw_a_clock	418589	candidate	Java 67, C 258, Python 23 lines
+Draw a cuboid	Draw_a_cuboid	419314	candidate	Java 92, C 117, Python 238 lines
+Draw a pixel	Draw_a_pixel	420979	excluded:platform	category GUI
+Draw a rotating cube	Draw_a_rotating_cube	419315	candidate	Java 74, C 54, Python 27 lines
+Draw a sphere	Draw_a_sphere	417253	candidate	Java 39, C 183, Python 807 lines
+Draw a torus	Draw_a_torus	417254	excluded:platform	every reference uses a platform library
+Draw the Empire State Building	Draw_the_Empire_State_Building	417255	excluded:platform	every reference uses a platform library
+Duffinian numbers	Duffinian_numbers	422166	candidate	Java 53, C 0, Python 29 lines
+Dutch national flag problem	Dutch_national_flag_problem	420151	candidate	Java 95, C 49, Python 82 lines
+Dynamic variable names	Dynamic_variable_names	412757	excluded:platform	category Programming environment operations
+EKG sequence convergence	EKG_sequence_convergence	417262	candidate	Java 72, C 67, Python 36 lines
+Earliest difference between prime gaps	Earliest_difference_between_prime_gaps	422167	candidate	Java 41, C 0, Python 27 lines
+Echo server	Echo_server	420992	excluded:platform	category Networking and Web Interaction
+Eertree	Eertree	418490	candidate	Java 83, C 153, Python 86 lines
+Egyptian division	Egyptian_division	420207	candidate	Java 41, C 39, Python 88 lines
+Element-wise operations	Element-wise_operations	415782	candidate	Java 57, C 12, Python 39 lines
+Elementary cellular automaton	Elementary_cellular_automaton	422168	candidate	Java 71, C 25, Python 56 lines
+Elementary cellular automaton/Infinite length	Elementary_cellular_automaton_Infinite_length	422169	candidate	Java 40, C 0, Python 18 lines
+Elementary cellular automaton/Random number generator	Elementary_cellular_automaton_Random_number_generator	417265	excluded:trivial	largest Java/C solution has 26 code lines
+Elliptic Curve Digital Signature Algorithm	Elliptic_Curve_Digital_Signature_Algorithm	422170	candidate	Java 227, C 290, Python 211 lines
+Elliptic curve arithmetic	Elliptic_curve_arithmetic	419509	candidate	Java 71, C 58, Python 64 lines
+Emirp primes	Emirp_primes	422171	candidate	Java 46, C 45, Python 25 lines
+Empty directory	Empty_directory	417267	excluded:trivial	largest Java/C solution has 33 code lines
+Empty string	Empty_string	418055	excluded:trivial	category Simple
+Enforced immutability	Enforced_immutability	420084	excluded:trivial	largest Java/C solution has 30 code lines
+Engel expansion	Engel_expansion	422172	candidate	Java 100, C 0, Python 90 lines
+Entropy/Narcissist	Entropy_Narcissist	418056	candidate	Java 32, C 45, Python 8 lines
+Enumerations	Enumerations	420418	excluded:trivial	category Basic language learning
+Environment variables	Environment_variables	421887	excluded:platform	category Programming environment operations
+Equal prime and composite sums	Equal_prime_and_composite_sums	422173	candidate	Java 89, C 0, Python 22 lines
+Equilibrium index	Equilibrium_index	422174	excluded:trivial	largest Java/C solution has 35 code lines
+Erdös-Selfridge categorization of primes	Erd_s-Selfridge_categorization_of_primes	422175	candidate	Java 69, C 0, Python 91 lines
+Erdős-Nicolas numbers	Erd_s-Nicolas_numbers	422176	candidate	Java 20, C 59, Python 23 lines
+Erdős-primes	Erd_s-primes	422177	candidate	Java 51, C 62, Python 46 lines
+Erdős–Woods numbers	Erd_s_Woods_numbers	422178	candidate	Java 129, C 0, Python 59 lines
+Esthetic numbers	Esthetic_numbers	422179	candidate	Java 98, C 106, Python 284 lines
+Euclid-Mullin sequence	Euclid-Mullin_sequence	422180	candidate	Java 70, C 0, Python 11 lines
+Euclidean rhythm	Euclidean_rhythm	422181	candidate	Java 41, C 0, Python 17 lines
+Euler method	Euler_method	415418	candidate	Java 30, C 41, Python 9 lines
+Euler's constant 0.5772...	Euler_s_constant_0.5772...	420047	candidate	Java 18, C 260, Python 14 lines
+Euler's identity	Euler_s_identity	422182	excluded:trivial	largest Java/C solution has 23 code lines
+Euler's sum of powers conjecture	Euler_s_sum_of_powers_conjecture	422183	excluded:trivial	largest Java/C solution has 39 code lines
+Evaluate binomial coefficients	Evaluate_binomial_coefficients	422185	candidate	Java 76, C 39, Python 86 lines
+Even or odd	Even_or_odd	422450	excluded:trivial	category Simple
+Events	Events	421094	excluded:platform	category Concurrency
+Exceptions	Exceptions	422700	candidate	Java 40, C 93, Python 32 lines
+Exceptions/Catch an exception thrown in a nested call	Exceptions_Catch_an_exception_thrown_in_a_nested_call	422187	candidate	Java 25, C 100, Python 13 lines
+Executable library	Executable_library	417283	candidate	Java 55, C 58, Python 21 lines
+Execute Computer/Zero	Execute_Computer_Zero	421308	candidate	Java 275, C 162, Python 239 lines
+Execute SNUSP	Execute_SNUSP	422188	candidate	Java 0, C 0, Python 52 lines
+Execute a system command	Execute_a_system_command	421150	excluded:platform	category Programming environment operations
+Experimental Verification of the NKT Law: Interpolating the Masses of 8 Planets Using NASA Data as of 30–31/12/2024	Experimental_Verification_of_the_NKT_Law_Interpolating_the_Masses_of_8_Planets_Using_NASA_Data_as_of_30_31_12_2024	418269	candidate	Java 64, C 64, Python 54 lines
+Experimental Verification of the NKTg Law Using NASA Mercury Data in 2025	Experimental_Verification_of_the_NKTg_Law_Using_NASA_Mercury_Data_in_2025	419402	excluded:trivial	largest Java/C solution has 36 code lines
+Experimental Verification of the NKTg Law Using NASA Neptune Data (2023–2024)	Experimental_Verification_of_the_NKTg_Law_Using_NASA_Neptune_Data_2023_2024	401698	candidate	Java 47, C 0, Python 54 lines
+Experimental Verification of the NKTg Law in Earth Orbit Based on NASA’s 2025 Earth Dataset	Experimental_Verification_of_the_NKTg_Law_in_Earth_Orbit_Based_on_NASA_s_2025_Earth_Dataset	418272	candidate	Java 43, C 0, Python 42 lines
+Exponential digital sums	Exponential_digital_sums	422190	excluded:trivial	largest Java/C solution has 39 code lines
+Exponentiation operator	Exponentiation_operator	422191	candidate	Java 13, C 50, Python 12 lines
+Exponentiation with infix operators in (or operating on) the base	Exponentiation_with_infix_operators_in_or_operating_on_the_base	419790	excluded:trivial	Python solution has 16 code lines
+Extend your language	Extend_your_language	418192	candidate	Java 74, C 79, Python 9 lines
+Extensible prime generator	Extensible_prime_generator	422193	candidate	Java 106, C 190, Python 72 lines
+Extreme floating point values	Extreme_floating_point_values	421073	candidate	Java 15, C 51, Python 48 lines
+FASTA format	FASTA_format	420486	candidate	Java 68, C 34, Python 21 lines
+FTP	FTP	415840	excluded:platform	category Networking and Web Interaction, Programming environment operations
+Faces from a mesh	Faces_from_a_mesh	421734	candidate	Java 92, C 154, Python 47 lines
+Facial detection in a photo	Facial_detection_in_a_photo	419392	excluded:platform	every reference uses a platform library
+Factorial base numbers indexing permutations of a collection	Factorial_base_numbers_indexing_permutations_of_a_collection	422196	candidate	Java 97, C 0, Python 143 lines
+Factorial primes	Factorial_primes	417295	candidate	Java 91, C 0, Python 26 lines
+Factorions	Factorions	421335	candidate	Java 71, C 25, Python 15 lines
+Factorize string into Lyndon words	Factorize_string_into_Lyndon_words	418456	candidate	Java 44, C 0, Python 26 lines
+Factors of a Mersenne number	Factors_of_a_Mersenne_number	416342	candidate	Java 60, C 23, Python 23 lines
+Fairshare between two and more	Fairshare_between_two_and_more	419318	candidate	Java 25, C 68, Python 148 lines
+Farey sequence	Farey_sequence	419047	candidate	Java 36, C 51, Python 175 lines
+Fast Fourier transform	Fast_Fourier_transform	419999	candidate	Java 73, C 71, Python 16 lines
+Faulhaber's formula	Faulhaber_s_formula	422197	candidate	Java 126, C 115, Python 58 lines
+Faulhaber's triangle	Faulhaber_s_triangle	418656	candidate	Java 124, C 124, Python 119 lines
+Feigenbaum constant calculation	Feigenbaum_constant_calculation	418457	excluded:trivial	largest Java/C solution has 28 code lines
+Fermat numbers	Fermat_numbers	422198	candidate	Java 118, C 35, Python 131 lines
+Fermat pseudoprimes	Fermat_pseudoprimes	422199	candidate	Java 63, C 0, Python 6 lines
+Fibonacci word/fractal	Fibonacci_word_fractal	422202	excluded:platform	category Fractals
+File extension is in extensions list	File_extension_is_in_extensions_list	417306	excluded:platform	category File System Operations
+File input/output	File_input_output	422203	excluded:trivial	category Simple
+File modification time	File_modification_time	421251	candidate	Java 28, C 156, Python 9 lines
+File size	File_size	421227	excluded:platform	category File System Operations
+File size distribution	File_size_distribution	421267	candidate	Java 27, C 104, Python 26 lines
+Filter	Filter	418249	excluded:trivial	category Basic language learning
+Find Chess960 starting position identifier	Find_Chess960_starting_position_identifier	417308	candidate	Java 73, C 0, Python 62 lines
+Find common directory path	Find_common_directory_path	415820	candidate	Java 53, C 29, Python 30 lines
+Find duplicate files	Find_duplicate_files	422709	candidate	Java 126, C 0, Python 46 lines
+Find if a point is within a triangle	Find_if_a_point_is_within_a_triangle	418364	candidate	Java 114, C 86, Python 26 lines
+Find largest left truncatable prime in a given base	Find_largest_left_truncatable_prime_in_a_given_base	422205	candidate	Java 64, C 51, Python 43 lines
+Find limit of recursion	Find_limit_of_recursion	417311	excluded:platform	category Programming environment operations
+Find palindromic numbers in both binary and ternary bases	Find_palindromic_numbers_in_both_binary_and_ternary_bases	422206	candidate	Java 79, C 69, Python 170 lines
+Find the intersection of a line with a plane	Find_the_intersection_of_a_line_with_a_plane	422210	candidate	Java 41, C 39, Python 20 lines
+Find the intersection of two lines	Find_the_intersection_of_two_lines	422211	candidate	Java 38, C 72, Python 129 lines
+Find the last Sunday of each month	Find_the_last_Sunday_of_each_month	419982	candidate	Java 80, C 31, Python 23 lines
+Find the missing permutation	Find_the_missing_permutation	417316	candidate	Java 41, C 24, Python 75 lines
+First class environments	First_class_environments	414210	candidate	Java 58, C 28, Python 15 lines
+First perfect square in base n with n unique digits	First_perfect_square_in_base_n_with_n_unique_digits	422212	candidate	Java 258, C 60, Python 88 lines
+First power of 2 that has leading decimal digits of 12	First_power_of_2_that_has_leading_decimal_digits_of_12	422213	excluded:trivial	largest Java/C solution has 30 code lines
+First-class functions	First-class_functions	422214	candidate	Java 85, C 121, Python 56 lines
+First-class functions/Use numbers analogously	First-class_functions_Use_numbers_analogously	422215	excluded:trivial	largest Java/C solution has 18 code lines
+Five weekends	Five_weekends	419990	candidate	Java 30, C 61, Python 41 lines
+Fivenum	Fivenum	419321	candidate	Java 38, C 63, Python 56 lines
+Fixed length records	Fixed_length_records	414214	candidate	Java 77, C 0, Python 10 lines
+Flatten a list	Flatten_a_list	418146	candidate	Java 45, C 102, Python 170 lines
+Flipping bits game	Flipping_bits_game	420962	excluded:interactive	category Games
+Flow-control structures	Flow-control_structures	420339	candidate	Java 55, C 13, Python 109 lines
+Floyd-Warshall algorithm	Floyd-Warshall_algorithm	422216	candidate	Java 48, C 155, Python 27 lines
+Forest fire	Forest_fire	421338	excluded:interactive	category Games
+Fork	Fork	413184	excluded:platform	category Programming environment operations
+Formal power series	Formal_power_series	422217	candidate	Java 0, C 119, Python 224 lines
+Formatted numeric output	Formatted_numeric_output	422713	excluded:trivial	category Basic language learning, Simple
+Fortunate numbers	Fortunate_numbers	422218	candidate	Java 34, C 70, Python 23 lines
+Forward difference	Forward_difference	422219	candidate	Java 25, C 56, Python 93 lines
+Four bit adder	Four_bit_adder	422220	candidate	Java 134, C 56, Python 27 lines
+Four is magic	Four_is_magic	419048	candidate	Java 66, C 91, Python 142 lines
+Four is the number of letters in the ...	Four_is_the_number_of_letters_in_the_...	422221	candidate	Java 199, C 181, Python 120 lines
+Fractal tree	Fractal_tree	422223	excluded:platform	category Fractals, Raster graphics operations
+Fraction reduction	Fraction_reduction	422224	candidate	Java 98, C 117, Python 81 lines
+French Republican calendar	French_Republican_calendar	422226	candidate	Java 85, C 0, Python 43 lines
+Function composition	Function_composition	422228	candidate	Java 45, C 48, Python 76 lines
+Function frequency	Function_frequency	419959	excluded:platform	category Programming environment operations
+Function prototype	Function_prototype	388293	candidate	Java 40, C 5, Python 0 lines
+Functional coverage tree	Functional_coverage_tree	422229	candidate	Java 135, C 0, Python 636 lines
+GSTrans string conversion	GSTrans_string_conversion	416838	candidate	Java 126, C 0, Python 45 lines
+GUI component interaction	GUI_component_interaction	402837	excluded:platform	category GUI
+GUI enabling/disabling of controls	GUI_enabling_disabling_of_controls	378433	excluded:platform	category GUI
+GUI/Maximum window dimensions	GUI_Maximum_window_dimensions	377265	excluded:platform	category GUI
+Galton box animation	Galton_box_animation	421034	candidate	Java 109, C 76, Python 68 lines
+Gamma function	Gamma_function	414229	candidate	Java 26, C 46, Python 86 lines
+Gapful numbers	Gapful_numbers	419053	excluded:trivial	largest Java/C solution has 36 code lines
+Gauss-Jordan matrix inversion	Gauss-Jordan_matrix_inversion	422230	candidate	Java 108, C 119, Python 6 lines
+Gaussian elimination	Gaussian_elimination	418334	candidate	Java 78, C 61, Python 90 lines
+Gaussian primes	Gaussian_primes	422231	candidate	Java 88, C 65, Python 28 lines
+General FizzBuzz	General_FizzBuzz	421226	candidate	Java 51, C 43, Python 64 lines
+Generate Chess960 starting position	Generate_Chess960_starting_position	422232	candidate	Java 22, C 82, Python 61 lines
+Generate random chess position	Generate_random_chess_position	420000	candidate	Java 67, C 76, Python 56 lines
+Generator/Exponential	Generator_Exponential	419485	candidate	Java 42, C 196, Python 81 lines
+Generic swap	Generic_swap	422233	excluded:trivial	category Basic language learning
+Geohash	Geohash	419689	candidate	Java 101, C 0, Python 41 lines
+Get system command output	Get_system_command_output	417339	excluded:trivial	largest Java/C solution has 31 code lines
+Giuga numbers	Giuga_numbers	422234	excluded:trivial	largest Java/C solution has 38 code lines
+Globally replace text in several files	Globally_replace_text_in_several_files	422235	candidate	Java 18, C 64, Python 3 lines
+Go Fish	Go_Fish	421162	excluded:interactive	category Games
+Goldbach's comet	Goldbach_s_comet	422047	excluded:platform	every reference uses a platform library
+Golden ratio/Convergence	Golden_ratio_Convergence	418376	candidate	Java 19, C 49, Python 14 lines
+Gosper's hack	Gosper_s_hack	422236	excluded:trivial	largest Java/C solution has 19 code lines
+Gotchas	Gotchas	419801	candidate	Java 38, C 49, Python 0 lines
+Graph colouring	Graph_colouring	422238	candidate	Java 91, C 0, Python 62 lines
+Gray code	Gray_code	419043	candidate	Java 75, C 29, Python 60 lines
+Grayscale image	Grayscale_image	422239	excluded:platform	category Image processing, Raster graphics operations
+Greatest prime dividing the n-th cubefree number	Greatest_prime_dividing_the_n-th_cubefree_number	422240	candidate	Java 76, C 0, Python 32 lines
+Greatest subsequential sum	Greatest_subsequential_sum	422241	candidate	Java 65, C 41, Python 73 lines
+Greedy algorithm for Egyptian fractions	Greedy_algorithm_for_Egyptian_fractions	422242	candidate	Java 194, C 99, Python 147 lines
+Greyscale bars/Display	Greyscale_bars_Display	419329	candidate	Java 43, C 35, Python 20 lines
+Guess the number	Guess_the_number	421228	excluded:interactive	category Games
+Guess the number/With feedback (player)	Guess_the_number_With_feedback_player	412553	excluded:interactive	category Games
+HTTP	HTTP	421148	excluded:platform	category Networking and Web Interaction, Programming environment operations
+HTTPS	HTTPS	415875	excluded:platform	category Networking and Web Interaction, Programming environment operations
+HTTPS/Authenticated	HTTPS_Authenticated	415874	excluded:platform	category Networking and Web Interaction
+HTTPS/Client-authenticated	HTTPS_Client-authenticated	413997	excluded:platform	category Networking and Web Interaction, Programming environment operations
+Halt and catch fire	Halt_and_catch_fire	419330	excluded:trivial	category Simple
+Hamiltonian Cycle via Chvátal Closure	Hamiltonian_Cycle_via_Chv_tal_Closure	417352	candidate	Java 289, C 0, Python 104 lines
+Hamming numbers	Hamming_numbers	419918	candidate	Java 225, C 125, Python 145 lines
+Handle a signal	Handle_a_signal	418697	excluded:platform	category Concurrency
+Harmonic series	Harmonic_series	422243	candidate	Java 53, C 22, Python 68 lines
+Harriss Spiral	Harriss_Spiral	417354	excluded:platform	every reference uses a platform library
+Hash from two arrays	Hash_from_two_arrays	418070	excluded:trivial	category Basic language learning
+Hash join	Hash_join	417356	excluded:trivial	largest Java/C solution has 31 code lines
+Hashtron inference	Hashtron_inference	417357	candidate	Java 141, C 0, Python 36 lines
+Haversine formula	Haversine_formula	420153	excluded:trivial	largest Java/C solution has 22 code lines
+Held–Karp algorithm	Held_Karp_algorithm	422245	candidate	Java 90, C 0, Python 66 lines
+Hello world/Graphical	Hello_world_Graphical	420263	excluded:platform	category GUI
+Hello world/Line printer	Hello_world_Line_printer	416845	excluded:platform	category Hardware
+Hello world/Newbie	Hello_world_Newbie	417360	excluded:trivial	largest Java/C solution has 17 code lines
+Hello world/Newline omission	Hello_world_Newline_omission	421230	excluded:trivial	category Basic language learning
+Hello world/Web server	Hello_world_Web_server	420404	excluded:platform	category Networking and Web Interaction
+Here document	Here_document	417361	excluded:trivial	largest Java/C solution has 11 code lines
+Heronian triangles	Heronian_triangles	422246	candidate	Java 67, C 100, Python 33 lines
+Hex dump	Hex_dump	422247	candidate	Java 82, C 131, Python 128 lines
+Hex words	Hex_words	417364	candidate	Java 48, C 113, Python 19 lines
+Hickerson series of almost integers	Hickerson_series_of_almost_integers	422248	excluded:trivial	largest Java/C solution has 22 code lines
+Hilbert curve	Hilbert_curve	419332	excluded:platform	category Fractals
+History variables	History_variables	417366	candidate	Java 155, C 116, Python 29 lines
+Hofstadter-Conway $10,000 sequence	Hofstadter-Conway_10_000_sequence	417369	excluded:trivial	largest Java/C solution has 34 code lines
+Holidays related to Easter	Holidays_related_to_Easter	422251	candidate	Java 50, C 105, Python 29 lines
+Home primes	Home_primes	422252	candidate	Java 99, C 0, Python 39 lines
+Honeycombs	Honeycombs	417371	excluded:platform	category GUI
+Hopcroft-Karp Algorithm	Hopcroft-Karp_Algorithm	422254	candidate	Java 151, C 0, Python 218 lines
+Horizontal sundial calculations	Horizontal_sundial_calculations	422255	excluded:trivial	largest Java/C solution has 34 code lines
+Horner's rule for polynomial evaluation	Horner_s_rule_for_polynomial_evaluation	419608	excluded:trivial	largest Java/C solution has 21 code lines
+Horse racing	Horse_racing	417374	candidate	Java 56, C 0, Python 75 lines
+Host introspection	Host_introspection	422256	excluded:platform	category Programming environment operations
+Hostname	Hostname	420951	excluded:platform	category Networking and Web Interaction, Programming environment operations
+Hough transform	Hough_transform	422257	excluded:platform	category Graphics algorithms, Image processing
+Huffman coding	Huffman_coding	422258	candidate	Java 77, C 247, Python 156 lines
+Humble numbers	Humble_numbers	418654	candidate	Java 59, C 41, Python 55 lines
+Hunt the Wumpus	Hunt_the_Wumpus	421088	excluded:interactive	category Games
+I'm a software engineer, get me out of here	I_m_a_software_engineer_get_me_out_of_here	421275	candidate	Java 179, C 0, Python 142 lines
+IBAN	IBAN	422259	candidate	Java 42, C 79, Python 25 lines
+Iccanobif primes	Iccanobif_primes	422260	candidate	Java 38, C 47, Python 21 lines
+Identity matrix	Identity_matrix	421140	excluded:trivial	largest Java/C solution has 38 code lines
+Idiomatically determine all the characters that can be used for symbols	Idiomatically_determine_all_the_characters_that_can_be_used_for_symbols	417379	excluded:trivial	largest Java/C solution has 25 code lines
+Idiomatically determine all the lowercase and uppercase letters	Idiomatically_determine_all_the_lowercase_and_uppercase_letters	420515	excluded:trivial	largest Java/C solution has 17 code lines
+Image convolution	Image_convolution	422262	excluded:platform	category Image processing
+Image noise	Image_noise	421064	excluded:platform	category Raster graphics operations
+Imaginary base numbers	Imaginary_base_numbers	422263	candidate	Java 160, C 231, Python 88 lines
+Include a file	Include_a_file	421324	excluded:trivial	category Basic language learning
+Inconsummate numbers in base 10	Inconsummate_numbers_in_base_10	422264	excluded:trivial	largest Java/C solution has 31 code lines
+Increasing gaps between consecutive Niven numbers	Increasing_gaps_between_consecutive_Niven_numbers	422265	excluded:trivial	largest Java/C solution has 38 code lines
+Increment a numerical string	Increment_a_numerical_string	418876	excluded:trivial	category Simple
+Index finite lists of positive integers	Index_finite_lists_of_positive_integers	422266	excluded:trivial	largest Java/C solution has 25 code lines
+Infinity	Infinity	419991	excluded:trivial	category Basic language learning
+Inheritance/Multiple	Inheritance_Multiple	412847	excluded:trivial	category Basic language learning
+Inheritance/Single	Inheritance_Single	412848	excluded:trivial	category Basic language learning
+Inner classes	Inner_classes	418700	candidate	Java 41, C 0, Python 17 lines
+Input loop	Input_loop	415883	excluded:trivial	category Basic language learning, Simple
+Integer comparison	Integer_comparison	418199	excluded:trivial	category Simple
+Integer overflow	Integer_overflow	422267	candidate	Java 50, C 27, Python 32 lines
+Interactive programming (repl)	Interactive_programming_repl	412593	excluded:trivial	category Basic language learning
+Intersecting number wheels	Intersecting_number_wheels	422268	candidate	Java 74, C 109, Python 162 lines
+Introspection	Introspection	420401	excluded:platform	category Programming environment operations
+Inverted index	Inverted_index	422270	candidate	Java 105, C 135, Python 78 lines
+Inverted syntax	Inverted_syntax	410861	excluded:trivial	largest Java/C solution has 32 code lines
+Isograms and heterograms	Isograms_and_heterograms	422271	candidate	Java 44, C 68, Python 27 lines
+Iterated digits squaring	Iterated_digits_squaring	422273	candidate	Java 21, C 111, Python 131 lines
+JSON	JSON	420267	candidate	Java 29, C 107, Python 14 lines
+JSON pointer	JSON_pointer	422274	candidate	Java 0, C 0, Python 74 lines
+Jacobi symbol	Jacobi_symbol	421323	candidate	Java 45, C 35, Python 21 lines
+Jacobsthal numbers	Jacobsthal_numbers	419338	candidate	Java 60, C 54, Python 170 lines
+Jaro-Winkler distance	Jaro-Winkler_distance	414277	candidate	Java 105, C 0, Python 59 lines
+Jensen's Device	Jensen_s_Device	422275	excluded:trivial	largest Java/C solution has 29 code lines
+Johnson's algorithm	Johnson_s_algorithm	422276	candidate	Java 168, C 0, Python 163 lines
+Jordan-Pólya numbers	Jordan-P_lya_numbers	422277	candidate	Java 56, C 153, Python 45 lines
+JortSort	JortSort	415889	excluded:trivial	largest Java/C solution has 37 code lines
+Josephus problem	Josephus_problem	419716	candidate	Java 69, C 34, Python 72 lines
+Joystick position	Joystick_position	421085	excluded:platform	category Hardware
+Juggler sequence	Juggler_sequence	421184	candidate	Java 41, C 35, Python 16 lines
+Julia set	Julia_set	422692	excluded:platform	category Fractals
+Jump anywhere	Jump_anywhere	420194	excluded:trivial	category Simple
+Jury stability criterion	Jury_stability_criterion	422279	candidate	Java 0, C 0, Python 307 lines
+K-d tree	K-d_tree	422280	candidate	Java 189, C 143, Python 101 lines
+K-means++ clustering	K-means_clustering	422281	candidate	Java 164, C 373, Python 126 lines
+Kernighans large earthquake problem	Kernighans_large_earthquake_problem	420008	excluded:trivial	largest Java/C solution has 27 code lines
+Keyboard input/Flush the keyboard buffer	Keyboard_input_Flush_the_keyboard_buffer	415048	excluded:platform	category Hardware, Terminal control
+Keyboard input/Keypress check	Keyboard_input_Keypress_check	409183	excluded:platform	category Terminal control
+Keyboard input/Obtain a Y or N response	Keyboard_input_Obtain_a_Y_or_N_response	415895	excluded:trivial	category Simple
+Keyboard macros	Keyboard_macros	411154	excluded:platform	category GUI
+Kirkpatrick–Seidel algorithm	Kirkpatrick_Seidel_algorithm	418200	candidate	Java 265, C 0, Python 173 lines
+Klarner-Rado sequence	Klarner-Rado_sequence	422282	excluded:trivial	largest Java/C solution has 34 code lines
+Knapsack problem/0-1	Knapsack_problem_0-1	419247	candidate	Java 263, C 74, Python 130 lines
+Knapsack problem/Bounded	Knapsack_problem_Bounded	422283	candidate	Java 316, C 79, Python 153 lines
+Knapsack problem/Continuous	Knapsack_problem_Continuous	418311	candidate	Java 172, C 32, Python 27 lines
+Knapsack problem/Unbounded	Knapsack_problem_Unbounded	422284	candidate	Java 112, C 53, Python 0 lines
+Knight's tour	Knight_s_tour	421340	candidate	Java 226, C 89, Python 57 lines
+Knuth's algorithm S	Knuth_s_algorithm_S	420997	candidate	Java 60, C 66, Python 47 lines
+Knuth's power tree	Knuth_s_power_tree	422285	candidate	Java 60, C 0, Python 66 lines
+Koch curve	Koch_curve	422287	candidate	Java 63, C 44, Python 143 lines
+Kolakoski sequence	Kolakoski_sequence	419733	candidate	Java 73, C 81, Python 29 lines
+Kosaraju	Kosaraju	422288	candidate	Java 77, C 0, Python 61 lines
+Kronecker product	Kronecker_product	422289	candidate	Java 135, C 55, Python 84 lines
+Kronecker product based fractals	Kronecker_product_based_fractals	421693	excluded:platform	category Fractals
+LU decomposition	LU_decomposition	418465	candidate	Java 80, C 106, Python 38 lines
+LZW compression	LZW_compression	420503	candidate	Java 60, C 214, Python 52 lines
+Lah numbers	Lah_numbers	419071	candidate	Java 48, C 33, Python 29 lines
+Langton's ant	Langton_s_ant	421337	candidate	Java 63, C 63, Python 62 lines
+Largest int from concatenated ints	Largest_int_from_concatenated_ints	422291	candidate	Java 72, C 26, Python 33 lines
+Largest number divisible by its digits	Largest_number_divisible_by_its_digits	422292	candidate	Java 96, C 69, Python 160 lines
+Largest proper divisor of n	Largest_proper_divisor_of_n	419692	excluded:trivial	largest Java/C solution has 21 code lines
+Last Friday of each month	Last_Friday_of_each_month	419993	excluded:trivial	largest Java/C solution has 19 code lines
+Last letter-first letter	Last_letter-first_letter	417421	candidate	Java 57, C 268, Python 100 lines
+Last list item	Last_list_item	417422	candidate	Java 18, C 63, Python 9 lines
+Latin Squares in reduced form	Latin_Squares_in_reduced_form	422293	candidate	Java 174, C 0, Python 88 lines
+Latin Squares in reduced form/Randomizing using Jacobson and Matthews' technique	Latin_Squares_in_reduced_form_Randomizing_using_Jacobson_and_Matthews_technique	422699	candidate	Java 178, C 0, Python 110 lines
+Law of cosines - triples	Law_of_cosines_-_triples	422294	candidate	Java 40, C 76, Python 88 lines
+Least m such that n! + m is prime	Least_m_such_that_n_m_is_prime	422296	excluded:trivial	largest Java/C solution has 36 code lines
+Left factorials	Left_factorials	422297	candidate	Java 28, C 42, Python 85 lines
+Legendre prime counting function	Legendre_prime_counting_function	416610	candidate	Java 47, C 85, Python 207 lines
+Leonardo numbers	Leonardo_numbers	419950	excluded:trivial	largest Java/C solution has 25 code lines
+Letter frequency	Letter_frequency	420036	candidate	Java 85, C 16, Python 175 lines
+Levenshtein distance/Alignment	Levenshtein_distance_Alignment	422298	candidate	Java 37, C 77, Python 19 lines
+Linear congruential generator	Linear_congruential_generator	422299	excluded:trivial	largest Java/C solution has 30 code lines
+List comprehensions	List_comprehensions	422300	excluded:trivial	category Basic language learning
+List rooted trees	List_rooted_trees	422301	candidate	Java 76, C 70, Python 60 lines
+Literals/Floating point	Literals_Floating_point	422302	excluded:trivial	category Basic language learning
+Literals/Integer	Literals_Integer	412883	excluded:trivial	category Basic language learning, Simple
+Literals/String	Literals_String	415263	excluded:trivial	category Basic language learning
+Logical operations	Logical_operations	418077	excluded:trivial	category Simple
+Logistic curve fitting in epidemiology	Logistic_curve_fitting_in_epidemiology	414311	candidate	Java 64, C 58, Python 25 lines
+Long literals, with continuations	Long_literals_with_continuations	417432	candidate	Java 57, C 33, Python 31 lines
+Long multiplication	Long_multiplication	422303	candidate	Java 238, C 47, Python 57 lines
+Long primes	Long_primes	422304	candidate	Java 66, C 74, Python 46 lines
+Longest common subsequence	Longest_common_subsequence	422306	candidate	Java 41, C 44, Python 30 lines
+Longest common substring	Longest_common_substring	417435	excluded:trivial	largest Java/C solution has 34 code lines
+Longest increasing subsequence	Longest_increasing_subsequence	422307	excluded:trivial	largest Java/C solution has 37 code lines
+Longest string challenge	Longest_string_challenge	422308	candidate	Java 25, C 125, Python 19 lines
+Loop over multiple arrays simultaneously	Loop_over_multiple_arrays_simultaneously	420010	excluded:trivial	largest Java/C solution has 9 code lines
+Loops/Break	Loops_Break	419994	excluded:trivial	category Simple
+Loops/Continue	Loops_Continue	418313	excluded:trivial	largest Java/C solution has 8 code lines
+Loops/Do-while	Loops_Do-while	421232	excluded:trivial	category Simple
+Loops/Downward for	Loops_Downward_for	420055	excluded:trivial	category Simple
+Loops/Increment loop index within loop body	Loops_Increment_loop_index_within_loop_body	419476	excluded:trivial	category Simple
+Loops/Infinite	Loops_Infinite	420850	excluded:trivial	category Simple
+Loops/N plus one half	Loops_N_plus_one_half	421235	excluded:trivial	category Simple
+Loops/Nested	Loops_Nested	421236	candidate	Java 19, C 43, Python 37 lines
+Loops/With multiple ranges	Loops_With_multiple_ranges	422309	excluded:trivial	category Simple
+Loops/Wrong ranges	Loops_Wrong_ranges	421336	excluded:trivial	largest Java/C solution has 38 code lines
+Lucas-Lehmer test	Lucas-Lehmer_test	416693	candidate	Java 41, C 107, Python 105 lines
+Lucky and even lucky numbers	Lucky_and_even_lucky_numbers	422312	candidate	Java 67, C 200, Python 117 lines
+Ludic numbers	Ludic_numbers	419087	candidate	Java 41, C 57, Python 64 lines
+Lychrel numbers	Lychrel_numbers	422313	candidate	Java 61, C 0, Python 69 lines
+Lyndon word	Lyndon_word	422314	excluded:trivial	largest Java/C solution has 33 code lines
+MAC vendor lookup	MAC_vendor_lookup	420956	excluded:platform	every reference uses a platform library
+MD4	MD4	420354	candidate	Java 135, C 210, Python 2 lines
+MD5	MD5	420109	candidate	Java 22, C 136, Python 18 lines
+MD5/Implementation	MD5_Implementation	422315	candidate	Java 208, C 0, Python 48 lines
+Machine code	Machine_code	399053	excluded:trivial	largest Java/C solution has 28 code lines
+Mad Libs	Mad_Libs	420542	candidate	Java 14, C 111, Python 16 lines
+Magic 8-ball	Magic_8-ball	420387	excluded:trivial	largest Java/C solution has 28 code lines
+Magic constant	Magic_constant	422316	excluded:trivial	largest Java/C solution has 30 code lines
+Magic numbers	Magic_numbers	422317	candidate	Java 61, C 69, Python 21 lines
+Magic squares of doubly even order	Magic_squares_of_doubly_even_order	422318	candidate	Java 28, C 49, Python 159 lines
+Magic squares of singly even order	Magic_squares_of_singly_even_order	422319	candidate	Java 71, C 95, Python 68 lines
+Main step of GOST 28147-89	Main_step_of_GOST_28147-89	414326	candidate	Java 187, C 30, Python 22 lines
+Make directory path	Make_directory_path	422321	excluded:platform	category File System Operations
+Man or boy test	Man_or_boy_test	422322	candidate	Java 41, C 85, Python 32 lines
+Mandelbrot set	Mandelbrot_set	421313	excluded:platform	category Fractals, Raster graphics operations
+Map range	Map_range	420310	excluded:trivial	largest Java/C solution has 12 code lines
+Mastermind	Mastermind	422325	excluded:interactive	category Games
+Matrix chain multiplication	Matrix_chain_multiplication	418342	candidate	Java 51, C 66, Python 135 lines
+Matrix digital rain	Matrix_digital_rain	420597	excluded:platform	every reference uses a platform library
+Matrix multiplication	Matrix_multiplication	422326	candidate	Java 16, C 54, Python 43 lines
+Matrix transposition	Matrix_transposition	421142	candidate	Java 19, C 63, Python 152 lines
+Matrix-exponentiation operator	Matrix-exponentiation_operator	422327	candidate	Java 183, C 163, Python 71 lines
+Maximum triangle path sum	Maximum_triangle_path_sum	422328	candidate	Java 15, C 40, Python 67 lines
+Mayan calendar	Mayan_calendar	422329	candidate	Java 66, C 0, Python 43 lines
+Maze generation	Maze_generation	420408	excluded:interactive	category Games
+Maze solving	Maze_solving	421018	excluded:interactive	category Games
+Median filter	Median_filter	422330	excluded:platform	category Image processing
+Meissel-Mertens constant	Meissel-Mertens_constant	422331	excluded:trivial	largest Java/C solution has 29 code lines
+Memory allocation	Memory_allocation	413783	excluded:trivial	category Basic language learning
+Memory layout of a data structure	Memory_layout_of_a_data_structure	422332	candidate	Java 59, C 12, Python 9 lines
+Menu	Menu	419426	excluded:trivial	largest Java/C solution has 36 code lines
+Merge and aggregate datasets	Merge_and_aggregate_datasets	422333	candidate	Java 40, C 0, Python 130 lines
+Metallic ratios	Metallic_ratios	422335	candidate	Java 64, C 0, Python 24 lines
+Metaprogramming	Metaprogramming	421086	candidate	Java 0, C 175, Python 9 lines
+Metered concurrency	Metered_concurrency	421077	excluded:platform	category Concurrency
+Metronome	Metronome	421030	candidate	Java 123, C 71, Python 13 lines
+Mian-Chowla sequence	Mian-Chowla_sequence	422336	candidate	Java 67, C 89, Python 115 lines
+Miller-Rabin primality test	Miller-Rabin_primality_test	422337	candidate	Java 77, C 184, Python 65 lines
+Mind boggling card trick	Mind_boggling_card_trick	421165	candidate	Java 70, C 113, Python 43 lines
+Minesweeper game	Minesweeper_game	421061	excluded:interactive	category Games
+Minimal steps down to 1	Minimal_steps_down_to_1	422338	candidate	Java 176, C 0, Python 96 lines
+Minimum positive multiple in base 10 using only 0 and 1	Minimum_positive_multiple_in_base_10_using_only_0_and_1	422340	candidate	Java 86, C 138, Python 28 lines
+Minkowski question-mark function	Minkowski_question-mark_function	422341	candidate	Java 97, C 0, Python 88 lines
+Modified random distribution	Modified_random_distribution	422342	candidate	Java 42, C 0, Python 50 lines
+Modular arithmetic	Modular_arithmetic	422343	candidate	Java 71, C 41, Python 73 lines
+Modular exponentiation	Modular_exponentiation	422344	excluded:trivial	largest Java/C solution has 19 code lines
+Monads/List monad	Monads_List_monad	420550	excluded:trivial	largest Java/C solution has 31 code lines
+Monads/Maybe monad	Monads_Maybe_monad	420536	candidate	Java 19, C 104, Python 64 lines
+Monads/Writer monad	Monads_Writer_monad	418559	candidate	Java 40, C 0, Python 44 lines
+Monte Carlo methods	Monte_Carlo_methods	422345	candidate	Java 64, C 30, Python 17 lines
+Monty Hall problem	Monty_Hall_problem	420062	excluded:interactive	category Games
+Morse code	Morse_code	420855	excluded:platform	category Temporal media
+Motor	Motor	420530	candidate	Java 125, C 14, Python 101 lines
+Motzkin numbers	Motzkin_numbers	422347	excluded:trivial	largest Java/C solution has 33 code lines
+Mouse position	Mouse_position	409753	excluded:platform	category GUI, Hardware
+Multi-base primes	Multi-base_primes	422349	candidate	Java 94, C 0, Python 54 lines
+Multi-dimensional array	Multi-dimensional_array	417472	excluded:trivial	largest Java/C solution has 28 code lines
+Multiple distinct objects	Multiple_distinct_objects	422351	excluded:trivial	largest Java/C solution has 27 code lines
+Multiple regression	Multiple_regression	422352	candidate	Java 181, C 36, Python 16 lines
+Multiplication tables	Multiplication_tables	418090	excluded:trivial	category Simple
+Multiplicative order	Multiplicative_order	422353	candidate	Java 94, C 57, Python 56 lines
+Multisplit	Multisplit	420393	excluded:trivial	largest Java/C solution has 28 code lines
+Multiton	Multiton	422354	excluded:platform	every reference uses a platform library
+Munching squares	Munching_squares	422356	excluded:platform	category Graphics algorithms, Raster graphics operations
+Musical scale	Musical_scale	420859	excluded:platform	category Temporal media
+Mutex	Mutex	421129	excluded:platform	every reference uses a platform library
+Möbius function	M_bius_function	422358	candidate	Java 52, C 47, Python 106 lines
+N-smooth numbers	N-smooth_numbers	422360	candidate	Java 93, C 118, Python 62 lines
+NKTgLaw	NKTgLaw	421155	excluded:trivial	largest Java/C solution has 37 code lines
+Named parameters	Named_parameters	415949	excluded:trivial	category Basic language learning
+Naming conventions	Naming_conventions	420539	excluded:platform	category Programming environment operations
+Narcissist	Narcissist	421332	excluded:trivial	largest Java/C solution has 22 code lines
+Narcissistic decimal number	Narcissistic_decimal_number	422361	candidate	Java 42, C 50, Python 157 lines
+Natural sorting	Natural_sorting	422363	candidate	Java 195, C 277, Python 132 lines
+Nautical bell	Nautical_bell	422364	candidate	Java 44, C 41, Python 52 lines
+Negative base numbers	Negative_base_numbers	422365	candidate	Java 49, C 87, Python 36 lines
+Nested function	Nested_function	422367	excluded:trivial	largest Java/C solution has 26 code lines
+Nested templated data	Nested_templated_data	417482	candidate	Java 53, C 62, Python 43 lines
+Next highest int from digits	Next_highest_int_from_digits	422368	candidate	Java 107, C 50, Python 135 lines
+Nim game	Nim_game	417484	excluded:interactive	category Games
+Non-continuous subsequences	Non-continuous_subsequences	422371	candidate	Java 14, C 82, Python 44 lines
+Non-decimal radices/Convert	Non-decimal_radices_Convert	422372	candidate	Java 12, C 41, Python 12 lines
+Non-decimal radices/Input	Non-decimal_radices_Input	422373	excluded:trivial	largest Java/C solution has 32 code lines
+Non-decimal radices/Output	Non-decimal_radices_Output	422374	excluded:trivial	largest Java/C solution has 10 code lines
+Non-transitive dice	Non-transitive_dice	422375	candidate	Java 92, C 0, Python 89 lines
+Nonoblock	Nonoblock	418571	candidate	Java 44, C 55, Python 49 lines
+Nonogram solver	Nonogram_solver	422376	candidate	Java 114, C 0, Python 96 lines
+Nth root	Nth_root	412941	excluded:trivial	category Simple
+Null object	Null_object	420091	excluded:trivial	category Basic language learning, Simple
+Number names	Number_names	415956	candidate	Java 83, C 119, Python 105 lines
+Numbers k such that the last letter of k is the same as the first letter of k+1	Numbers_k_such_that_the_last_letter_of_k_is_the_same_as_the_first_letter_of_k_1	422378	candidate	Java 103, C 0, Python 36 lines
+Numbers which are not the sum of distinct squares	Numbers_which_are_not_the_sum_of_distinct_squares	422379	candidate	Java 48, C 0, Python 38 lines
+Numbers which are the cube roots of the product of their proper divisors	Numbers_which_are_the_cube_roots_of_the_product_of_their_proper_divisors	422380	candidate	Java 35, C 42, Python 31 lines
+Numeric error propagation	Numeric_error_propagation	422385	candidate	Java 71, C 63, Python 74 lines
+Numerical and alphabetical suffixes	Numerical_and_alphabetical_suffixes	422386	candidate	Java 163, C 0, Python 66 lines
+Numerical integration	Numerical_integration	422387	candidate	Java 108, C 110, Python 72 lines
+Numerical integration/Gauss-Legendre Quadrature	Numerical_integration_Gauss-Legendre_Quadrature	422389	candidate	Java 59, C 72, Python 98 lines
+Numerical integration/Romberg integration	Numerical_integration_Romberg_integration	422390	candidate	Java 31, C 60, Python 51 lines
+Numerical integration/Tanh-Sinh Quadrature	Numerical_integration_Tanh-Sinh_Quadrature	422391	excluded:trivial	largest Java/C solution has 34 code lines
+O'Halloran numbers	O_Halloran_numbers	422392	excluded:trivial	largest Java/C solution has 26 code lines
+OLE automation	OLE_automation	419404	candidate	Java 0, C 0, Python 56 lines
+Object serialization	Object_serialization	422393	candidate	Java 51, C 0, Python 28 lines
+Odd word problem	Odd_word_problem	418691	candidate	Java 55, C 35, Python 75 lines
+Old Russian measure of length	Old_Russian_measure_of_length	418317	excluded:trivial	largest Java/C solution has 30 code lines
+On-screen keyboard	On-screen_keyboard	419398	excluded:no-reference	no Java, C or Python solution
+One of n lines in a file	One_of_n_lines_in_a_file	422395	excluded:trivial	largest Java/C solution has 22 code lines
+One-dimensional cellular automata	One-dimensional_cellular_automata	420070	excluded:interactive	category Games
+One-time pad	One-time_pad	422396	candidate	Java 117, C 408, Python 152 lines
+One-two primes	One-two_primes	422398	candidate	Java 28, C 53, Python 31 lines
+OpenGL	OpenGL	420214	excluded:platform	category GUI, Temporal media
+OpenWebNet password	OpenWebNet_password	418579	candidate	Java 97, C 0, Python 61 lines
+Operator precedence	Operator_precedence	417504	excluded:trivial	category Simple
+Optional parameters	Optional_parameters	411872	excluded:trivial	category Basic language learning
+Order by pair comparisons	Order_by_pair_comparisons	422399	excluded:trivial	largest Java/C solution has 39 code lines
+Order disjoint list items	Order_disjoint_list_items	422400	candidate	Java 45, C 0, Python 35 lines
+Order two numerical lists	Order_two_numerical_lists	422401	excluded:trivial	largest Java/C solution has 31 code lines
+Ordered partitions	Ordered_partitions	422402	candidate	Java 59, C 80, Python 106 lines
+Ormiston pairs	Ormiston_pairs	422403	candidate	Java 60, C 93, Python 14 lines
+Ormiston triples	Ormiston_triples	422404	candidate	Java 113, C 97, Python 43 lines
+Own digits power sum	Own_digits_power_sum	422405	candidate	Java 45, C 136, Python 136 lines
+P-Adic numbers, basic	P-Adic_numbers_basic	422406	candidate	Java 273, C 0, Python 0 lines
+P-Adic square roots	P-Adic_square_roots	422407	candidate	Java 277, C 0, Python 249 lines
+P-value correction	P-value_correction	422408	candidate	Java 334, C 704, Python 220 lines
+Padovan n-step number sequences	Padovan_n-step_number_sequences	422409	excluded:trivial	largest Java/C solution has 27 code lines
+Padovan sequence	Padovan_sequence	422410	candidate	Java 52, C 86, Python 145 lines
+Pairs with common factors	Pairs_with_common_factors	422411	candidate	Java 63, C 64, Python 45 lines
+Palindrome dates	Palindrome_dates	420574	excluded:trivial	largest Java/C solution has 29 code lines
+Palindromic gapful numbers	Palindromic_gapful_numbers	422712	candidate	Java 97, C 79, Python 190 lines
+Palindromic primes in base 16	Palindromic_primes_in_base_16	422414	excluded:trivial	largest Java/C solution has 9 code lines
+Pan base non-primes	Pan_base_non-primes	422415	candidate	Java 89, C 91, Python 41 lines
+Pancake numbers	Pancake_numbers	418671	candidate	Java 70, C 21, Python 29 lines
+Paraffins	Paraffins	422417	candidate	Java 48, C 179, Python 147 lines
+Parallel brute force	Parallel_brute_force	422032	candidate	Java 152, C 45, Python 23 lines
+Parallel calculations	Parallel_calculations	422418	excluded:trivial	largest Java/C solution has 34 code lines
+Parameterized SQL statement	Parameterized_SQL_statement	421245	candidate	Java 28, C 96, Python 19 lines
+Parametric polymorphism	Parametric_polymorphism	414380	excluded:trivial	category Basic language learning
+Parse an IP Address	Parse_an_IP_Address	418672	candidate	Java 97, C 447, Python 127 lines
+Parsing/RPN to infix conversion	Parsing_RPN_to_infix_conversion	422419	candidate	Java 49, C 95, Python 73 lines
+Parsing/Shunting-yard algorithm	Parsing_Shunting-yard_algorithm	422420	candidate	Java 52, C 152, Python 94 lines
+Partial function application	Partial_function_application	418515	candidate	Java 112, C 57, Python 22 lines
+Particle fountain	Particle_fountain	417522	candidate	Java 148, C 0, Python 143 lines
+Partition function P	Partition_function_P	422423	excluded:trivial	largest Java/C solution has 35 code lines
+Pascal's triangle	Pascal_s_triangle	419074	candidate	Java 63, C 50, Python 98 lines
+Pascal's triangle/Puzzle	Pascal_s_triangle_Puzzle	422425	candidate	Java 99, C 96, Python 118 lines
+Passphrase generator	Passphrase_generator	422426	candidate	Java 43, C 0, Python 42 lines
+Password generator	Password_generator	421330	candidate	Java 54, C 106, Python 27 lines
+Pathological floating point problems	Pathological_floating_point_problems	417927	candidate	Java 82, C 69, Python 35 lines
+Peaceful chess queen armies	Peaceful_chess_queen_armies	422427	candidate	Java 83, C 73, Python 84 lines
+Peano curve	Peano_curve	421118	excluded:platform	category Fractals
+Pell numbers	Pell_numbers	422428	candidate	Java 131, C 0, Python 57 lines
+Pell's equation	Pell_s_equation	422429	candidate	Java 77, C 53, Python 18 lines
+Penholodigital squares	Penholodigital_squares	417529	excluded:trivial	largest Java/C solution has 37 code lines
+Penney's game	Penney_s_game	421257	excluded:interactive	category Games
+Penrose tiling	Penrose_tiling	417530	candidate	Java 115, C 0, Python 28 lines
+Penta-power prime seeds	Penta-power_prime_seeds	422430	candidate	Java 34, C 58, Python 9 lines
+Pentagram	Pentagram	422431	candidate	Java 50, C 41, Python 9 lines
+Pentomino tiling	Pentomino_tiling	417533	candidate	Java 115, C 0, Python 48 lines
+Percentage difference between images	Percentage_difference_between_images	422432	excluded:platform	category Image processing
+Percolation/Bond percolation	Percolation_Bond_percolation	414389	candidate	Java 91, C 80, Python 72 lines
+Percolation/Mean cluster density	Percolation_Mean_cluster_density	422434	candidate	Java 86, C 62, Python 51 lines
+Percolation/Mean run density	Percolation_Mean_run_density	422435	excluded:trivial	largest Java/C solution has 35 code lines
+Percolation/Site percolation	Percolation_Site_percolation	422436	candidate	Java 68, C 149, Python 61 lines
+Perfect numbers	Perfect_numbers	421189	excluded:trivial	largest Java/C solution has 34 code lines
+Perfect shuffle	Perfect_shuffle	419756	candidate	Java 26, C 85, Python 109 lines
+Periodic table	Periodic_table	419354	candidate	Java 46, C 171, Python 39 lines
+Peripheral drift illusion	Peripheral_drift_illusion	417537	excluded:platform	every reference uses a platform library
+Perlin noise	Perlin_noise	419355	candidate	Java 47, C 51, Python 48 lines
+Permutation test	Permutation_test	422438	excluded:trivial	largest Java/C solution has 28 code lines
+Permutations	Permutations	422439	candidate	Java 69, C 179, Python 160 lines
+Permutations by swapping	Permutations_by_swapping	417539	candidate	Java 59, C 53, Python 86 lines
+Permutations/Derangements	Permutations_Derangements	422441	candidate	Java 82, C 46, Python 34 lines
+Permutations/Rank of a permutation	Permutations_Rank_of_a_permutation	422442	candidate	Java 68, C 56, Python 177 lines
+Phrase reversals	Phrase_reversals	419932	candidate	Java 46, C 57, Python 74 lines
+Pi	Pi	422445	candidate	Java 41, C 54, Python 25 lines
+Pi to 1 million digits	Pi_to_1_million_digits	417543	excluded:trivial	largest Java/C solution has 33 code lines
+Pierpont primes	Pierpont_primes	422446	candidate	Java 58, C 107, Python 62 lines
+Pig the dice game/Player	Pig_the_dice_game_Player	422043	excluded:interactive	category Games
+Pinstripe/Display	Pinstripe_Display	414896	excluded:platform	every reference uses a platform library
+Pinstripe/Printer	Pinstripe_Printer	420870	excluded:no-reference	no Java, C or Python solution
+Piprimes	Piprimes	417547	excluded:trivial	largest Java/C solution has 26 code lines
+Pisano period	Pisano_period	422448	candidate	Java 241, C 0, Python 33 lines
+Plasma effect	Plasma_effect	417548	excluded:platform	every reference uses a platform library
+Play recorded sounds	Play_recorded_sounds	415980	excluded:platform	category Temporal media
+Playfair cipher	Playfair_cipher	420534	candidate	Java 277, C 198, Python 45 lines
+Plot coordinate pairs	Plot_coordinate_pairs	419357	candidate	Java 89, C 211, Python 30 lines
+Pointers and references	Pointers_and_references	422451	candidate	Java 8, C 53, Python 32 lines
+Poker hand analyser	Poker_hand_analyser	422452	excluded:interactive	category Games
+Polymorphic copy	Polymorphic_copy	418479	candidate	Java 22, C 168, Python 55 lines
+Polymorphism	Polymorphism	414408	excluded:trivial	category Basic language learning
+Polynomial long division	Polynomial_long_division	422453	candidate	Java 487, C 197, Python 26 lines
+Polynomial regression	Polynomial_regression	422716	candidate	Java 43, C 58, Python 16 lines
+Polyspiral	Polyspiral	419358	candidate	Java 49, C 33, Python 30 lines
+Power set	Power_set	422456	candidate	Java 60, C 27, Python 76 lines
+Pragmatic directives	Pragmatic_directives	421109	excluded:trivial	largest Java/C solution has 29 code lines
+Price fraction	Price_fraction	419947	excluded:trivial	largest Java/C solution has 33 code lines
+Prime conspiracy	Prime_conspiracy	422459	candidate	Java 38, C 100, Python 43 lines
+Prime decomposition	Prime_decomposition	419129	candidate	Java 89, C 370, Python 84 lines
+Prime numbers whose neighboring pairs are tetraprimes	Prime_numbers_whose_neighboring_pairs_are_tetraprimes	422461	candidate	Java 127, C 133, Python 149 lines
+Prime reciprocal sum	Prime_reciprocal_sum	422462	candidate	Java 53, C 50, Python 15 lines
+Prime triangle	Prime_triangle	422463	candidate	Java 70, C 152, Python 45 lines
+Primes - allocate descendants to their ancestors	Primes_-_allocate_descendants_to_their_ancestors	422466	candidate	Java 193, C 360, Python 36 lines
+Primes: n*2^m+1	Primes_n_2_m_1	422470	excluded:trivial	largest Java/C solution has 35 code lines
+Probabilistic choice	Probabilistic_choice	420425	candidate	Java 102, C 38, Python 58 lines
+Problem of Apollonius	Problem_of_Apollonius	419360	candidate	Java 85, C 88, Python 44 lines
+Program name	Program_name	420051	excluded:trivial	category Basic language learning
+Program termination	Program_termination	415100	excluded:trivial	category Basic language learning, Simple
+Proper divisors	Proper_divisors	419104	candidate	Java 28, C 87, Python 173 lines
+Pseudo-random numbers/Combined recursive generator MRG32k3a	Pseudo-random_numbers_Combined_recursive_generator_MRG32k3a	422475	candidate	Java 61, C 71, Python 37 lines
+Pseudo-random numbers/PCG32	Pseudo-random_numbers_PCG32	422477	candidate	Java 43, C 44, Python 64 lines
+Pseudo-random numbers/Splitmix64	Pseudo-random_numbers_Splitmix64	418675	candidate	Java 55, C 37, Python 29 lines
+Pseudo-random numbers/Xorshift star	Pseudo-random_numbers_Xorshift_star	422478	candidate	Java 40, C 42, Python 30 lines
+Punched cards	Punched_cards	417564	candidate	Java 104, C 135, Python 0 lines
+Pythagoras tree	Pythagoras_tree	422479	excluded:platform	category Fractals
+Pythagorean quadruples	Pythagorean_quadruples	422480	candidate	Java 34, C 55, Python 103 lines
+Pythagorean triples	Pythagorean_triples	422481	candidate	Java 78, C 125, Python 63 lines
+QR decomposition	QR_decomposition	422482	candidate	Java 302, C 169, Python 36 lines
+Quad-power prime seeds	Quad-power_prime_seeds	422483	candidate	Java 39, C 53, Python 14 lines
+Quarter square multiplication	Quarter_square_multiplication	422708	excluded:trivial	largest Java/C solution has 29 code lines
+Queue/Definition	Queue_Definition	420322	candidate	Java 33, C 140, Python 65 lines
+Queue/Usage	Queue_Usage	422487	excluded:trivial	largest Java/C solution has 24 code lines
+Quine–McCluskey algorithm	Quine_McCluskey_algorithm	422489	candidate	Java 235, C 0, Python 19 lines
+Quoting constructs	Quoting_constructs	417743	excluded:trivial	largest Java/C solution has 24 code lines
+RCRPG	RCRPG	421298	excluded:interactive	category Games
+RIPEMD-160	RIPEMD-160	422490	candidate	Java 103, C 14, Python 8 lines
+RSA code	RSA_code	421121	candidate	Java 62, C 26, Python 17 lines
+Ramanujan primes/twins	Ramanujan_primes_twins	422493	candidate	Java 92, C 0, Python 73 lines
+Ramanujan's constant	Ramanujan_s_constant	422494	candidate	Java 79, C 0, Python 8 lines
+Ramer-Douglas-Peucker line simplification	Ramer-Douglas-Peucker_line_simplification	422495	candidate	Java 82, C 65, Python 5 lines
+Random Latin squares	Random_Latin_squares	421329	candidate	Java 78, C 100, Python 80 lines
+Random number generator (device)	Random_number_generator_device	420953	candidate	Java 8, C 78, Python 3 lines
+Random number generator (included)	Random_number_generator_included	420391	excluded:trivial	largest Java/C solution has 12 code lines
+Random numbers	Random_numbers	420050	excluded:trivial	category Basic language learning
+Random sentence from book	Random_sentence_from_book	418102	candidate	Java 0, C 0, Python 55 lines
+Range consolidation	Range_consolidation	422496	candidate	Java 95, C 80, Python 91 lines
+Range expansion	Range_expansion	422497	candidate	Java 50, C 65, Python 109 lines
+Range extraction	Range_extraction	417579	excluded:trivial	largest Java/C solution has 31 code lines
+Ranking methods	Ranking_methods	422498	candidate	Java 65, C 89, Python 63 lines
+Rare numbers	Rare_numbers	422499	candidate	Java 251, C 116, Python 128 lines
+Rate counter	Rate_counter	420954	candidate	Java 45, C 62, Python 45 lines
+Rational calculator	Rational_calculator	422500	candidate	Java 0, C 231, Python 162 lines
+Ray-casting algorithm	Ray-casting_algorithm	422501	candidate	Java 42, C 115, Python 116 lines
+Read a configuration file	Read_a_configuration_file	422502	candidate	Java 96, C 118, Python 30 lines
+Read a file character by character/UTF8	Read_a_file_character_by_character_UTF8	421000	excluded:trivial	largest Java/C solution has 35 code lines
+Read a specific line from a file	Read_a_specific_line_from_a_file	417581	candidate	Java 42, C 137, Python 14 lines
+Read entire file	Read_entire_file	422503	candidate	Java 58, C 65, Python 7 lines
+Real constants and functions	Real_constants_and_functions	421344	excluded:trivial	category Basic language learning, Simple
+Record sound	Record_sound	416006	excluded:platform	category Temporal media
+Reduced row echelon form	Reduced_row_echelon_form	422505	candidate	Java 294, C 141, Python 32 lines
+Reflection/Get source	Reflection_Get_source	411098	excluded:trivial	largest Java/C solution has 21 code lines
+Reflection/List methods	Reflection_List_methods	422045	excluded:trivial	largest Java/C solution has 21 code lines
+Reflection/List properties	Reflection_List_properties	421119	excluded:trivial	largest Java/C solution has 18 code lines
+Regular expressions	Regular_expressions	419921	candidate	Java 31, C 90, Python 6 lines
+Remove duplicate elements	Remove_duplicate_elements	418539	candidate	Java 43, C 102, Python 85 lines
+Remove lines from a file	Remove_lines_from_a_file	422506	candidate	Java 48, C 49, Python 10 lines
+Rename a file	Rename_a_file	422507	excluded:platform	category File System Operations
+Rendezvous	Rendezvous	420126	excluded:platform	category Concurrency
+Repeat	Repeat	417980	excluded:trivial	largest Java/C solution has 24 code lines
+Repeat a string	Repeat_a_string	418530	candidate	Java 23, C 46, Python 7 lines
+Repunit primes	Repunit_primes	422508	excluded:trivial	largest Java/C solution has 22 code lines
+Resistor mesh	Resistor_mesh	422509	candidate	Java 94, C 55, Python 122 lines
+Respond to an unknown method call	Respond_to_an_unknown_method_call	408491	excluded:trivial	Python solution has 17 code lines
+Retrieve and search chat history	Retrieve_and_search_chat_history	413883	excluded:platform	category Networking and Web Interaction, Programming environment operations
+Reverse words in a string	Reverse_words_in_a_string	419103	candidate	Java 55, C 32, Python 16 lines
+Rhonda numbers	Rhonda_numbers	422510	candidate	Java 58, C 0, Python 47 lines
+Riordan numbers	Riordan_numbers	422511	excluded:trivial	largest Java/C solution has 24 code lines
+Rock-paper-scissors	Rock-paper-scissors	421158	excluded:interactive	category Games
+Roots of a function	Roots_of_a_function	422513	candidate	Java 34, C 68, Python 17 lines
+Roots of a quadratic function	Roots_of_a_quadratic_function	422514	candidate	Java 68, C 91, Python 63 lines
+Roots of unity	Roots_of_unity	420164	excluded:trivial	largest Java/C solution has 20 code lines
+Rosetta Code/Count examples	Rosetta_Code_Count_examples	421016	candidate	Java 67, C 0, Python 339 lines
+Rosetta Code/Find bare lang tags	Rosetta_Code_Find_bare_lang_tags	421108	candidate	Java 53, C 1, Python 232 lines
+Rosetta Code/Find unimplemented tasks	Rosetta_Code_Find_unimplemented_tasks	421038	excluded:platform	every reference uses a platform library
+Rosetta Code/Fix code tags	Rosetta_Code_Fix_code_tags	415225	candidate	Java 68, C 0, Python 175 lines
+Rosetta Code/Rank languages by number of users	Rosetta_Code_Rank_languages_by_number_of_users	417594	excluded:platform	category Networking and Web Interaction
+Rosetta Code/Rank languages by popularity	Rosetta_Code_Rank_languages_by_popularity	420560	excluded:platform	category Networking and Web Interaction
+Round-robin tournament schedule	Round-robin_tournament_schedule	422516	excluded:trivial	largest Java/C solution has 34 code lines
+Routh–Hurwitz stability criterion	Routh_Hurwitz_stability_criterion	422517	candidate	Java 0, C 0, Python 296 lines
+Run-length encoding	Run-length_encoding	419973	candidate	Java 84, C 132, Python 57 lines
+Runge-Kutta method	Runge-Kutta_method	418291	excluded:trivial	largest Java/C solution has 31 code lines
+Runtime evaluation	Runtime_evaluation	417599	candidate	Java 78, C 0, Python 10 lines
+Runtime evaluation/In an environment	Runtime_evaluation_In_an_environment	417600	candidate	Java 56, C 0, Python 12 lines
+Ruth-Aaron numbers	Ruth-Aaron_numbers	422518	candidate	Java 96, C 0, Python 77 lines
+S-expressions	S-expressions	422519	candidate	Java 277, C 223, Python 273 lines
+SEDOLs	SEDOLs	420388	candidate	Java 27, C 43, Python 123 lines
+SHA-1	SHA-1	420359	candidate	Java 56, C 14, Python 5 lines
+SHA-256	SHA-256	421304	candidate	Java 80, C 12, Python 4 lines
+SHA-256 Merkle tree	SHA-256_Merkle_tree	422520	candidate	Java 55, C 70, Python 34 lines
+SOAP	SOAP	413897	excluded:platform	category Networking and Web Interaction
+SQL-based authentication	SQL-based_authentication	420335	candidate	Java 115, C 145, Python 67 lines
+Safe addition	Safe_addition	422521	candidate	Java 17, C 133, Python 5 lines
+Sailors, coconuts and a monkey problem	Sailors_coconuts_and_a_monkey_problem	422524	excluded:trivial	largest Java/C solution has 38 code lines
+Same fringe	Same_fringe	422525	candidate	Java 108, C 98, Python 29 lines
+Schieber-Vishkin algorithm	Schieber-Vishkin_algorithm	417604	candidate	Java 248, C 0, Python 163 lines
+Scope modifiers	Scope_modifiers	413220	excluded:trivial	category Basic language learning
+Scope/Function names and labels	Scope_Function_names_and_labels	413328	excluded:trivial	category Basic language learning
+Sealed classes and methods	Sealed_classes_and_methods	417605	candidate	Java 54, C 28, Python 10 lines
+Search a list of records	Search_a_list_of_records	418260	candidate	Java 110, C 88, Python 20 lines
+Search in paragraph's text	Search_in_paragraph_s_text	422526	candidate	Java 21, C 85, Python 9 lines
+Secure temporary file	Secure_temporary_file	414458	excluded:platform	category Programming environment operations
+Selectively replace multiple instances of a character within a string	Selectively_replace_multiple_instances_of_a_character_within_a_string	421031	excluded:trivial	category Simple
+Self numbers	Self_numbers	422528	candidate	Java 45, C 131, Python 35 lines
+Semiprime	Semiprime	422531	candidate	Java 51, C 17, Python 12 lines
+Semordnilap	Semordnilap	422532	candidate	Java 18, C 55, Python 135 lines
+Send an unknown method call	Send_an_unknown_method_call	416869	excluded:trivial	largest Java/C solution has 16 code lines
+Send email	Send_email	416030	excluded:platform	category Networking and Web Interaction
+Sequence of primes by trial division	Sequence_of_primes_by_trial_division	416351	excluded:trivial	largest Java/C solution has 26 code lines
+Sequence of primorial primes	Sequence_of_primorial_primes	422534	candidate	Java 41, C 28, Python 13 lines
+Sequence: nth number with exactly n divisors	Sequence_nth_number_with_exactly_n_divisors	422535	candidate	Java 80, C 99, Python 66 lines
+Sequence: smallest number greater than previous term with exactly n divisors	Sequence_smallest_number_greater_than_previous_term_with_exactly_n_divisors	422536	excluded:trivial	largest Java/C solution has 26 code lines
+Sequence: smallest number with exactly n divisors	Sequence_smallest_number_with_exactly_n_divisors	422537	excluded:trivial	largest Java/C solution has 29 code lines
+Set	Set	422538	candidate	Java 52, C 36, Python 49 lines
+Set consolidation	Set_consolidation	422539	candidate	Java 55, C 113, Python 105 lines
+Set of real numbers	Set_of_real_numbers	422540	candidate	Java 99, C 144, Python 38 lines
+Set puzzle	Set_puzzle	422541	candidate	Java 107, C 81, Python 59 lines
+Set right-adjacent bits	Set_right-adjacent_bits	422542	excluded:trivial	largest Java/C solution has 27 code lines
+Set, the card game	Set_the_card_game	420982	candidate	Java 80, C 0, Python 54 lines
+Seven-sided dice from five-sided dice	Seven-sided_dice_from_five-sided_dice	422543	excluded:trivial	largest Java/C solution has 21 code lines
+Sexy primes	Sexy_primes	422544	candidate	Java 68, C 152, Python 71 lines
+Shell one-liner	Shell_one-liner	421147	excluded:platform	category Programming environment operations
+Shoelace formula for polygonal area	Shoelace_formula_for_polygonal_area	422545	excluded:trivial	largest Java/C solution has 34 code lines
+Short-circuit evaluation	Short-circuit_evaluation	419232	excluded:trivial	largest Java/C solution has 26 code lines
+Shortest common supersequence	Shortest_common_supersequence	422546	candidate	Java 24, C 45, Python 20 lines
+Show the epoch	Show_the_epoch	422547	excluded:trivial	largest Java/C solution has 37 code lines
+Sierpinski arrowhead curve	Sierpinski_arrowhead_curve	421102	excluded:platform	category Fractals
+Sierpinski carpet	Sierpinski_carpet	419226	excluded:platform	category Fractals
+Sierpinski pentagon	Sierpinski_pentagon	422549	candidate	Java 89, C 41, Python 60 lines
+Sierpinski square curve	Sierpinski_square_curve	416227	excluded:platform	category Fractals
+Sierpinski triangle/Graphical	Sierpinski_triangle_Graphical	422551	candidate	Java 103, C 97, Python 85 lines
+Sieve of Pritchard	Sieve_of_Pritchard	418679	excluded:trivial	category Simple
+Simple database	Simple_database	420397	candidate	Java 111, C 193, Python 90 lines
+Simple turtle graphics	Simple_turtle_graphics	417625	excluded:platform	every reference uses a platform library
+Simple windowed application	Simple_windowed_application	419664	excluded:platform	category GUI
+Simulate input/Keyboard	Simulate_input_Keyboard	385214	excluded:platform	category GUI
+Simulate input/Mouse	Simulate_input_Mouse	409924	excluded:platform	category GUI
+Sine wave	Sine_wave	414730	excluded:trivial	largest Java/C solution has 38 code lines
+Singleton	Singleton	422554	candidate	Java 65, C 33, Python 51 lines
+Singly-linked list/Element definition	Singly-linked_list_Element_definition	418470	excluded:trivial	largest Java/C solution has 18 code lines
+Singly-linked list/Element insertion	Singly-linked_list_Element_insertion	422555	excluded:trivial	largest Java/C solution has 16 code lines
+Singly-linked list/Traversal	Singly-linked_list_Traversal	422556	excluded:trivial	largest Java/C solution has 6 code lines
+Singular value decomposition	Singular_value_decomposition	422557	excluded:trivial	largest Java/C solution has 37 code lines
+Sisyphus sequence	Sisyphus_sequence	422558	candidate	Java 129, C 0, Python 72 lines
+Sleep	Sleep	421238	excluded:trivial	category Basic language learning
+Smallest number k such that k+2^m is composite for all m less than k	Smallest_number_k_such_that_k_2_m_is_composite_for_all_m_less_than_k	422559	excluded:trivial	largest Java/C solution has 24 code lines
+Smarandache prime-digital sequence	Smarandache_prime-digital_sequence	422560	candidate	Java 71, C 67, Python 53 lines
+Smarandache-Wellin primes	Smarandache-Wellin_primes	422561	candidate	Java 68, C 90, Python 31 lines
+Smith–Waterman algorithm	Smith_Waterman_algorithm	422562	candidate	Java 0, C 0, Python 40 lines
+Snake	Snake	416243	excluded:platform	every reference uses a platform library
+Sockets	Sockets	421246	excluded:platform	category Networking and Web Interaction
+Sokoban	Sokoban	414477	excluded:interactive	category Games
+Soloway's recurring rainfall	Soloway_s_recurring_rainfall	422563	excluded:trivial	largest Java/C solution has 35 code lines
+Solve a Hidato puzzle	Solve_a_Hidato_puzzle	422564	candidate	Java 88, C 136, Python 60 lines
+Solve a Holy Knight's tour	Solve_a_Holy_Knight_s_tour	417634	candidate	Java 86, C 0, Python 45 lines
+Solve a Hopido puzzle	Solve_a_Hopido_puzzle	422565	candidate	Java 89, C 0, Python 51 lines
+Solve a Numbrix puzzle	Solve_a_Numbrix_puzzle	422566	candidate	Java 72, C 0, Python 221 lines
+Solve a Rubik's cube	Solve_a_Rubik_s_cube	417637	candidate	Java 0, C 0, Python 196 lines
+Solve the no connection puzzle	Solve_the_no_connection_puzzle	422567	candidate	Java 37, C 55, Python 38 lines
+Sorensen–Dice coefficient	Sorensen_Dice_coefficient	422568	candidate	Java 57, C 131, Python 22 lines
+Sort a list of object identifiers	Sort_a_list_of_object_identifiers	416038	candidate	Java 27, C 104, Python 10 lines
+Sort an array of composite structures	Sort_an_array_of_composite_structures	422569	candidate	Java 36, C 89, Python 7 lines
+Sort an integer array	Sort_an_integer_array	418114	excluded:trivial	largest Java/C solution has 18 code lines
+Sort an outline at every level	Sort_an_outline_at_every_level	422570	candidate	Java 175, C 0, Python 352 lines
+Sort disjoint sublist	Sort_disjoint_sublist	422571	candidate	Java 48, C 27, Python 65 lines
+Sort numbers lexicographically	Sort_numbers_lexicographically	421285	candidate	Java 23, C 48, Python 2 lines
+Sort stability	Sort_stability	422572	excluded:trivial	largest Java/C solution has 38 code lines
+Sort using a custom comparator	Sort_using_a_custom_comparator	422574	candidate	Java 43, C 18, Python 8 lines
+Sorting algorithms/Bead sort	Sorting_algorithms_Bead_sort	422575	candidate	Java 76, C 38, Python 12 lines
+Sorting algorithms/Bogosort	Sorting_algorithms_Bogosort	420143	candidate	Java 71, C 32, Python 32 lines
+Sorting algorithms/Circle sort	Sorting_algorithms_Circle_sort	414492	excluded:trivial	largest Java/C solution has 39 code lines
+Sorting algorithms/Cocktail sort	Sorting_algorithms_Cocktail_sort	421171	candidate	Java 29, C 96, Python 33 lines
+Sorting algorithms/Cocktail sort with shifting bounds	Sorting_algorithms_Cocktail_sort_with_shifting_bounds	422576	candidate	Java 43, C 57, Python 28 lines
+Sorting algorithms/Comb sort	Sorting_algorithms_Comb_sort	417783	excluded:trivial	largest Java/C solution has 23 code lines
+Sorting algorithms/Counting sort	Sorting_algorithms_Counting_sort	417784	excluded:trivial	largest Java/C solution has 38 code lines
+Sorting algorithms/Cycle sort	Sorting_algorithms_Cycle_sort	422577	candidate	Java 48, C 83, Python 40 lines
+Sorting algorithms/Gnome sort	Sorting_algorithms_Gnome_sort	419182	excluded:trivial	largest Java/C solution has 15 code lines
+Sorting algorithms/Merge sort	Sorting_algorithms_Merge_sort	420281	candidate	Java 49, C 91, Python 35 lines
+Sorting algorithms/Pancake sort	Sorting_algorithms_Pancake_sort	422578	candidate	Java 113, C 59, Python 28 lines
+Sorting algorithms/Patience sort	Sorting_algorithms_Patience_sort	422579	candidate	Java 34, C 51, Python 23 lines
+Sorting algorithms/Permutation sort	Sorting_algorithms_Permutation_sort	422580	candidate	Java 51, C 38, Python 16 lines
+Sorting algorithms/Quicksort	Sorting_algorithms_Quicksort	420513	candidate	Java 37, C 55, Python 84 lines
+Sorting algorithms/Radix sort	Sorting_algorithms_Radix_sort	422581	candidate	Java 118, C 182, Python 119 lines
+Sorting algorithms/Selection sort	Sorting_algorithms_Selection_sort	422582	excluded:trivial	largest Java/C solution has 25 code lines
+Sorting algorithms/Shell sort	Sorting_algorithms_Shell_sort	414506	excluded:trivial	largest Java/C solution has 24 code lines
+Sorting algorithms/Sleep sort	Sorting_algorithms_Sleep_sort	420500	excluded:trivial	largest Java/C solution has 29 code lines
+Sorting algorithms/Stooge sort	Sorting_algorithms_Stooge_sort	422583	excluded:trivial	largest Java/C solution has 24 code lines
+Sorting algorithms/Strand sort	Sorting_algorithms_Strand_sort	422584	candidate	Java 42, C 64, Python 25 lines
+Sparkline in unicode	Sparkline_in_unicode	422587	candidate	Java 40, C 42, Python 161 lines
+Special characters	Special_characters	419946	excluded:trivial	category Basic language learning
+Special variables	Special_variables	419218	excluded:trivial	category Basic language learning
+Specific characters	Specific_characters	417641	candidate	Java 40, C 0, Python 72 lines
+Speech synthesis	Speech_synthesis	414887	excluded:platform	category Temporal media
+Spelling of ordinal numbers	Spelling_of_ordinal_numbers	417642	candidate	Java 104, C 110, Python 76 lines
+Sphenic numbers	Sphenic_numbers	422589	candidate	Java 105, C 125, Python 27 lines
+Spinning rod animation/Text	Spinning_rod_animation_Text	420991	excluded:trivial	largest Java/C solution has 28 code lines
+Spiral matrix	Spiral_matrix	419099	candidate	Java 40, C 43, Python 132 lines
+Square form factorization	Square_form_factorization	422591	candidate	Java 85, C 217, Python 86 lines
+Square-free integers	Square-free_integers	422592	candidate	Java 62, C 80, Python 16 lines
+Stable marriage problem	Stable_marriage_problem	422593	candidate	Java 172, C 118, Python 94 lines
+Stack traces	Stack_traces	419371	excluded:platform	category Programming environment operations
+Stair-climbing puzzle	Stair-climbing_puzzle	417647	excluded:trivial	largest Java/C solution has 17 code lines
+Start from a main routine	Start_from_a_main_routine	419902	excluded:trivial	category Basic language learning
+State name puzzle	State_name_puzzle	422594	candidate	Java 47, C 89, Python 22 lines
+Statistics/Basic	Statistics_Basic	420351	candidate	Java 43, C 84, Python 36 lines
+Statistics/Normal distribution	Statistics_Normal_distribution	422595	candidate	Java 62, C 105, Python 11 lines
+Steffensen's method	Steffensen_s_method	422596	candidate	Java 60, C 61, Python 46 lines
+Stem-and-leaf plot	Stem-and-leaf_plot	422597	candidate	Java 134, C 47, Python 79 lines
+Stirling numbers of the first kind	Stirling_numbers_of_the_first_kind	422599	candidate	Java 52, C 56, Python 34 lines
+Stirling numbers of the second kind	Stirling_numbers_of_the_second_kind	422600	candidate	Java 55, C 56, Python 36 lines
+Straddling checkerboard	Straddling_checkerboard	421117	candidate	Java 42, C 261, Python 18 lines
+Strassen's algorithm	Strassen_s_algorithm	422602	candidate	Java 235, C 0, Python 180 lines
+Stream merge	Stream_merge	422603	candidate	Java 88, C 36, Python 5 lines
+String append	String_append	420026	excluded:trivial	category Basic language learning, Simple
+String case	String_case	420343	excluded:trivial	largest Java/C solution has 32 code lines
+String comparison	String_comparison	420104	excluded:trivial	category Basic language learning, Simple
+String concatenation	String_concatenation	421239	excluded:trivial	category Basic language learning, Simple
+String interpolation (included)	String_interpolation_included	416065	excluded:trivial	category Basic language learning, Simple
+String length	String_length	421240	excluded:trivial	category Basic language learning
+String matching	String_matching	418164	excluded:trivial	category Simple
+String prepend	String_prepend	420048	excluded:trivial	category Basic language learning, Simple
+Strip block comments	Strip_block_comments	422604	candidate	Java 45, C 46, Python 59 lines
+Strip comments from a string	Strip_comments_from_a_string	416071	excluded:trivial	category Basic language learning
+Strip control codes and extended characters from a string	Strip_control_codes_and_extended_characters_from_a_string	419909	candidate	Java 12, C 141, Python 3 lines
+Strip whitespace from a string/Top and tail	Strip_whitespace_from_a_string_Top_and_tail	416073	candidate	Java 67, C 51, Python 10 lines
+Strong and weak primes	Strong_and_weak_primes	422605	candidate	Java 95, C 108, Python 34 lines
+Sub-unit squares	Sub-unit_squares	422606	candidate	Java 42, C 0, Python 19 lines
+Substitution cipher	Substitution_cipher	421167	candidate	Java 29, C 47, Python 22 lines
+Substring	Substring	418506	excluded:trivial	category Basic language learning, Simple
+Substring/Top and tail	Substring_Top_and_tail	418259	excluded:trivial	largest Java/C solution has 26 code lines
+Subtractive generator	Subtractive_generator	422610	candidate	Java 43, C 34, Python 52 lines
+Successive prime differences	Successive_prime_differences	422611	candidate	Java 64, C 144, Python 31 lines
+Sudoku	Sudoku	417827	excluded:interactive	category Games
+Suffixation of decimal numbers	Suffixation_of_decimal_numbers	422612	candidate	Java 112, C 0, Python 34 lines
+Sum and product puzzle	Sum_and_product_puzzle	422613	candidate	Java 124, C 228, Python 18 lines
+Sum multiples of 3 and 5	Sum_multiples_of_3_and_5	421052	candidate	Java 45, C 64, Python 82 lines
+Sum of elements below main diagonal of matrix	Sum_of_elements_below_main_diagonal_of_matrix	422615	candidate	Java 14, C 47, Python 51 lines
+Sum to 100	Sum_to_100	422617	candidate	Java 147, C 194, Python 57 lines
+Summarize primes	Summarize_primes	422618	candidate	Java 46, C 45, Python 59 lines
+Super-Poulet numbers	Super-Poulet_numbers	422619	candidate	Java 81, C 0, Python 7 lines
+Superellipse	Superellipse	419377	candidate	Java 101, C 18, Python 20 lines
+Superpermutation minimisation	Superpermutation_minimisation	421310	candidate	Java 41, C 48, Python 164 lines
+Sutherland-Hodgman polygon clipping	Sutherland-Hodgman_polygon_clipping	422621	excluded:platform	category Graphics algorithms
+Sylvester's sequence	Sylvester_s_sequence	422622	candidate	Java 46, C 0, Python 70 lines
+Symmetric difference	Symmetric_difference	419871	candidate	Java 36, C 167, Python 29 lines
+Sync subtitles	Sync_subtitles	422623	excluded:trivial	largest Java/C solution has 39 code lines
+Synchronous concurrency	Synchronous_concurrency	422624	excluded:platform	category Concurrency
+Syntax highlighting using Mediawiki formatting	Syntax_highlighting_using_Mediawiki_formatting	418124	excluded:no-reference	no Java, C or Python solution
+Table creation/Postal addresses	Table_creation_Postal_addresses	421247	candidate	Java 49, C 29, Python 11 lines
+Tarjan	Tarjan	422625	candidate	Java 73, C 151, Python 114 lines
+Taxicab numbers	Taxicab_numbers	416082	candidate	Java 58, C 70, Python 60 lines
+Teacup rim text	Teacup_rim_text	417675	candidate	Java 56, C 101, Python 181 lines
+Terminal control/Clear the screen	Terminal_control_Clear_the_screen	414173	excluded:platform	category Terminal control
+Terminal control/Coloured text	Terminal_control_Coloured_text	417718	excluded:platform	category Terminal control
+Terminal control/Cursor movement	Terminal_control_Cursor_movement	416084	excluded:platform	category Terminal control
+Terminal control/Cursor positioning	Terminal_control_Cursor_positioning	420338	excluded:platform	category Terminal control
+Terminal control/Dimensions	Terminal_control_Dimensions	418239	excluded:platform	category Terminal control
+Terminal control/Display an extended character	Terminal_control_Display_an_extended_character	415091	excluded:platform	category Terminal control
+Terminal control/Hiding the cursor	Terminal_control_Hiding_the_cursor	420915	excluded:platform	category Terminal control
+Terminal control/Inverse video	Terminal_control_Inverse_video	415093	excluded:platform	category Terminal control
+Terminal control/Positional read	Terminal_control_Positional_read	415094	excluded:platform	category Terminal control
+Terminal control/Preserve screen	Terminal_control_Preserve_screen	421104	excluded:platform	category Terminal control
+Terminal control/Ringing the terminal bell	Terminal_control_Ringing_the_terminal_bell	415095	excluded:platform	category Terminal control
+Terminal control/Unicode output	Terminal_control_Unicode_output	421036	excluded:platform	category Terminal control
+Ternary logic	Ternary_logic	421027	candidate	Java 63, C 126, Python 110 lines
+Test a function	Test_a_function	422628	candidate	Java 51, C 7, Python 37 lines
+Test integerness	Test_integerness	422629	candidate	Java 84, C 49, Python 24 lines
+Text processing/1	Text_processing_1	422630	candidate	Java 75, C 78, Python 46 lines
+Text processing/2	Text_processing_2	420567	candidate	Java 40, C 73, Python 65 lines
+Text processing/Max licenses in use	Text_processing_Max_licenses_in_use	422631	candidate	Java 29, C 87, Python 9 lines
+Textonyms	Textonyms	422632	candidate	Java 135, C 159, Python 53 lines
+The Name Game	The_Name_Game	421244	excluded:trivial	largest Java/C solution has 33 code lines
+The sieve of Sundaram	The_sieve_of_Sundaram	422633	excluded:trivial	largest Java/C solution has 34 code lines
+Thiele's interpolation formula	Thiele_s_interpolation_formula	422634	candidate	Java 44, C 54, Python 29 lines
+Tic-tac-toe	Tic-tac-toe	422717	excluded:interactive	category Games
+Time a function	Time_a_function	420086	excluded:platform	category Programming environment operations
+Tonelli-Shanks algorithm	Tonelli-Shanks_algorithm	422635	candidate	Java 99, C 176, Python 40 lines
+Top rank per group	Top_rank_per_group	422636	candidate	Java 41, C 48, Python 55 lines
+Topic variable	Topic_variable	417686	excluded:trivial	category Basic language learning
+Topological sort	Topological_sort	422637	candidate	Java 66, C 107, Python 55 lines
+Topswops	Topswops	422639	candidate	Java 41, C 126, Python 42 lines
+Total circles area	Total_circles_area	422640	candidate	Java 192, C 170, Python 326 lines
+Trabb Pardo–Knuth algorithm	Trabb_Pardo_Knuth_algorithm	422642	excluded:trivial	largest Java/C solution has 34 code lines
+Transliterate English text using the Greek alphabet	Transliterate_English_text_using_the_Greek_alphabet	421351	excluded:trivial	category Simple
+Tree datastructures	Tree_datastructures	422643	candidate	Java 44, C 0, Python 36 lines
+Tree from nesting levels	Tree_from_nesting_levels	422644	excluded:trivial	largest Java/C solution has 37 code lines
+Triangular numbers	Triangular_numbers	422646	candidate	Java 50, C 36, Python 11 lines
+Trigonometric functions	Trigonometric_functions	422647	excluded:trivial	largest Java/C solution has 25 code lines
+Tropical algebra overloading	Tropical_algebra_overloading	417694	candidate	Java 79, C 0, Python 42 lines
+Truncatable primes	Truncatable_primes	422648	candidate	Java 62, C 92, Python 27 lines
+Truncate a file	Truncate_a_file	422649	excluded:platform	category File System Operations
+Truth table	Truth_table	422650	candidate	Java 103, C 173, Python 13 lines
+Tupper's self-referential formula	Tupper_s_self-referential_formula	422651	candidate	Java 45, C 0, Python 17 lines
+Twelve statements	Twelve_statements	422652	candidate	Java 99, C 0, Python 34 lines
+Twin primes	Twin_primes	422653	candidate	Java 57, C 49, Python 28 lines
+Twin primes whose sum is square number	Twin_primes_whose_sum_is_square_number	419003	excluded:trivial	largest Java/C solution has 25 code lines
+Two bullet roulette	Two_bullet_roulette	422714	candidate	Java 130, C 103, Python 80 lines
+Two's complement	Two_s_complement	419731	excluded:trivial	category Basic language learning, Simple
+UPC	UPC	418294	candidate	Java 126, C 259, Python 130 lines
+URL decoding	URL_decoding	420146	excluded:trivial	largest Java/C solution has 32 code lines
+URL encoding	URL_encoding	419986	excluded:trivial	largest Java/C solution has 28 code lines
+URL parser	URL_parser	421124	candidate	Java 44, C 0, Python 12 lines
+UTF-8 encode and decode	UTF-8_encode_and_decode	418551	candidate	Java 25, C 101, Python 11 lines
+Ukkonen’s suffix tree construction	Ukkonen_s_suffix_tree_construction	417700	candidate	Java 161, C 0, Python 0 lines
+Ulam spiral (for primes)	Ulam_spiral_for_primes	422707	candidate	Java 170, C 94, Python 29 lines
+Ultra useful primes	Ultra_useful_primes	417701	excluded:trivial	largest Java/C solution has 20 code lines
+Unbias a random generator	Unbias_a_random_generator	422655	excluded:trivial	largest Java/C solution has 28 code lines
+Undefined values	Undefined_values	418211	excluded:trivial	largest Java/C solution has 13 code lines
+Undulating numbers	Undulating_numbers	422656	candidate	Java 177, C 0, Python 65 lines
+Unicode strings	Unicode_strings	422658	excluded:trivial	largest Java/C solution has 27 code lines
+Unicode variable names	Unicode_variable_names	413955	excluded:trivial	largest Java/C solution has 8 code lines
+Universal Lambda Machine	Universal_Lambda_Machine	422694	candidate	Java 257, C 36, Python 45 lines
+Unix/ls	Unix_ls	417707	candidate	Java 91, C 54, Python 16 lines
+Unprimeable numbers	Unprimeable_numbers	422660	candidate	Java 86, C 128, Python 42 lines
+Untouchable numbers	Untouchable_numbers	422661	candidate	Java 102, C 68, Python 62 lines
+Update a configuration file	Update_a_configuration_file	422662	candidate	Java 111, C 61, Python 196 lines
+Upside-down numbers	Upside-down_numbers	422663	excluded:trivial	largest Java/C solution has 37 code lines
+Use another language to call a function	Use_another_language_to_call_a_function	416101	excluded:platform	category Programming environment operations
+User input/Graphical	User_input_Graphical	416920	excluded:platform	category GUI
+User input/Text	User_input_Text	419450	excluded:trivial	category Basic language learning, Simple
+Validate International Securities Identification Number	Validate_International_Securities_Identification_Number	420548	candidate	Java 41, C 38, Python 30 lines
+Vampire number	Vampire_number	414568	candidate	Java 100, C 67, Python 87 lines
+Variable declaration reset	Variable_declaration_reset	417716	excluded:trivial	largest Java/C solution has 23 code lines
+Variable size/Get	Variable_size_Get	414570	excluded:trivial	largest Java/C solution has 11 code lines
+Variable size/Set	Variable_size_Set	421805	excluded:trivial	largest Java/C solution has 12 code lines
+Variable-length quantity	Variable-length_quantity	418319	candidate	Java 56, C 41, Python 42 lines
+Variables	Variables	419671	excluded:trivial	category Basic language learning, Simple
+Variadic fixed-point combinator	Variadic_fixed-point_combinator	422665	excluded:trivial	largest Java/C solution has 28 code lines
+Variadic function	Variadic_function	418131	excluded:trivial	category Basic language learning
+Verhoeff algorithm	Verhoeff_algorithm	418276	candidate	Java 71, C 60, Python 53 lines
+Verify distribution uniformity/Chi-squared test	Verify_distribution_uniformity_Chi-squared_test	414573	candidate	Java 31, C 106, Python 60 lines
+Verify distribution uniformity/Naive	Verify_distribution_uniformity_Naive	420996	candidate	Java 22, C 40, Python 15 lines
+Video display modes	Video_display_modes	415096	candidate	Java 51, C 0, Python 8 lines
+Vigenère cipher	Vigen_re_cipher	420379	candidate	Java 78, C 96, Python 30 lines
+Vigenère cipher/Cryptanalysis	Vigen_re_cipher_Cryptanalysis	421300	candidate	Java 89, C 89, Python 85 lines
+Visitor pattern	Visitor_pattern	422667	candidate	Java 95, C 0, Python 61 lines
+Visualize a tree	Visualize_a_tree	422668	candidate	Java 65, C 33, Python 496 lines
+Vogel's approximation method	Vogel_s_approximation_method	422669	candidate	Java 78, C 122, Python 287 lines
+Voronoi diagram	Voronoi_diagram	422670	candidate	Java 64, C 102, Python 50 lines
+Wagstaff primes	Wagstaff_primes	417725	excluded:trivial	largest Java/C solution has 35 code lines
+Walk a directory/Non-recursively	Walk_a_directory_Non-recursively	422671	excluded:platform	category File System Operations
+Walk a directory/Recursively	Walk_a_directory_Recursively	422672	excluded:platform	category File System Operations
+Walsh matrix	Walsh_matrix	422673	candidate	Java 58, C 0, Python 34 lines
+War card game	War_card_game	417726	excluded:interactive	category Games
+Wasteful, equidigital and frugal numbers	Wasteful_equidigital_and_frugal_numbers	422674	candidate	Java 111, C 0, Python 214 lines
+Wavelet Matrix	Wavelet_Matrix	422676	candidate	Java 256, C 0, Python 158 lines
+Web scraping	Web_scraping	420204	excluded:platform	category Networking and Web Interaction
+Weiler-Atherton polygon clipping	Weiler-Atherton_polygon_clipping	419715	candidate	Java 462, C 0, Python 0 lines
+Weird numbers	Weird_numbers	417731	candidate	Java 61, C 97, Python 244 lines
+Wieferich primes	Wieferich_primes	422678	candidate	Java 51, C 57, Python 32 lines
+Wilson primes of order n	Wilson_primes_of_order_n	422679	candidate	Java 47, C 63, Python 26 lines
+Window creation	Window_creation	404836	excluded:platform	category GUI
+Window creation/X11	Window_creation_X11	416112	excluded:platform	category GUI
+Window management	Window_management	420221	excluded:platform	category GUI
+Wireworld	Wireworld	422680	excluded:interactive	category Games
+Wolstenholme numbers	Wolstenholme_numbers	422681	candidate	Java 60, C 65, Python 22 lines
+Word frequency	Word_frequency	420324	candidate	Java 82, C 86, Python 75 lines
+Word ladder	Word_ladder	422682	candidate	Java 150, C 0, Python 28 lines
+Word search	Word_search	422683	candidate	Java 140, C 0, Python 119 lines
+Word wheel	Word_wheel	422684	candidate	Java 68, C 43, Python 78 lines
+Word wrap	Word_wrap	420154	candidate	Java 40, C 188, Python 37 lines
+Wordiff	Wordiff	416120	excluded:interactive	category Games
+Wordle comparison	Wordle_comparison	418298	candidate	Java 37, C 53, Python 147 lines
+World Cup group stage	World_Cup_group_stage	422685	candidate	Java 38, C 83, Python 12 lines
+Worthwhile task shaving	Worthwhile_task_shaving	417740	candidate	Java 50, C 0, Python 71 lines
+Write entire file	Write_entire_file	418214	candidate	Java 19, C 151, Python 5 lines
+Write float arrays to a text file	Write_float_arrays_to_a_text_file	417741	excluded:trivial	largest Java/C solution has 29 code lines
+Write language name in 3D ASCII	Write_language_name_in_3D_ASCII	417742	candidate	Java 78, C 3, Python 89 lines
+Write to Windows event log	Write_to_Windows_event_log	415326	excluded:trivial	largest Java/C solution has 27 code lines
+XML/DOM serialization	XML_DOM_serialization	418008	candidate	Java 87, C 62, Python 13 lines
+XML/Input	XML_Input	419596	candidate	Java 46, C 94, Python 13 lines
+XML/Output	XML_Output	416130	candidate	Java 83, C 86, Python 18 lines
+XML/XPath	XML_XPath	419598	candidate	Java 58, C 44, Python 35 lines
+Xiaolin Wu's line algorithm	Xiaolin_Wu_s_line_algorithm	422686	excluded:platform	category Graphics algorithms, Raster graphics operations
+Y combinator	Y_combinator	422687	candidate	Java 193, C 58, Python 9 lines
+Yahoo! search interface	Yahoo_search_interface	416133	excluded:platform	category Networking and Web Interaction, Programming environment operations
+Yellowstone sequence	Yellowstone_sequence	419888	candidate	Java 49, C 211, Python 118 lines
+Zebra puzzle	Zebra_puzzle	418132	candidate	Java 367, C 348, Python 358 lines
+Zeckendorf arithmetic	Zeckendorf_arithmetic	422718	candidate	Java 167, C 165, Python 121 lines
+Zhang-Suen thinning algorithm	Zhang-Suen_thinning_algorithm	418215	candidate	Java 95, C 117, Python 107 lines
+Zig-zag matrix	Zig-zag_matrix	422688	excluded:trivial	largest Java/C solution has 31 code lines
+Zumkeller numbers	Zumkeller_numbers	419958	candidate	Java 97, C 0, Python 238 lines
