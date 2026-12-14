@@ -9,6 +9,8 @@
 # ("-spec"), so that the units can use each other in any order, then they are compiled.
 # Tries the same libraries as pclu_run.sh, in the same order.
 # Exits 125 (after printing the compiler output) if the program does not compile.
+# If CLU_RUN_SECONDS names a file, the seconds the program ran (compiling not included) are
+# written to it.
 set -u
 R=$(cd "$(dirname "$0")/.." && pwd)
 o=$1; case=$(realpath "$2"); shift 2
@@ -33,4 +35,11 @@ for flags in "" "-merge ~CLU/lib/misc" "-merge ~CLU/lib/misc -merge ~CLU/lib/use
   [ -x "$w/prog" ] && break
 done
 [ -x "$w/prog" ] || { cat "$w/compile.log" >&2; exit 125; }
+if [ -n "${CLU_RUN_SECONDS:-}" ]; then
+  t0=$(date +%s.%N)
+  "$w/prog" "$@"; rc=$?
+  t1=$(date +%s.%N)
+  echo "$t0 $t1" | awk '{ printf "%.3f\n", $2 - $1 }' > "$CLU_RUN_SECONDS"
+  exit $rc
+fi
 "$w/prog" "$@"

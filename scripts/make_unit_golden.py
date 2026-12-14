@@ -15,7 +15,8 @@ the program compiled and both runs agree byte for byte:
                               with the libraries of libs.txt in lib/
   <goldendir>/<name>/main/stdout.txt, stderr.txt, case.json
                               (case.json: exit status and the seconds the
-                              faster run took, compiling included)
+                              faster run of the program took, compiling
+                              not included)
   <goldendir>/index.tsv, excluded.tsv
 """
 import concurrent.futures as cf, json, os, shlex, shutil, subprocess, sys, tempfile, time
@@ -36,15 +37,22 @@ def arguments(case):
 
 def run_units(case, command, timeout):
     """Run command (a list) with the arguments and the standard input of the case, in an
-    empty directory. Returns (exit status or "timeout", stdout, stderr, seconds)."""
+    empty directory. Returns (exit status or "timeout", stdout, stderr, seconds). The
+    seconds are those of the program alone if the command (scripts/pclu_run_units.sh)
+    reports them, else those of the whole command."""
     stdin = os.path.join(case, "stdin.txt")
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="clu-units-") as w:
+        seconds = os.path.join(w, ".seconds")
+        env = {**os.environ, "CLU_RUN_SECONDS": seconds}
         try:
             with open(stdin if os.path.isfile(stdin) else os.devnull, "rb") as fi:
                 p = subprocess.run(command + arguments(case), cwd=w, stdin=fi, capture_output=True,
-                                   timeout=timeout)
-            return p.returncode, p.stdout, p.stderr, time.monotonic() - t0
+                                   timeout=timeout, env=env)
+            elapsed = time.monotonic() - t0
+            if os.path.isfile(seconds) and open(seconds).read().strip():
+                elapsed = float(open(seconds).read().strip())
+            return p.returncode, p.stdout, p.stderr, elapsed
         except subprocess.TimeoutExpired as e:
             return "timeout", e.stdout or b"", e.stderr or b"", time.monotonic() - t0
 

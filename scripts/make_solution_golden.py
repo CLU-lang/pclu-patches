@@ -14,7 +14,8 @@ make_golden.py, so check_impl.py can use it:
 
   <goldendir>/<slug>/main/src.clu, stdout.txt, stderr.txt, case.json
                                   (case.json: exit status and the seconds the
-                                  faster run took, compiling included)
+                                  faster run took, compiling included, except
+                                  for a solution that uses libraries)
   <goldendir>/<slug>/main/stdin.txt, args.txt, files/   if the solution has them
   <goldendir>/<slug>/main/lib/<name>.clu   the libraries the solution names in
                                   libs.txt (compiled with scripts/pclu_run_units.sh)
@@ -29,9 +30,18 @@ from make_golden import oracle_commits  # noqa: E402
 
 
 def timed_run(case, cmd, timeout):
-    """run_case, plus the seconds it took (compiling included)."""
-    t0 = time.monotonic()
-    return (*run_case(case, cmd, timeout), time.monotonic() - t0)
+    """run_case, plus the seconds it took: compiling included, but for a case with library
+    units (scripts/pclu_run_units.sh) the run of the program alone."""
+    with tempfile.NamedTemporaryFile(prefix="clu-seconds-", delete=False) as f:
+        seconds = f.name
+    try:
+        t0 = time.monotonic()
+        result = run_case(case, f"CLU_RUN_SECONDS={seconds} {cmd}", timeout)
+        elapsed = time.monotonic() - t0
+        text = open(seconds).read().strip()
+        return (*result, float(text) if text else elapsed)
+    finally:
+        os.remove(seconds)
 
 
 def same_tree(a, b):
