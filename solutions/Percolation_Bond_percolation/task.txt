@@ -1,0 +1,3 @@
+Percolation/Bond percolation
+https://rosettacode.org/wiki/Percolation/Bond_percolation
+revision 414389

@@ -1,0 +1,3 @@
+Kosaraju
+https://rosettacode.org/wiki/Kosaraju
+revision 422288

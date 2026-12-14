@@ -1,0 +1,3 @@
+Fermat pseudoprimes
+https://rosettacode.org/wiki/Fermat_pseudoprimes
+revision 422199

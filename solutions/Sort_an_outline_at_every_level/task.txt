@@ -1,0 +1,3 @@
+Sort an outline at every level
+https://rosettacode.org/wiki/Sort_an_outline_at_every_level
+revision 422570

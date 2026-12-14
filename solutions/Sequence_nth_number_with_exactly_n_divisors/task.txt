@@ -1,0 +1,3 @@
+Sequence: nth number with exactly n divisors
+https://rosettacode.org/wiki/Sequence%3A_nth_number_with_exactly_n_divisors
+revision 422535

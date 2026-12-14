@@ -1,0 +1,3 @@
+Ludic numbers
+https://rosettacode.org/wiki/Ludic_numbers
+revision 419087
