@@ -374,6 +374,13 @@ also have conformance tests (`tests/spec*/int_bits`, `tests/spec*/hash`).
 - `maybe[int]$make` fails for the least 32-bit integer, which `maybe` uses to
   represent `none` (also on the 64-bit builds).
 
+- The Boehm collector may print warnings such as "Repeated allocation of
+  very large block" to standard error when a program allocates large
+  objects; whether it does depends on timing and memory, so two runs of the
+  same program could differ in their standard error (seen with
+  `oracle64-jon`). The oracles are patched: the runtime start-up installs
+  `GC_ignore_warn_proc` after `gc_init` (`code/sysasm/Opt/util.c`).
+
 ## Bit operations
 
 The bit operations of `useful.lib` (`lib/mint.spc`, `code/libasm/mint.c`)

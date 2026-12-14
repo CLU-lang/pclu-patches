@@ -1,0 +1,3 @@
+Anagrams/Deranged anagrams
+https://rosettacode.org/wiki/Anagrams/Deranged_anagrams
+revision 419515

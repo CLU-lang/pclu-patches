@@ -1,0 +1,3 @@
+Same fringe
+https://rosettacode.org/wiki/Same_fringe
+revision 422525

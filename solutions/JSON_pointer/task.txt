@@ -1,0 +1,3 @@
+JSON pointer
+https://rosettacode.org/wiki/JSON_pointer
+revision 422274

@@ -1,0 +1,3 @@
+Ray-casting algorithm
+https://rosettacode.org/wiki/Ray-casting_algorithm
+revision 422501

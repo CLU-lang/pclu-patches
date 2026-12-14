@@ -1,0 +1,3 @@
+Elementary cellular automaton/Infinite length
+https://rosettacode.org/wiki/Elementary_cellular_automaton/Infinite_length
+revision 422169

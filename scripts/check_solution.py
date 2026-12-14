@@ -30,8 +30,8 @@ RUNS = ("java32", "oracle32", "java64", "oracle64")
 
 def commands(jar):
     pclu = os.path.join(ROOT, "scripts", "pclu_run.sh")
-    return {"java32": f"java -jar {jar} {{src}}",
-            "java64": f"java -jar {jar} --int-bits=64 {{src}}",
+    return {"java32": f"java -XX:-UsePerfData -jar {jar} {{src}}",
+            "java64": f"java -XX:-UsePerfData -jar {jar} --int-bits=64 {{src}}",
             "oracle32": f"{pclu} oracle32 {{src}}",
             "oracle64": f"{pclu} oracle64-jon {{src}}"}
 
@@ -53,7 +53,7 @@ def case_dir(sol, tmp):
 def static_checks(sol, jar):
     problems = []
     src = os.path.join(sol, "prog.clu")
-    p = subprocess.run(["java", "-jar", jar, "--check", src], capture_output=True, text=True)
+    p = subprocess.run(["java", "-XX:-UsePerfData", "-jar", jar, "--check", src], capture_output=True, text=True)
     if p.returncode != 0 or p.stdout.strip() or p.stderr.strip():
         problems.append("JVM check: " + (p.stdout + p.stderr).strip().replace("\n", " | ")[:400])
     p = subprocess.run([os.path.join(ROOT, "scripts", "pclu_verdict.py"), "oracle32", src],

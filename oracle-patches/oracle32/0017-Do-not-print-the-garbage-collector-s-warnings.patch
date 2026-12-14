@@ -1,0 +1,36 @@
+From 1a87401d9778d8e44e31bd4ffc6cf287880289ae Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 03:58:39 +0100
+Subject: [PATCH] Do not print the garbage collector's warnings
+
+Under memory pressure the Boehm collector may print warnings such as "Repeated allocation of very large block" to standard error. Whether it does depends on timing and memory, so two runs of the same program could differ. The runtime start-up (code/sysasm/Opt/util.c) now installs GC_ignore_warn_proc right after gc_init.
+---
+ code/sysasm/Opt/util.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/code/sysasm/Opt/util.c b/code/sysasm/Opt/util.c
+index 38d1171..6e4084b 100644
+--- a/code/sysasm/Opt/util.c
++++ b/code/sysasm/Opt/util.c
+@@ -61,6 +61,8 @@ extern void expand_hp();
+ extern struct obj * gc_malloc();
+ #endif
+ extern void gc_init();
++extern void GC_set_warn_proc();
++extern void GC_ignore_warn_proc();
+ extern char *clu_errlist[];
+ extern char *clu_uerrlist[];
+ extern void clu_alloc();
+@@ -173,6 +175,9 @@ struct timezone tz;
+ /* garbage collector initialization (boehm variant) */
+ 
+ 	gc_init();	/* includes expand_hp of 16 hblks => 64Kbytes */
++	/* The collector's warnings (e.g. about large blocks) depend on timing
++	   and memory, and are not output of the program. */
++	GC_set_warn_proc(GC_ignore_warn_proc);
+ 	expand_hp(112); /* expands up to 0.5 Megabytes */
+ 
+ /*
+-- 
+2.53.0
+
