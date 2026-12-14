@@ -1,0 +1,24 @@
+{{library}}
+'''CLU-digest''' is a [[CLU]] cluster of message digests: SHA-256 (FIPS 180-4) and RIPEMD-160. Messages and digests are arrays of bytes, <code>array[int]</code> with every element in 0 .. 255. It is written on top of [[:Category:CLU-word32|CLU-word32]] and gives the same results with 32-bit and with 64-bit integers.
+
+{| class="wikitable"
+! Operation !! Meaning
+|-
+| <code>sha256(m)</code> || the 32 bytes of the SHA-256 digest of m
+|-
+| <code>ripemd160(m)</code> || the 20 bytes of the RIPEMD-160 digest of m
+|-
+| <code>pad(m, big_endian)</code> || m padded as MD4, MD5, SHA-1, SHA-256 and RIPEMD-160 do: a 1 bit, zeros, and the length in bits as 8 bytes
+|-
+| <code>hex(b)</code> || the bytes as lower-case hexadecimal digits
+|-
+| <code>string_bytes(s)</code> || the character codes of s
+|}
+
+<code>digest</code> has no values of its own; it only groups these procedures. With PCLU:
+<pre>
+pclu -merge ~CLU/lib/useful -spec word32 digest prog -opt -compile word32 digest prog
+plink -opt -o prog word32.o digest.o prog.o
+</pre>
+
+===Source===

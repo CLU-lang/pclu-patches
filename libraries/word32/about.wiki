@@ -1,0 +1,34 @@
+{{library}}
+'''CLU-word32''' is a [[CLU]] cluster of unsigned 32-bit words. A <code>word32</code> is an immutable value in 0 .. 2<sup>32</sup> - 1; arithmetic is modulo 2<sup>32</sup> and comparisons are unsigned. Inside, a word is kept as two 16-bit halves, so that no operation overflows an <code>int</code> and the library gives the same results with 32-bit and with 64-bit integers.
+
+The operations that CLU's operator syntax uses let a program write <code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>a & b</code>, <code>a | b</code>, <code>~a</code>, <code>a < b</code>, <code>a <= b</code> and <code>a = b</code> for words. Exclusive or, shifts and rotations are called by name: <code>word32$xor(a, b)</code>, <code>word32$shl(a, n)</code>, <code>word32$rotl(a, n)</code>.
+
+{| class="wikitable"
+! Operation !! Meaning
+|-
+| <code>make(hi, lo)</code> || the word hi * 2<sup>16</sup> + lo; signals <code>overflow</code> unless both are in 0 .. 65535
+|-
+| <code>from_int(n)</code>, <code>to_int(w)</code> || conversion from and to <code>int</code>; signal <code>overflow</code> if the value does not fit
+|-
+| <code>parse(s)</code>, <code>unparse(w)</code> || from 1 to 8 hexadecimal digits (signals <code>bad_format</code>), to 8 lower-case hexadecimal digits
+|-
+| <code>from_bytes(b3, b2, b1, b0)</code>, <code>byte(w, k)</code> || from four bytes, b3 the most significant; byte k, 0 the least significant
+|-
+| <code>add</code>, <code>sub</code>, <code>mul</code> || arithmetic modulo 2<sup>32</sup>
+|-
+| <code>and</code>, <code>or</code>, <code>xor</code>, <code>not</code> || bitwise operations
+|-
+| <code>shl(w, n)</code>, <code>shr(w, n)</code> || shifts; 0 from n = 32 on, <code>negative_shift</code> for n < 0
+|-
+| <code>rotl(w, n)</code>, <code>rotr(w, n)</code> || rotations, n taken modulo 32
+|-
+| <code>lt</code>, <code>le</code>, <code>gt</code>, <code>ge</code>, <code>equal</code>, <code>similar</code>, <code>copy</code> || unsigned comparisons and the usual operations of an immutable type
+|}
+
+With PCLU, compile the library in the same session as the program, after the specifications of both; the bitwise operations come from the useful library:
+<pre>
+pclu -merge ~CLU/lib/useful -spec word32 prog -opt -compile word32 prog
+plink -opt -o prog word32.o prog.o
+</pre>
+
+===Source===

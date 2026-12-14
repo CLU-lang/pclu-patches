@@ -27,9 +27,10 @@ arithmetic, and in the bit operations and real functions of its library, `oracle
 | `tests/reject/`, `tests/reject64/` | wrong programs, each line with an error marked `% error` (a line that deserves a warning: `% warn`); `expected.tsv` has the verdict of `oracle32` or `oracle64-jon` (`make_reject_tests.py`) | yes |
 | `tests/accept/`, `tests/accept64/` | correct programs at the edges of the compile-time rules, checked the same way | yes |
 | `tasks/` | the Rosetta Code tasks without a CLU solution (`open.tsv`), their classification (`candidates.tsv`) and the tasks drawn for new solutions, with the decision on each (`selection.tsv`); see `tasks/README.md` | yes |
-| `solutions/` | new CLU solutions of Rosetta Code tasks (see `tasks/`): `prog.clu`, `task.txt`, and `expected.txt` where the output reproduces the task page exactly | yes |
+| `solutions/` | new CLU solutions of Rosetta Code tasks (see `tasks/`): `prog.clu`, `task.txt`, `expected.txt` where the output reproduces the task page exactly, and `libs.txt` where the solution uses libraries | yes |
+| `libraries/` | CLU libraries that several solutions share (CLU-word32, CLU-digest), with their interfaces and the text of their Rosetta Code pages; see `libraries/README.md` | yes |
 | `golden-solutions/`, `golden64-solutions/` | the solutions as golden cases from `oracle32` and `oracle64-jon` (`make_solution_golden.py`) | yes |
-| `tests/units/` | programs that consist of several units: `src.clu` and the library units `lib/*.clu`, compiled in one session by `pclu_run_units.sh` | yes |
+| `tests/units/` | programs that consist of several units: `src.clu` and the library units `lib/*.clu` or the libraries named in `libs.txt`, compiled in one session by `pclu_run_units.sh`; `expected.txt`, where present, is an output computed independently of CLU (`make_word32_vectors.py`, `make_digest_vectors.py`) | yes |
 | `golden-units/`, `golden64-units/` | these programs as golden cases from `oracle32` and `oracle64-jon` (`make_unit_golden.py`); `check_units.py` compares the JVM implementation with both oracles and checks the interfaces it writes | yes |
 | `tests/units-reject/` | wrong programs of several units, the lines with an error marked `% error`; `expected.tsv` has the verdict of `oracle32` (`unit_verdicts.py`), which accepts some of them | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
