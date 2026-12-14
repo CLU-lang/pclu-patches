@@ -24,6 +24,8 @@ arithmetic, and in the bit operations of its library, `oracle32` is patched
 | `tests/spec/` | conformance tests whose expected output comes from a specification, not from an implementation: the manual (`gen_int_tests.py`, `gen_array_tests.py`) and, for the bit operations and hash routines, `docs/pclu-notes.md` (`gen_bit_tests.py`) | yes |
 | `tests/spec64/` | the same for a 64-bit `int` (`gen_int_tests.py --bits 64`, `gen_bit_tests.py --bits 64`, `gen_array_tests.py tests/spec64`) | yes |
 | `tests/lib/`, `tests/lib64/` | tests of the libraries `misc.lib` and `useful.lib` and of `stream`; expected output from `oracle32` and `oracle64-jon` (`make_lib_tests.py`) | yes |
+| `tests/reject/`, `tests/reject64/` | wrong programs, each line with an error marked `% error` (a line that deserves a warning: `% warn`); `expected.tsv` has the verdict of `oracle32` or `oracle64-jon` (`make_reject_tests.py`) | yes |
+| `tests/accept/`, `tests/accept64/` | correct programs at the edges of the compile-time rules, checked the same way | yes |
 | `oracle-patches/oracle32/` | patch series applied to jon2allen/pclu `master` for `oracle32` | yes |
 | `oracle-patches/oracle64-jon/`, `oracle-patches/oracle64-oclu/` | patch series for the 64-bit builds | yes |
 | `docs/pclu-notes.md` | PCLU behavior a compatible implementation has to reproduce | yes |
@@ -69,6 +71,28 @@ scripts/check_impl.py tests/spec --cmd "$PWD/scripts/pclu_run.sh oracle32 {src}"
 scripts/check_impl.py tests/spec64 --cmd "$PWD/scripts/pclu_run.sh oracle64-jon {src}"
 scripts/make_lib_tests.py tests/lib oracle32      # record the expected output of the library tests
 scripts/make_lib_tests.py tests/lib64 oracle64-jon
+```
+
+Compile-time checking (see `docs/pclu-notes.md`, "Compile-time checking"):
+
+```sh
+scripts/pclu_verdict.py oracle32 prog.clu         # accept or reject, with the compiler output
+scripts/make_reject_tests.py tests/reject oracle32 # check the cases, write expected.tsv
+scripts/make_reject_tests.py tests/accept oracle32
+scripts/make_reject_tests.py tests/reject64 oracle64-jon
+scripts/make_reject_tests.py tests/accept64 oracle64-jon
+scripts/make_mutants.py corpus ~/clu-scratch/mutants            # 4,900 variants, fixed seed
+scripts/run_verdicts.py ~/clu-scratch/mutants oracle32 --jobs 6 # verdicts-oracle32.tsv
+```
+
+Differential testing with random programs (their output, recorded from an
+oracle, is compared with an implementation's):
+
+```sh
+scripts/make_random_programs.py ~/clu-scratch/random32 --bits 32 --seed 1
+scripts/make_lib_tests.py ~/clu-scratch/random32 oracle32
+scripts/make_random_programs.py ~/clu-scratch/random64 --bits 64 --seed 2
+scripts/make_lib_tests.py ~/clu-scratch/random64 oracle64-jon
 ```
 
 Check another implementation against the golden files. The command template

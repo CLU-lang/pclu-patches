@@ -1,0 +1,29 @@
+From 763bd02b8ff22c200ac3aeda67df10a4eeb520a7 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 00:36:16 +0100
+Subject: [PATCH] sys: real$parse of an empty or blank string signals
+ bad_format
+
+real$parse checked only for sscanf returning 0, but for an empty or
+blank string sscanf returns EOF, and parse returned an uninitialized
+float. Anything but one converted number now signals bad_format.
+---
+ code/sysasm/Opt/real.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/code/sysasm/Opt/real.c b/code/sysasm/Opt/real.c
+index b1c21ab..03ba25a 100644
+--- a/code/sysasm/Opt/real.c
++++ b/code/sysasm/Opt/real.c
+@@ -233,7 +233,7 @@ float temp;
+ int cnt;
+ 
+ 	cnt = sscanf(s.str->data, "%f", &temp);
+-	if (cnt == 0) signal(ERR_bad_format);
++	if (cnt != 1 /* 0, or EOF for an empty or blank string */) signal(ERR_bad_format);
+ 	ans->real = temp;
+ 	signal(ERR_ok);
+ }
+-- 
+2.53.0
+

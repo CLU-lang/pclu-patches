@@ -95,6 +95,12 @@ Known remaining deviation: the parts of the runtime written in CLU
 Their inline `+`, `-` and loops still have the old edge cases at `leastint`
 and `Int_Max`. That affects only arithmetic inside those library routines.
 
+**`int$parse` checks the format first.** With the exact overflow check of
+patch 0001, `int$parse` signalled `overflow` as soon as the digits overflowed,
+also for a string that is not an integer literal (`"2500000000.5"`). It now
+checks the whole string and signals `bad_format` first, as PCLU did before
+that patch for such strings (`tests/lib/lib_array_bounds`).
+
 ## Rosetta Code programs that need a 64-bit int
 
 Several Rosetta Code solutions were written for a 64-bit PCLU. With the
@@ -156,7 +162,7 @@ builds use SSE anyway and are not affected.
 | `real$unparse(1.0/3.0)` | `3.333333e-01` |
 | `real$unparse(100.0)` | `1.000000e+02` |
 | `f_form(1.0/3.0, 2, 10)` | `0.3333333130` |
-| `bigint$unparse(bigint$i2bi(12345))` | `     12345` (leading blanks) |
+| `bigint$unparse(bigint$i2bi(12345))` | `12345` (with leading blanks before the `array$trim` patch, see "Arrays") |
 
 ## Reals
 
@@ -172,7 +178,8 @@ the runtime), not a double:
 - `real$r2i` truncates toward zero (`real$r2i(2.9)` is `2`, `real$r2i(-2.9)`
   is `-2`); the manual specifies rounding. It does not check the range.
 - `real$parse` is C's `sscanf("%f")`: it accepts a number followed by any
-  text and signals `bad_format` only if no number is found.
+  text and signals `bad_format` only if no number is found (for an empty or
+  blank string only since the patch described below).
 
 **Real constants have 7 significant digits.** The compiler writes a real
 constant into the C code with `real$unparse`, and the C compiler reads it
@@ -191,6 +198,25 @@ and `f_form(1.0/3.0, 2, 10)` prints `0.3333333130`, whereas with
 scales the number into [0.1, 1) with repeated single-precision divisions or
 multiplications by 10 and prints 9 digits of the result. Digits beyond the 7th
 are therefore not those of the exact value.
+
+**`mantissa` and `exponent`.** `real$mantissa(0.0)` never returned in PCLU:
+it set the result but went on into the loop that scales the value into
+[1, 10). For an infinity both operations looped forever. Patched in all three
+oracles: the mantissa of 0.0, an infinity or NaN is the value itself, and
+`exponent` signals `undefined` for all of them, as it did for 0.0
+(`tests/lib/lib_real_edges`).
+
+**`e_form`, `f_form`, `g_form` of an infinity.** They hung: `_unparse_real`
+scales its argument into [0.1, 1) with the same kind of loop. Patched in all
+three oracles: for an infinity or NaN they give the text of `real$unparse`
+(`inf`, `-inf`, `nan`, `-nan`); the field widths are still checked first.
+
+**`real$parse` of an empty or blank string** returned an uninitialized float
+(a different value from run to run): PCLU checked only for `sscanf` returning
+0, but for such a string it returns EOF. Patched in all three oracles: anything
+but one converted number signals `bad_format`. Otherwise `real$parse` still
+accepts what `sscanf("%f")` accepts, a number followed by anything (`"3abc"`
+gives 3.0).
 
 ## Random numbers
 
@@ -211,7 +237,8 @@ oracle32 bit for bit.
 4. `pclu -merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src ...` (`get_argv`, `log`, ...)
 
 Then `plink -opt -o prog src.o`. The flags each golden case needed are in its
-`case.json`.
+`case.json`. Whether a program is correct is decided without the first step;
+see "Compile-time checking".
 
 `# include "name"` reads equates from another file. Without a directory the
 file is looked up in the directory of the including file, and a name without a
@@ -219,6 +246,104 @@ suffix gets `.equ`. The file may contain only equates; they belong to the
 file scope of the program. `pclu_run.sh` and `check_impl.py` copy the
 `*.equ` files next to a test program into its work directory
 (`tests/lib/lib_include`).
+
+## Compile-time checking
+
+What PCLU rejects, found with the tests in `tests/reject*` and `tests/accept*`
+and with a mutation campaign (below). An implementation should reject the same
+programs, so that a program it accepts also compiles with PCLU.
+
+**The verdict.** `scripts/pclu_verdict.py` decides whether PCLU accepts a
+program: compile and link it with the steps of the ladder above that have
+`-spec src`. The first step, without specifications, is left out: there PCLU
+does not know the routines defined later in the file and skips some checks. A
+procedure defined later and invoked by a `for` statement is compiled as if it
+were an iterator, and the program crashes (segmentation fault); with `-spec src`
+it is rejected ("invocation of non-iterator"). Every corpus program that
+compiles also compiles with a step that has `-spec src`.
+
+**Exceptions and exits** (`add_cond` in `cmpclu/cenv.clu`). Every exception
+that an invocation can signal, and every `exit`, goes to the innermost `except`
+statement around it that names it in a `when` arm; failing that, to the first
+enclosing `others` arm or `resignal` statement.
+- A `when` arm without variables catches only exceptions without values; one
+  with variables needs as many as the exception has values, of the same types.
+  `(*)` ignores the values. `failure` has one value, a string.
+- An `exit` must be caught by a `when` arm of the same routine that declares
+  its values (or none, if it has none). An `exit` caught by an `others` arm, by
+  a `when` arm with `(*)` or by a `resignal` statement is an error.
+- A resignaled exception must have the values of the signals clause.
+- An exception named twice in one `except` statement, in one `resignal`
+  statement or in one signals clause is an error.
+
+**Local and external names** (`declare` and `lookup` in `cmpclu/cenv.clu`). In
+one top-level module (a routine, or a cluster with all its operations) a name
+cannot stand for a top-level routine, cluster or type in one place and for a
+local name (variable, argument, equate, variable of a `for` statement or `when`
+arm) in another:
+- external use first, then a local declaration: "declaration of external 'f'
+  used on line 3";
+- a local declaration first, then, after its scope, an external use: "use of
+  'f' outside scope of declaration".
+The name of the module counts as used in its heading, so a routine cannot have
+a variable with its own name. In a cluster the arguments of all operations count
+as declared before the first body. Other modules are not affected.
+
+**tagcase.** An `others` arm when every tag has an arm is an error ("others
+arm not allowed - all selectors present"), as is a missing tag without `others`.
+
+**Own variables.** The only warning of the checker: "no own variables
+initialized?" when a routine or cluster has own variables and initializes none.
+The program compiles.
+
+**Constants.** The value of an equate is computed when compiling
+(`cmpclu/eval1.clu`, `eval2.clu`). It may use literals, other equates, routines,
+and the operations of `null`, `bool`, `int`, `real`, `char`, `string`,
+`sequence`, `oneof` and `struct`, except those that work on other objects
+(`from_to`, `chars`, `elements`, `s2ac`, `a2s`, `print`, `encode`, ...).
+Anything else is an error: a variable, a parameter inside an expression, an
+invocation of another routine or of an operation of another type, an `array`,
+`record` or `variant` constructor, `up`, `down`, and an operation that signals
+("invocation of 'int$add' evaluates to 'overflow' exception").
+
+**Operators of constants.** In any expression, PCLU computes an operator (`+`,
+`*`, `||`, `<`, `-x`, `~x`, ...) whose operands are literals, equates with a
+value of a built-in type, or operators of constants themselves (`c_xsugar` in
+`cmpclu/cexpr1.clu`). If it signals, the program is rejected:
+`x: int := 2147483647 + 1` and `b: bool := 1 / 0 = 0` do not compile.
+Explicit invocations (`int$add(2147483647, 1)`), element selection
+(`"abc"[5]`) and operators with a variable operand are computed when the
+program runs.
+
+**A real constant out of range.** If a computed real is infinite or not a
+number (`1.0e30 * 1.0e30`), PCLU writes `inf` or `nan` into the C code, and the
+C compiler rejects it; the program does not compile. This is not patched. The
+manual says that real operations signal `overflow`, which gives the same
+verdict; the JVM implementation reports `overflow` for such a constant (at run
+time it keeps PCLU's behavior: no exception, an infinite result).
+
+**Error lines.** PCLU reports an error on the first line of the statement that
+contains it, and a syntax error where the parser notices it. The cases in
+`tests/reject*` mark the line of the wrong expression or of the missing word
+with `% error`; `expected.tsv` has the line and message of PCLU's first error
+for information.
+
+**The mutation campaign.** `scripts/make_mutants.py` makes 20 variants of each
+corpus program with one change each (an undefined or other name, a literal or
+type of another kind, another operator, a missing or extra argument, a renamed
+exception, a dropped returns or signals clause, a deleted keyword or line, ...),
+4,900 in all; `scripts/run_verdicts.py` records PCLU's verdict for each. In
+December 2026 the JVM implementation agreed on all of them, with `oracle32` and
+with `oracle64-jon` (a 64-bit `int`).
+
+**Random programs.** `scripts/make_random_programs.py` makes programs of 200
+cases each; a case prints the value of a random expression over `int`, `bool`,
+`string`, `char`, `real`, sequences and arrays, or the exception it signals.
+Two sets of 100 programs (seed 1 with a 32-bit `int`, seed 2 with a 64-bit
+`int`) found the PCLU faults described under "Reals", "Arrays" and "Integers"
+(`mantissa`, `exponent`, `e_form`, `f_form`, `g_form`, `real$parse`, array
+bounds, `int$parse`). With the patches, `oracle32` and `oracle64-jon` and the
+JVM implementation agree on all 40,168 cases.
 
 ## Libraries
 
@@ -380,6 +505,22 @@ programs remove themselves. Patch 0011 implements the definition;
 In OpenCLU, `string$ac2s` lost the end of an array whose elements do not
 start at the beginning of its store (after `reml`, and after the corrected
 `trim`); its patch 0011 corrects that as well.
+
+**Bounds stay ints.** The manual (II.7): "For any array, Low, High, and Size
+must be legal integers. Any attempts to create or modify an array in violation
+of this rule results in a failure exception." PCLU checked this only partly:
+the checks in `create`, `predict` and `set_low` were commented out, `addh`, the
+constructor and `fill` let the high bound wrap around (`array[int]$[2147483647:
+1, 2]` had the high bound -2147483648), and `fill` failed whenever
+`low + size` exceeded maxint/2, also for legal arrays. Patched in all three
+oracles: the constructor with a low bound, `fill`, `fill_copy`, `set_low`,
+`addh` and `addl` signal `failure("array bounds overflow")` when a non-empty
+array would get a high bound (or, for `addl`, a low bound) outside the int
+range, and leave the array unchanged. `create` and `predict` accept any low
+bound, because the compiler builds a constructor with a low bound from
+`create(low)` and `addh`. The high bound of an empty array whose low bound is
+the least int, leastint - 1, wraps around to maxint (`high` is compiled
+inline). `tests/lib/lib_array_bounds`, `tests/lib64/lib64_array_bounds`.
 
 ## Equates
 

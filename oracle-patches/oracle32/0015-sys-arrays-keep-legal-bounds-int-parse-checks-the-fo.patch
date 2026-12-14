@@ -1,0 +1,126 @@
+From a7f42fcd823219541deab6f891dcf8d26e371712 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 00:50:09 +0100
+Subject: [PATCH] sys: arrays keep legal bounds; int$parse checks the format
+ first
+
+The reference manual (II.7): Low, High and Size of an array must be
+legal integers, and an attempt to create or modify an array otherwise is
+a failure. The constructor with a low bound, fill, fill_copy, set_low,
+addh and addl now signal failure("array bounds overflow") when a
+non-empty array would get a high bound (or addl a low bound) outside the
+int range, and leave the array unchanged. Before, the high bound wrapped
+around, and fill failed whenever low + size exceeded maxint/2. create
+and predict accept any low bound: the compiler builds a constructor with
+a low bound from create(low) and addh.
+
+int$parse signalled overflow as soon as the digits overflowed, also for
+a string that is not an integer literal; it now checks the whole string
+and signals bad_format first.
+---
+ code/sysasm/Opt/array.c | 19 +++++++++++++++----
+ code/sysasm/Opt/int.c   |  4 +++-
+ 2 files changed, 18 insertions(+), 5 deletions(-)
+
+diff --git a/code/sysasm/Opt/array.c b/code/sysasm/Opt/array.c
+index 5641157..6a54765 100644
+--- a/code/sysasm/Opt/array.c
++++ b/code/sysasm/Opt/array.c
+@@ -107,6 +107,15 @@ CLUREF a;
+ 
+ 
+ 
++/* The reference manual (II.7): Low, High and Size of an array must be legal integers;
++   an attempt to create or modify an array in violation of this rule is a failure.
++   Whether a non-empty array with this low bound and size would violate it. */
++static int array_bounds_bad(long low, long size)
++{
++	long high;
++	return __builtin_add_overflow(low, size - 1, &high);
++}
++
+ errcode arrayOPcreate(low, ans)
+ CLUREF low, *ans;
+ {
+@@ -253,6 +262,7 @@ errcode err;
+ CLUREF temp;
+ long i;
+ 
++	if (array_bounds_bad(low.num, q.vec->size)) { elist[0].str = array_bounds_overflow_STRING; signal(ERR_failure); }
+ 	err = arrayOPOPnewdesc(&temp);
+ 	if (err != ERR_ok) resignal(err);
+ 	err = arrayOPOPnewstore(temp, q.vec->size);
+@@ -318,6 +328,7 @@ CLUREF a, low;
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure);}
+ */
++	if (array_bounds_bad(low.num, a.array->ext_size)) { elist[0].str = array_bounds_overflow_STRING; signal(ERR_failure); }
+ 	a.array->ext_low = low.num;
+ 	a.array->ext_high = low.num + a.array->ext_size - 1;
+ #ifdef DEBUG_ARRAY
+@@ -369,7 +380,7 @@ long i;
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ */
+-	if (low.num + size.num > (long)MAX_ARR_SIZE) {
++	if (size.num > (long)MAX_ARR_SIZE || array_bounds_bad(low.num, size.num)) {
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ 	err = arrayOPOPnewdesc(&temp);
+@@ -403,7 +414,7 @@ long i;
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ */
+-	if (low.num + size.num > (long)MAX_ARR_SIZE) {
++	if (size.num > (long)MAX_ARR_SIZE || array_bounds_bad(low.num, size.num)) {
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ 	err = arrayOPOPnewdesc(&temp);
+@@ -482,7 +493,7 @@ long new_size, ext_size, int_low;
+         ext_size = a.array->ext_size;
+         int_low = a.array->int_low;
+ 
+-	if (ext_size >= (long)MAX_ARR_SIZE) {
++	if (ext_size >= (long)MAX_ARR_SIZE || array_bounds_bad(a.array->ext_low, ext_size + 1)) {
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ 
+@@ -544,7 +555,7 @@ long i;
+ 	check_RI(a);
+ #endif
+ 	new_size = a.array->ext_size + 1;
+-	if (new_size > (long)MAX_ARR_SIZE) {
++	if (new_size > (long)MAX_ARR_SIZE || a.array->ext_low == (long)MIN_ARR_INDEX) {
+ 		elist[0].str = array_bounds_overflow_STRING;
+ 		signal(ERR_failure); }
+ 	oldstore.store = a.array->store;
+diff --git a/code/sysasm/Opt/int.c b/code/sysasm/Opt/int.c
+index 18ff48e..711bc77 100644
+--- a/code/sysasm/Opt/int.c
++++ b/code/sysasm/Opt/int.c
+@@ -216,6 +216,7 @@ CLUREF count, start, index;
+ CLUREF firstchar, thischar;
+ int i;
+ long total = 0;
++int overflowed = 0;	/* bad_format wins: report overflow after the whole string is checked */
+ errcode err;
+ 
+ 	err = stringOPsize(s, &count);
+@@ -234,12 +235,13 @@ errcode err;
+ 		if (thischar.ch >= '0' && thischar.ch <= '9') {
+ 			if (__builtin_mul_overflow(total, 10L, &total)
+ 			    || __builtin_sub_overflow(total, (long) (thischar.ch - '0'), &total))
+-				signal(ERR_overflow);
++				overflowed = 1;
+ 			index.num += 1;
+ 			}
+ 		else
+ 			signal(ERR_bad_format);
+ 		}
++	if (overflowed) signal(ERR_overflow);
+ 	if (firstchar.ch == '+') {
+ 		if (total == intOPleastint) {signal(ERR_overflow);}
+ 		total = -total;
+-- 
+2.53.0
+
