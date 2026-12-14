@@ -1,0 +1,3 @@
+Teacup rim text
+https://rosettacode.org/wiki/Teacup_rim_text
+revision 417675

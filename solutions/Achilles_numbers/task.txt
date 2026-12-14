@@ -1,0 +1,3 @@
+Achilles numbers
+https://rosettacode.org/wiki/Achilles_numbers
+revision 422052
