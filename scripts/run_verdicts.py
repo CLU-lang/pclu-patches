@@ -42,7 +42,7 @@ def main():
             with lock:
                 slots.dir = os.path.join(run, str(count[0]))
                 count[0] += 1
-        src = open(os.path.join(a.dir, mid + ".clu"), encoding="utf-8").read()
+        src = open(os.path.join(a.dir, mid + ".clu"), encoding="utf-8", newline="").read()
         ok, step, log, errs = verdict(a.oracle, src, slots.dir)
         line, msg = (str(errs[0][0]), errs[0][1].replace("\t", " ")) if errs else ("-", "-")
         if not ok:

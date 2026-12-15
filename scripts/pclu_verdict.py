@@ -44,7 +44,7 @@ def verdict(oracle, src, workdir, equ_dir=None):
             shutil.rmtree(p)
         else:
             os.remove(p)
-    with open(os.path.join(workdir, "src.clu"), "w", encoding="utf-8") as f:
+    with open(os.path.join(workdir, "src.clu"), "w", encoding="utf-8", newline="") as f:
         f.write(src)
     # compile_unit removes every file but src.clu and symbolic links before each step.
     for f in os.listdir(equ_dir) if equ_dir else []:
@@ -63,7 +63,7 @@ def main():
         print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
         sys.exit(2)
     oracle, path = sys.argv[1], sys.argv[2]
-    src = open(path, encoding="utf-8").read()
+    src = open(path, encoding="utf-8", newline="").read()
     os.makedirs(SCRATCH, exist_ok=True)
     work = tempfile.mkdtemp(dir=SCRATCH)
     try:

@@ -58,7 +58,7 @@ def main():
                 slots.dir = os.path.join(run, str(count[0]))
                 count[0] += 1
         path = os.path.join(a.dir, case)
-        src = open(path, encoding="utf-8").read()
+        src = open(path, encoding="utf-8", newline="").read()
         want, lines = expectation(src)
         ok, _, log, errs = verdict(a.oracle, src, slots.dir, os.path.dirname(os.path.abspath(path)))
         return case, want, lines, ok, log, errs
