@@ -1,0 +1,3 @@
+Home primes
+https://rosettacode.org/wiki/Home_primes
+revision 422252

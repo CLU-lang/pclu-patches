@@ -25,3 +25,21 @@ What to do:
   repository's `testdata/`.
 - Optional: remove the debug lines `TIME to fix ANYS` and
   `test_pb: force: others` that the compiler prints.
+
+## Patch the multiple-assignment crash of PCLU
+
+The compiler of all three oracles stops with `failure: bounds` when a source
+of a multiple assignment names a target at a position from 2 up to its own,
+as in `a, b, c := x, b, x` (see "Multiple assignment" in
+`docs/pclu-notes.md`). Found with the solution of Ruth-Aaron numbers, which
+now uses single assignments.
+
+What to do:
+
+- Find the cause in the compiler (`cmpclu/*.clu`, the code for multiple
+  assignments) and bootstrap it again; add the fix to the patch series of all
+  three oracles.
+- Add a spec case with all orders of three and four targets (32 and 64 bits)
+  and compare it with the JVM implementation.
+- Update "Multiple assignment" in `docs/pclu-notes.md` and copy it to the JVM
+  repository's `testdata/`.

@@ -1,0 +1,3 @@
+Erdős-Nicolas numbers
+https://rosettacode.org/wiki/Erd%C5%91s-Nicolas_numbers
+revision 422176

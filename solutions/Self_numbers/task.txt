@@ -1,0 +1,3 @@
+Self numbers
+https://rosettacode.org/wiki/Self_numbers
+revision 422528

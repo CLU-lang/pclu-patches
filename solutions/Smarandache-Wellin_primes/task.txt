@@ -1,0 +1,3 @@
+Smarandache-Wellin primes
+https://rosettacode.org/wiki/Smarandache-Wellin_primes
+revision 422561

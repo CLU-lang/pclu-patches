@@ -1,0 +1,3 @@
+Sisyphus sequence
+https://rosettacode.org/wiki/Sisyphus_sequence
+revision 422558
