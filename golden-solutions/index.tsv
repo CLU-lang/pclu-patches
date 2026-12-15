@@ -30,7 +30,9 @@ Burrows_Wheeler_transform	main	0
 Calkin-Wilf_sequence	main	0
 Chaocipher	main	0
 Check_Machin-like_formulas	main	0
+Chernick_s_Carmichael_numbers	main	0
 Cheryl_s_birthday	main	0
+Circular_primes	main	0
 Cistercian_numerals	main	0
 Closest-pair_problem	main	0
 Cocke_Younger_Kasami_CYK_Algorithm	main	0
@@ -43,6 +45,7 @@ Compiler_virtual_machine_interpreter	main	0
 Composite_numbers_k_with_no_single_digit_factors_whose_factors_are_all_substrings_of_k	main	0
 Continued_fraction_Arithmetic_Construct_from_rational_number	main	0
 Convex_hull	main	0
+Cullen_and_Woodall_numbers	main	0
 Curzon_numbers	main	0
 Cut_a_rectangle	main	0
 Cycles_of_a_permutation	main	0
@@ -68,6 +71,7 @@ Factorial_base_numbers_indexing_permutations_of_a_collection	main	0
 Factorial_primes	main	0
 Faulhaber_s_formula	main	0
 Fermat_pseudoprimes	main	0
+Fortunate_numbers	main	0
 Four_is_magic	main	0
 Four_is_the_number_of_letters_in_the	main	0
 Fraction_reduction	main	0
@@ -102,6 +106,7 @@ Lah_numbers	main	0
 Langton_s_ant	main	0
 Latin_Squares_in_reduced_form	main	0
 Latin_Squares_in_reduced_form_Randomizing_using_Jacobson_and_Matthews_technique	main	0
+Left_factorials	main	0
 Legendre_prime_counting_function	main	0
 List_rooted_trees	main	0
 Long_multiplication	main	0
@@ -140,6 +145,7 @@ Paraffins	main	0
 Parse_an_IP_Address	main	0
 Parsing_Shunting-yard_algorithm	main	0
 Peaceful_chess_queen_armies	main	0
+Penta-power_prime_seeds	main	0
 Percolation_Bond_percolation	main	0
 Percolation_Site_percolation	main	0
 Permutations_Derangements	main	0
@@ -150,8 +156,10 @@ Pierpont_primes	main	0
 Pisano_period	main	0
 Polynomial_regression	main	0
 Prime_numbers_whose_neighboring_pairs_are_tetraprimes	main	0
+Prime_triangle	main	0
 Primes_-_allocate_descendants_to_their_ancestors	main	0
 Pseudo-random_numbers_Combined_recursive_generator_MRG32k3a	main	0
+Quad-power_prime_seeds	main	0
 Quine_McCluskey_algorithm	main	0
 RIPEMD-160	main	0
 RSA_code	main	0
@@ -166,6 +174,7 @@ Same_fringe	main	0
 Schieber-Vishkin_algorithm	main	0
 Self_numbers	main	0
 Sequence_nth_number_with_exactly_n_divisors	main	0
+Sequence_of_primorial_primes	main	0
 Set_puzzle	main	0
 Set_the_card_game	main	0
 Sisyphus_sequence	main	0
@@ -184,6 +193,7 @@ Stirling_numbers_of_the_second_kind	main	0
 Strassen_s_algorithm	main	0
 Subtractive_generator	main	0
 Super-Poulet_numbers	main	0
+Superpermutation_minimisation	main	0
 Taxicab_numbers	main	0
 Teacup_rim_text	main	0
 Topswops	main	0

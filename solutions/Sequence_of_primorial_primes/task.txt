@@ -1,0 +1,3 @@
+Sequence of primorial primes
+https://rosettacode.org/wiki/Sequence_of_primorial_primes
+revision 422534

@@ -1,0 +1,3 @@
+Fortunate numbers
+https://rosettacode.org/wiki/Fortunate_numbers
+revision 422218

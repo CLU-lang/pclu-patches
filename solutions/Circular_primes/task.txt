@@ -1,0 +1,3 @@
+Circular primes
+https://rosettacode.org/wiki/Circular_primes
+revision 419148

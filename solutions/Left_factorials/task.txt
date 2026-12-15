@@ -1,0 +1,3 @@
+Left factorials
+https://rosettacode.org/wiki/Left_factorials
+revision 422297
