@@ -19,9 +19,9 @@ power_mod = proc (b, e, m: big) returns (big)
         if big$mod(e, two) ~= zero then r := big$mod(r * b, m) end
         b := big$mod(b * b, m)
         e := e / two
-        end
+    end
     return (r)
-    end power_mod
+end power_mod
 
 % Whether n > 1 is (probably) prime; with trial, small primes are
 % divided out first.
@@ -34,14 +34,14 @@ is_prime = proc (n: big, small: array[int], trial: bool) returns (bool)
             bp: big := big$i2bi(p)
             if n = bp then return (true) end
             if big$mod(n, bp) = zero then return (false) end
-            end
         end
+    end
     d: big := n - one
     s: int := 0
     while big$mod(d, two) = zero do
         d := d / two
         s := s + 1
-        end
+    end
     for a: int in array[int]$elements(array[int]$[2, 3, 5, 7, 11]) do
         x: big := power_mod(big$i2bi(a), d, n)
         if x ~= one cand x ~= n - one then
@@ -51,13 +51,13 @@ is_prime = proc (n: big, small: array[int], trial: bool) returns (bool)
                 if x = n - one then
                     composite := false
                     break
-                    end
                 end
-            if composite then return (false) end
             end
+            if composite then return (false) end
         end
+    end
     return (true)
-    end is_prime
+end is_prime
 
 % The residues r mod p for which r^k + r + 1 is divisible by p for one
 % of k = 1 .. 4.
@@ -69,12 +69,12 @@ bad_residues = proc (p: int) returns (array[int])
             if (power + r + 1) // p = 0 then
                 array[int]$addh(rs, r)
                 break
-                end
-            power := power * r // p
             end
+            power := power * r // p
         end
+    end
     return (rs)
-    end bad_residues
+end bad_residues
 
 % Whether n^k + n + 1 is prime for k = 1 .. 4.
 seed = proc (n: int, small: array[int]) returns (bool)
@@ -83,9 +83,9 @@ seed = proc (n: int, small: array[int]) returns (bool)
     for k: int in int$from_to(1, 4) do
         if ~is_prime(power + bn + big$i2bi(1), small, n < 2000) then return (false) end
         power := power * bn
-        end
+    end
     return (true)
-    end seed
+end seed
 
 % n with commas between groups of three digits, right-aligned in w.
 commas = proc (n, w: int) returns (string)
@@ -94,11 +94,11 @@ commas = proc (n, w: int) returns (string)
     while string$size(s) > 3 do
         r := "," || string$substr(s, string$size(s) - 2, 3) || r
         s := string$substr(s, 1, string$size(s) - 3)
-        end
+    end
     s := s || r
     while string$size(s) < w do s := " " || s end
     return (s)
-    end commas
+end commas
 
 % n with an ordinal suffix: 1st, 2nd, 3rd, 4th, 11th, 21st, ...
 ordinal = proc (n: int) returns (string)
@@ -108,7 +108,7 @@ ordinal = proc (n: int) returns (string)
     if n // 10 = 2 then return (s || "nd") end
     if n // 10 = 3 then return (s || "rd") end
     return (s || "th")
-    end ordinal
+end ordinal
 
 start_up = proc ()
     millions = 10
@@ -122,14 +122,14 @@ start_up = proc ()
             if p // q = 0 then
                 prime := false
                 break
-                end
             end
-        if prime then array[int]$addh(small, p) end
         end
+        if prime then array[int]$addh(small, p) end
+    end
     bad: array[array[int]] := array[array[int]]$new()
     for p: int in array[int]$elements(small) do
         array[array[int]]$addh(bad, bad_residues(p))
-        end
+    end
     stream$putl(po, "First fifty quad-power prime seeds:")
     found: int := 0
     next: int := 1   % in millions
@@ -146,10 +146,10 @@ start_up = proc ()
                 for r: int in array[int]$elements(bad[j]) do
                     for m: int in int$from_to_by(lo + (r - lo) // p, lo + size - 1, p) do
                         open[m - lo] := false
-                        end
                     end
                 end
             end
+        end
         n := n + 1
         % below 2000 a value may be a small prime itself
         if (n < 2000 cor open[n - lo]) cand seed(n, small) then
@@ -157,15 +157,15 @@ start_up = proc ()
             if found <= 50 then
                 stream$puts(po, commas(n, 7) || " ")
                 if found // 10 = 0 then stream$putl(po, "") end
-                end
+            end
             if n > next * 1000000 then
                 array[string]$addh(lines, commas(next, 3) || " million is the " ||
                                           ordinal(found) || ": " || commas(n, 10))
                 next := next + 1
-                end
             end
         end
+    end
     stream$putl(po, "")
     stream$putl(po, "First quad-power prime seed greater than:")
     for line: string in array[string]$elements(lines) do stream$putl(po, line) end
-    end start_up
+end start_up

@@ -14,12 +14,12 @@ times = proc (a: num, k: int)
         t: int := a[i] * k + carry
         a[i] := t // 10000
         carry := t / 10000
-        end
+    end
     while carry > 0 do
         num$addh(a, carry // 10000)
         carry := carry / 10000
-        end
-    end times
+    end
+end times
 
 % a := a + b.
 plus = proc (a, b: num)
@@ -30,9 +30,9 @@ plus = proc (a, b: num)
         if i <= num$high(b) then t := t + b[i] end
         a[i] := t // 10000
         carry := t / 10000
-        end
+    end
     if carry > 0 then num$addh(a, carry) end
-    end plus
+end plus
 
 show = proc (a: num) returns (string)
     s: string := int$unparse(num$top(a))
@@ -40,13 +40,13 @@ show = proc (a: num) returns (string)
         g: string := int$unparse(a[i])
         while string$size(g) < 4 do g := "0" || g end
         s := s || g
-        end
+    end
     return (s)
-    end show
+end show
 
 digits = proc (a: num) returns (int)
     return (4 * (num$size(a) - 1) + string$size(int$unparse(num$top(a))))
-    end digits
+end digits
 
 start_up = proc ()
     po: stream := stream$primary_output()
@@ -58,8 +58,8 @@ start_up = proc ()
         elseif k // 1000 = 0 then
             stream$putl(po, "!" || int$unparse(k) || " has " || int$unparse(digits(left)) ||
                             " digits")
-            end
+        end
         plus(left, fact)
         if k < 10000 then times(fact, k + 1) end
-        end
-    end start_up
+    end
+end start_up

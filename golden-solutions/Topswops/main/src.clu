@@ -14,16 +14,16 @@ try_swaps = proc (a: array[int], used, s, d, n: int, best: array[int])
         if a[s] = s cand d + best[s] >= best[n] then break end
         if d + best[s] <= best[n] then return end
         s := s - 1
-        end
+    end
     b: array[int] := array[int]$copy(a)
     for i: int in int$from_to(1, s) do
         if b[i] = i cor (b[i] = -1 cand ~i_get1(used, i)) then
             b[0] := i
             for j: int in int$from_to(1, i) do b[j] := a[i - j] end
             try_swaps(b, i_set1(used, i, true), s, d + 1, n, best)
-            end
         end
-    end try_swaps
+    end
+end try_swaps
 
 start_up = proc ()
     po: stream := stream$primary_output()
@@ -33,5 +33,5 @@ start_up = proc ()
         a[0] := 0
         try_swaps(a, 1, n - 1, 0, n, best)
         stream$putl(po, int$unparse(n) || " " || int$unparse(best[n]))
-        end
-    end start_up
+    end
+end start_up

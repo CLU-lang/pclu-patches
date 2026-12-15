@@ -12,18 +12,18 @@ commas = proc (n: int) returns (string)
     while string$size(s) > 3 do
         r := "," || string$substr(s, string$size(s) - 2, 3) || r
         s := string$substr(s, 1, string$size(s) - 3)
-        end
+    end
     return (s || r)
-    end commas
+end commas
 
 % The k-th smallest (from 0) of the numbers counted in tally.
 kth = proc (tally: array[int], k: int) returns (int)
     for g: int in array[int]$indexes(tally) do
         if k < tally[g] then return (g) end
         k := k - tally[g]
-        end
+    end
     signal failure("kth: not enough numbers")
-    end kth
+end kth
 
 report = proc (po: stream, found: array[int], sevens, limit: int, side: string,
                list: bool)
@@ -38,8 +38,8 @@ report = proc (po: stream, found: array[int], sevens, limit: int, side: string,
             if (k - 1) // 10 ~= 0 then stream$puts(po, "  ") end
             stream$puts(po, s)
             if k // 10 = 0 cor k = c then stream$putl(po, " ") end
-            end
         end
+    end
     stream$putl(po, "")
     stream$putl(po, "of which " || commas(sevens) ||
                     " have a neighboring pair one of whose factors is 7.")
@@ -49,19 +49,19 @@ report = proc (po: stream, found: array[int], sevens, limit: int, side: string,
         g: int := found[k] - found[k - 1]
         while array[int]$high(tally) < g do array[int]$addh(tally, 0) end
         tally[g] := tally[g] + 1
-        end
+    end
     n: int := c - 1
     median: int
     if n // 2 = 1 then
         median := kth(tally, n / 2)
     else
         median := (kth(tally, n / 2) + kth(tally, n / 2 - 1)) / 2
-        end
+    end
     tail: string := " primes : "
     stream$putl(po, "Minimum gap between those " || commas(c) || tail || commas(kth(tally, 0)))
     stream$putl(po, "Median  gap between those " || commas(c) || tail || commas(median))
     stream$putl(po, "Maximum gap between those " || commas(c) || tail || commas(kth(tally, n - 1)))
-    end report
+end report
 
 start_up = proc ()
     top = 10000000
@@ -74,9 +74,9 @@ start_up = proc ()
             for m: int in int$from_to_by(i, n, i) do count[m] := count[m] + 1 end
             if i <= n / i then
                 for m: int in int$from_to_by(i * i, n, i * i) do count[m] := squared end
-                end
             end
         end
+    end
     before: array[int] := array[int]$new()
     after: array[int] := array[int]$new()
     sevens_before: int := 0
@@ -88,21 +88,21 @@ start_up = proc ()
                 array[int]$addh(before, p)
                 if (p - 1) // 7 = 0 cor (p - 2) // 7 = 0 then
                     sevens_before := sevens_before + 1
-                    end
                 end
+            end
             if count[p + 1] = 4 cand count[p + 2] = 4 then
                 array[int]$addh(after, p)
                 if (p + 1) // 7 = 0 cor (p + 2) // 7 = 0 then
                     sevens_after := sevens_after + 1
-                    end
                 end
             end
+        end
         if p = limit - 1 then
             report(po, before, sevens_before, limit, "preceding", limit = 100000)
             stream$putl(po, "")
             report(po, after, sevens_after, limit, "following", limit = 100000)
             if limit < top then stream$putl(po, "") end
             limit := limit * 10
-            end
         end
-    end start_up
+    end
+end start_up

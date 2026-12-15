@@ -19,9 +19,9 @@ start_up = proc ()
                 while string$size(s) < 8 do s := " " || s end
                 stream$putl(po, s || " equals the sum of its first " ||
                                 int$unparse(count[j]) || " divisors")
-                end
+            end
             sum[j] := sum[j] + i
             count[j] := count[j] + 1
-            end
         end
-    end start_up
+    end
+end start_up

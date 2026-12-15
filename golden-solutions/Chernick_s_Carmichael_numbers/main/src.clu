@@ -13,16 +13,16 @@ is_prime = proc (f: int, primes: array[int]) returns (bool)
     for p: int in array[int]$elements(primes) do
         if p > f / p then return (true) end
         if f // p = 0 then return (f = p) end
-        end
+    end
     return (true)
-    end is_prime
+end is_prime
 
 % The factors of U(n, m).
 factors = proc (n, m: int) returns (array[int])
     fs: array[int] := array[int]$[6 * m + 1, 12 * m + 1]
     for k: int in int$from_to(1, n - 2) do array[int]$addh(fs, 2 ** k * 9 * m + 1) end
     return (fs)
-    end factors
+end factors
 
 start_up = proc ()
     root = 46340
@@ -33,8 +33,8 @@ start_up = proc ()
         if sieve[p] then
             array[int]$addh(primes, p)
             for q: int in int$from_to_by(p * p, root, p) do sieve[q] := false end
-            end
         end
+    end
     for n: int in int$from_to(3, 9) do
         step: int := 1
         if n > 4 then step := 2 ** (n - 4) end
@@ -48,17 +48,17 @@ start_up = proc ()
                 if ~is_prime(f, primes) then
                     all := false
                     break
-                    end
                 end
-            if all then break end
             end
+            if all then break end
+        end
         line: string := "U(" || int$unparse(n) || ", " || int$unparse(m) || ") = "
         product: big := big$i2bi(1)
         for i: int in array[int]$indexes(fs) do
             if i > 1 then line := line || " * " end
             line := line || int$unparse(fs[i])
             product := product * big$i2bi(fs[i])
-            end
-        stream$putl(po, line || " = " || big$unparse(product) || " ")
         end
-    end start_up
+        stream$putl(po, line || " = " || big$unparse(product) || " ")
+    end
+end start_up

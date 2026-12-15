@@ -23,13 +23,13 @@ primes = cluster is create, next
                 array[int]$addh(base, q)
                 array[int]$addh(nxt, q * q)
                 for m: int in int$from_to_by(q * q, root, 2 * q) do small[m] := false end
-                end
             end
+        end
         r: rep := rep${seg: array[bool]$fill(0, seg_size, true), lo: 3, pos: 0,
                        base: base, nxt: nxt, two: true}
         sieve(r)
         return (r)
-        end create
+    end create
 
     % Strike the multiples of the base primes from the segment at r.lo.
     sieve = proc (r: rep)
@@ -44,28 +44,28 @@ primes = cluster is create, next
             while j < hi do
                 seg[(j - lo) / 2] := false
                 j := j + 2 * q
-                end
-            r.nxt[i] := j
             end
-        end sieve
+            r.nxt[i] := j
+        end
+    end sieve
 
     next = proc (r: cvt) returns (int)
         if r.two then
             r.two := false
             return (2)
-            end
+        end
         while true do
             while r.pos < seg_size do
                 k: int := r.pos
                 r.pos := k + 1
                 if r.seg[k] then return (r.lo + 2 * k) end
-                end
+            end
             r.lo := r.lo + 2 * seg_size
             r.pos := 0
             sieve(r)
-            end
-        end next
-    end primes
+        end
+    end next
+end primes
 
 % n with commas between groups of three digits, right-aligned in w.
 commas = proc (n, w: int) returns (string)
@@ -74,11 +74,11 @@ commas = proc (n, w: int) returns (string)
     while string$size(s) > 3 do
         r := "," || string$substr(s, string$size(s) - 2, 3) || r
         s := string$substr(s, 1, string$size(s) - 3)
-        end
+    end
     s := s || r
     while string$size(s) < w do s := " " || s end
     return (s)
-    end commas
+end commas
 
 start_up = proc ()
     terms = 100000000
@@ -97,12 +97,12 @@ start_up = proc ()
                 n := n + p
             else
                 n := n / 2
-                end
             end
+        end
         if n < 250 then
             if count[n] = 0 then array[int]$addh(order, n) end
             count[n] := count[n] + 1
-            end
+        end
         if i <= 100 then
             s: string := int$unparse(n)
             while string$size(s) < 3 do s := " " || s end
@@ -113,8 +113,8 @@ start_up = proc ()
             stream$putl(po, commas(i, 11) || "th number: " || commas(n, 13) ||
                             "   highest prime needed: " || commas(p, 11))
             if next_mark < terms then next_mark := next_mark * 10 end
-            end
         end
+    end
     stream$putl(po, "")
     stream$putl(po, "These numbers under 250 do not occur in the first 100,000,000 terms:")
     line: string := "  ["
@@ -122,21 +122,21 @@ start_up = proc ()
         if count[k] = 0 then
             if string$size(line) > 3 then line := line || ", " end
             line := line || int$unparse(k)
-            end
         end
+    end
     stream$putl(po, line || "]")
     stream$putl(po, "")
     most: int := 0
     for k: int in int$from_to(1, 249) do
         if count[k] > most then most := count[k] end
-        end
+    end
     stream$putl(po, "These numbers under 250 occur the most in the first 100,000,000 terms:")
     line := "  ["
     for k: int in array[int]$elements(order) do
         if count[k] = most then
             if string$size(line) > 3 then line := line || ", " end
             line := line || int$unparse(k)
-            end
         end
+    end
     stream$putl(po, line || "] all occur " || int$unparse(most) || " times.")
-    end start_up
+end start_up

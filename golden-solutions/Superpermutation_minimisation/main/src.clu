@@ -17,11 +17,11 @@ r = proc (st: state, n: int) returns (bool)
     if st.cnt[n] = 0 then
         st.cnt[n] := n
         if ~r(st, n - 1) then return (false) end
-        end
+    end
     st.s[st.pos] := c
     st.pos := st.pos + 1
     return (true)
-    end r
+end r
 
 superperm = proc (n: int) returns (array[int])
     len: int := 0
@@ -29,14 +29,14 @@ superperm = proc (n: int) returns (array[int])
     for k: int in int$from_to(1, n) do
         f := f * k
         len := len + f
-        end
+    end
     st: state := state${s: array[int]$fill(0, len, 0), pos: n,
                         cnt: array[int]$fill(0, n + 1, 0)}
     for i: int in int$from_to(0, n) do st.cnt[i] := i end
     for i: int in int$from_to(1, n) do st.s[i - 1] := i end
     while r(st, n) do end
     return (st.s)
-    end superperm
+end superperm
 
 % Whether every permutation of 1 .. n occurs in s.
 complete = proc (s: array[int], n: int) returns (bool)
@@ -52,16 +52,16 @@ complete = proc (s: array[int], n: int) returns (bool)
             for k: int in int$from_to(j + 1, n - 1) do
                 if s[i + k] = s[i + j] then ok := false end
                 if s[i + k] < s[i + j] then smaller := smaller + 1 end
-                end
-            rank := rank * (n - j) + smaller
             end
+            rank := rank * (n - j) + smaller
+        end
         if ok cand ~seen[rank] then
             seen[rank] := true
             found := found + 1
-            end
         end
+    end
     return (found = total)
-    end complete
+end complete
 
 start_up = proc ()
     po: stream := stream$primary_output()
@@ -69,9 +69,9 @@ start_up = proc ()
         s: array[int] := superperm(n)
         if n >= 1 cand n <= 7 cand ~complete(s, n) then
             signal failure("not a superpermutation for n = " || int$unparse(n))
-            end
+        end
         k: string := int$unparse(n)
         if n < 10 then k := " " || k end
         stream$putl(po, "superperm(" || k || ") len = " || int$unparse(array[int]$size(s)))
-        end
-    end start_up
+    end
+end start_up

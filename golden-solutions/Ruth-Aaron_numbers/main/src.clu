@@ -17,7 +17,7 @@ fill = proc (s: sums, primes: array[int])
         s.rest[i] := s.lo + i
         s.factors[i] := 0
         s.divisors[i] := 0
-        end
+    end
     hi: int := s.lo + size
     for p: int in array[int]$elements(primes) do
         if p > hi / p then break end
@@ -29,18 +29,18 @@ fill = proc (s: sums, primes: array[int])
             while r // p = 0 do
                 r := r / p
                 s.factors[i] := s.factors[i] + p
-                end
-            s.rest[i] := r
             end
+            s.rest[i] := r
         end
+    end
     for i: int in int$from_to(0, size - 1) do
         r: int := s.rest[i]
         if r > 1 then
             s.factors[i] := s.factors[i] + r
             s.divisors[i] := s.divisors[i] + r
-            end
         end
-    end fill
+    end
+end fill
 
 show = proc (po: stream, title: string, a: array[int])
     stream$putl(po, title)
@@ -48,9 +48,9 @@ show = proc (po: stream, title: string, a: array[int])
     for n: int in array[int]$elements(a) do
         if ~string$empty(line) then line := line || " " end
         line := line || int$unparse(n)
-        end
+    end
     stream$putl(po, line)
-    end show
+end show
 
 start_up = proc ()
     size = 65536
@@ -62,8 +62,8 @@ start_up = proc ()
         if ~composite[p] then
             array[int]$addh(primes, p)
             for m: int in int$from_to_by(p * p, root, p) do composite[m] := true end
-            end
         end
+    end
     s: sums := sums${lo: 0, rest: array[int]$fill(0, size, 0),
                      factors: array[int]$fill(0, size, 0),
                      divisors: array[int]$fill(0, size, 0)}
@@ -85,22 +85,22 @@ start_up = proc ()
             if f = f1 then
                 if array[int]$size(by_factors) < 30 then
                     array[int]$addh(by_factors, n + i - 1)
-                    end
-                if f = f2 cand triple_factors = 0 then triple_factors := n + i - 2 end
                 end
+                if f = f2 cand triple_factors = 0 then triple_factors := n + i - 2 end
+            end
             if d = d1 then
                 if array[int]$size(by_divisors) < 30 then
                     array[int]$addh(by_divisors, n + i - 1)
-                    end
-                if d = d2 cand triple_divisors = 0 then triple_divisors := n + i - 2 end
                 end
+                if d = d2 cand triple_divisors = 0 then triple_divisors := n + i - 2 end
+            end
             f2 := f1
             f1 := f
             d2 := d1
             d1 := d
-            end
-        n := n + size
         end
+        n := n + size
+    end
     show(po, "First 30 Ruth-Aaron numbers (factors):", by_factors)
     stream$putl(po, "")
     show(po, "First 30 Ruth-Aaron numbers (divisors):", by_divisors)
@@ -110,4 +110,4 @@ start_up = proc ()
     stream$putl(po, "")
     stream$putl(po, "First Ruth-Aaron triple (divisors):")
     stream$putl(po, int$unparse(triple_divisors))
-    end start_up
+end start_up

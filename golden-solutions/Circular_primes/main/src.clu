@@ -22,9 +22,9 @@ w = 32768   % 2^15
 at_least = proc (a, b: limbs, s: int) returns (bool)
     for i: int in int$from_to_by(s - 1, 0, -1) do
         if a[i] ~= b[i] then return (a[i] > b[i]) end
-        end
+    end
     return (true)
-    end at_least
+end at_least
 
 % a := a - b, for a >= b.
 subtract = proc (a, b: limbs, s: int)
@@ -37,9 +37,9 @@ subtract = proc (a, b: limbs, s: int)
         else
             a[i] := x
             borrow := 0
-            end
         end
-    end subtract
+    end
+end subtract
 
 % k * a mod n, for a < n and a small k > 0.
 times_small = proc (c: mont, a: limbs, k: int) returns (limbs)
@@ -50,7 +50,7 @@ times_small = proc (c: mont, a: limbs, k: int) returns (limbs)
         x: int := a[i] * k + carry
         r[i] := x // w
         carry := x / w
-        end
+    end
     r[s] := carry
     n: limbs := c.n
     while r[s] > 0 cor at_least(r, n, s) do   % subtract n from s + 1 digits
@@ -63,13 +63,13 @@ times_small = proc (c: mont, a: limbs, k: int) returns (limbs)
             else
                 r[i] := x
                 borrow := 0
-                end
             end
-        r[s] := r[s] - borrow
         end
+        r[s] := r[s] - borrow
+    end
     limbs$remh(r)
     return (r)
-    end times_small
+end times_small
 
 % a * b / 2^(15s) mod n (Montgomery product, the CIOS method).
 product = proc (c: mont, a, b: limbs) returns (limbs)
@@ -83,7 +83,7 @@ product = proc (c: mont, a, b: limbs) returns (limbs)
             x: int := t[j] + a[j] * bi + carry
             t[j] := x // w
             carry := x / w
-            end
+        end
         x: int := t[s] + carry
         t[s] := x // w
         t[s + 1] := x / w
@@ -93,27 +93,27 @@ product = proc (c: mont, a, b: limbs) returns (limbs)
             y: int := t[j] + m * n[j] + carry
             t[j - 1] := y // w
             carry := y / w
-            end
+        end
         x := t[s] + carry
         t[s - 1] := x // w
         t[s] := t[s + 1] + x / w
-        end
+    end
     if t[s] > 0 cor at_least(t, n, s) then subtract(t, n, s) end
     limbs$trim(t, 0, s)
     return (t)
-    end product
+end product
 
 make_mont = proc (n: limbs) returns (mont)
     s: int := limbs$size(n)
     inv: int := 1   % n[0] * inv = 1 mod 2^15, by Newton's iteration
     for i: int in int$from_to(1, 4) do
         inv := inv * (2 - n[0] * inv // w) // w
-        end
+    end
     one: limbs := limbs$fill(0, s, 0)
     one[0] := 1
     for i: int in int$from_to(1, 15 * s) do one := times_small(mont${n: n, s: s, ninv: 0, one: one}, one, 2) end
     return (mont${n: n, s: s, ninv: (w - inv) // w, one: one})
-    end make_mont
+end make_mont
 
 % Whether the odd n > 7 is probably prime.
 probable_prime = proc (n: limbs) returns (bool)
@@ -134,7 +134,7 @@ probable_prime = proc (n: limbs) returns (bool)
             for k: int in int$from_to_by(top - 1, zeros, -1) do
                 x := product(c, x, x)
                 if (d[k / 15] / 2 ** (k // 15)) // 2 = 1 then x := times_small(c, x, a) end
-                end
+            end
             if ~(limbs$similar(x, c.one) cor limbs$similar(x, minus_one)) then
                 composite: bool := true
                 for i: int in int$from_to(1, zeros - 1) do
@@ -142,14 +142,14 @@ probable_prime = proc (n: limbs) returns (bool)
                     if limbs$similar(x, minus_one) then
                         composite := false
                         break
-                        end
                     end
-                if composite then return (false) end
                 end
+                if composite then return (false) end
             end
         end
+    end
     return (true)
-    end probable_prime
+end probable_prime
 
 % The repunit R(p).
 repunit = proc (p: int) returns (limbs)
@@ -160,11 +160,11 @@ repunit = proc (p: int) returns (limbs)
             x: int := r[j] * 10 + carry
             r[j] := x // w
             carry := x / w
-            end
-        if carry > 0 then limbs$addh(r, carry) end
         end
+        if carry > 0 then limbs$addh(r, carry) end
+    end
     return (r)
-    end repunit
+end repunit
 
 % b ** e mod m, for m < 46341.
 power_mod = proc (b, e, m: int) returns (int)
@@ -174,17 +174,17 @@ power_mod = proc (b, e, m: int) returns (int)
         if e // 2 = 1 then r := r * b // m end
         b := b * b // m
         e := e / 2
-        end
+    end
     return (r)
-    end power_mod
+end power_mod
 
 % Whether R(p), p > 5 prime, has a prime factor below 46341.
 small_factor = proc (p: int, prime: array[bool]) returns (bool)
     for q: int in int$from_to_by(2 * p + 1, 46340, 2 * p) do
         if prime[q] cand power_mod(10, p, q) = 1 then return (true) end
-        end
+    end
     return (false)
-    end small_factor
+end small_factor
 
 start_up = proc ()
     limit = 1000000
@@ -195,8 +195,8 @@ start_up = proc ()
     for i: int in int$from_to(2, 999) do
         if prime[i] then
             for m: int in int$from_to_by(i * i, limit - 1, i) do prime[m] := false end
-            end
         end
+    end
     stream$putl(po, "First 19 circular primes:")
     line: string := ""
     found: int := 0
@@ -212,15 +212,15 @@ start_up = proc ()
                 if r < p cor ~prime[r] then
                     circular := false
                     break
-                    end
                 end
+            end
             if circular then
                 if found > 0 then line := line || ", " end
                 line := line || int$unparse(p)
                 found := found + 1
-                end
             end
         end
+    end
     stream$putl(po, line)
     stream$putl(po, "Next 4 circular primes:")
     line := ""
@@ -232,7 +232,7 @@ start_up = proc ()
             if found > 0 then line := line || ", " end
             line := line || "R(" || int$unparse(p) || ")"
             found := found + 1
-            end
         end
+    end
     stream$putl(po, line)
-    end start_up
+end start_up

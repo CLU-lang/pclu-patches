@@ -14,14 +14,14 @@ commas = proc (n: int) returns (string)
     while string$size(s) > 3 do
         r := "," || string$substr(s, string$size(s) - 2, 3) || r
         s := string$substr(s, 1, string$size(s) - 3)
-        end
+    end
     return (s || r)
-    end commas
+end commas
 
 pad = proc (s: string, w: int) returns (string)
     while string$size(s) < w do s := " " || s end
     return (s)
-    end pad
+end pad
 
 start_up = proc ()
     ring = 128
@@ -42,13 +42,13 @@ start_up = proc ()
             if count <= 50 then
                 stream$puts(po, int$unparse(g) || " ")
                 if count = 50 then stream$putl(po, "\n") end
-                end
+            end
             if count = next_index then
                 array[string]$addh(rows, pad(commas(count), 12) || pad(commas(g), 16))
                 if count = limit then break end
                 next_index := next_index * 10
-                end
             end
+        end
         reached[g // ring] := false
         % g := g + 1, and its digit sum with it
         i: int := 0
@@ -56,11 +56,11 @@ start_up = proc ()
             digits[i] := 0
             sum := sum - 9
             i := i + 1
-            end
+        end
         digits[i] := digits[i] + 1
         sum := sum + 1
         g := g + 1
-        end
+    end
     stream$putl(po, "       Index     Self number")
     for row: string in array[string]$elements(rows) do stream$putl(po, row) end
-    end start_up
+end start_up
