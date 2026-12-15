@@ -8,21 +8,21 @@ Penta-power prime seeds	accepted	with the stretch goal up to 10 million, by a re
 Self numbers	accepted	a ring of 128 marks instead of a sieve up to 10^9
 Circular primes	accepted	the first 19 and the next 4 repunits, up to R(1031), with Montgomery multiplication; the stretch goal left out
 Home primes	accepted	2 to 20; the stretch goal HP65 needs 17-digit factors of 33-digit numbers
-Ramanujan primes/twins	open	
-First perfect square in base n with n unique digits	open	
-Parallel brute force	open	
+Ramanujan primes/twins	accepted	the 100,000th and 1,000,000th, with pi(x) from a bit table
+First perfect square in base n with n unique digits	accepted	bases 2 to 16 (with the optional 13 to 16), squares kept as digits in base n
+Parallel brute force	rejected	12 million SHA-256 hashes: without unsigned 32-bit arithmetic each needs thousands of operations on split words, far beyond the time budget; and CLU has no threads
 Cullen and Woodall numbers	accepted	of the stretch goal the first 2 Cullen and 12 Woodall primes; the third Cullen prime has 1423 digits
-Euclid-Mullin sequence	open	
-Erdős–Woods numbers	open	
+Euclid-Mullin sequence	accepted	the first 16 terms, by trial division up to 60,000,000 from a segmented sieve; the stretch goal left out
+Erdős–Woods numbers	accepted	the first 20; the extra credit needs more than 31 primes per set
 Ruth-Aaron numbers	accepted	with the stretch goal, by a segmented factor sieve
 Fortunate numbers	accepted	the first 50 with bigints, for the primes up to 379
 Prime triangle	accepted	the backtracking of the C solution counts all arrangements up to S = 20
 Sisyphus sequence	accepted	with the stretch goal up to the 100,000,000th term, by a segmented prime sieve; the extreme stretch goal left out
 Cyclotomic polynomial	accepted	Phi(n) as a power series, one pass per divisor
 Unprimeable numbers	accepted	with both optional parts
-Ormiston triples	open	
+Ormiston triples	accepted	the first 25 and the count below 10^9; the stretch goal (10^10) is beyond a 32-bit int
 Left factorials	accepted	decimal numbers in groups of four digits instead of bigints
-Rare numbers	open	
+Rare numbers	accepted	the first 8 (the optional part), by choosing the differences and sums of digit pairs; values kept as two ints
 Prime numbers whose neighboring pairs are tetraprimes	accepted	with the stretch goal up to 10,000,000
 Topswops	accepted	the backward search of the C solution
 Superpermutation minimisation	accepted	the construction of the C solution for n = 0 .. 9, checked to contain every permutation for n = 1 .. 7

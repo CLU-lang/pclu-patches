@@ -1,0 +1,3 @@
+Euclid-Mullin sequence
+https://rosettacode.org/wiki/Euclid-Mullin_sequence
+revision 422180

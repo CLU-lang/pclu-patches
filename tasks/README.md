@@ -3,7 +3,8 @@
 200 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, and a second set of 100 drawn on in the same order by the same
-rules.
+rules. Then 26 of the 27 drawn tasks that had been rejected for their
+computing time (see the last section).
 
 ## Procedure
 
@@ -341,3 +342,46 @@ cases).
 | 198 | [Wasteful, equidigital and frugal numbers](https://rosettacode.org/wiki/Wasteful%2C_equidigital_and_frugal_numbers) | `Wasteful_equidigital_and_frugal_numbers` | yes |
 | 199 | [Bifid cipher](https://rosettacode.org/wiki/Bifid_cipher) | `Bifid_cipher` | yes |
 | 200 | [Number names](https://rosettacode.org/wiki/Number_names) | `Number_names` | yes |
+
+## Tasks once rejected for their computing time
+
+When the two sets were drawn, the JVM implementation was an interpreter, and
+27 drawn tasks were rejected because they needed too much computation for
+it. With the bytecode back end they were judged again by a rule of their own
+(`compute.tsv`): the task proper must run, and a stretch goal is solved too
+if it fits; the budget is about two minutes for a run of `oracle32`. 26 tasks
+are solved; Parallel brute force stays rejected (12 million SHA-256 hashes: without unsigned 32-bit arithmetic each needs thousands of operations on split words, far beyond the time budget; and CLU has no threads).
+
+"Page output": yes if the output is that of a solution on the task page,
+byte for byte; part if it is a part of such an output (without timings, or
+without the stretch goals left out). The time is that of `oracle32`, with
+compiling, as recorded in the golden case.
+
+| Task | Directory | Page output | Seconds | Scope |
+|---|---|---|---|---|
+| [Chernick's Carmichael numbers](https://rosettacode.org/wiki/Chernick%27s_Carmichael_numbers) | `Chernick_s_Carmichael_numbers` | yes | 0.5 | a(3) to a(9); the optional a(10) needs m = 3.2 * 10^12 |
+| [Smarandache-Wellin primes](https://rosettacode.org/wiki/Smarandache-Wellin_primes) | `Smarandache-Wellin_primes` |  | 0.6 | first three S-W primes and the stretch goal of twenty derived primes; the fourth to eighth S-W primes (355 to 5719 digits) left out |
+| [Quad-power prime seeds](https://rosettacode.org/wiki/Quad-power_prime_seeds) | `Quad-power_prime_seeds` | yes | 28.4 | with the stretch goal up to 10 million, by a residue sieve |
+| [Erdős-Nicolas numbers](https://rosettacode.org/wiki/Erd%C5%91s-Nicolas_numbers) | `Erd_s-Nicolas_numbers` | part | 0.6 | the first eight need a divisor sieve up to 2,000,000 only |
+| [Sequence of primorial primes](https://rosettacode.org/wiki/Sequence_of_primorial_primes) | `Sequence_of_primorial_primes` | part | 1.4 | the first ten; the optional twenty need primorials of 1400 digits |
+| [Penta-power prime seeds](https://rosettacode.org/wiki/Penta-power_prime_seeds) | `Penta-power_prime_seeds` | yes | 4.4 | with the stretch goal up to 10 million, by a residue sieve |
+| [Self numbers](https://rosettacode.org/wiki/Self_numbers) | `Self_numbers` | yes | 9.1 | a ring of 128 marks instead of a sieve up to 10^9 |
+| [Circular primes](https://rosettacode.org/wiki/Circular_primes) | `Circular_primes` | part | 103.1 | the first 19 and the next 4 repunits, up to R(1031), with Montgomery multiplication; the stretch goal left out |
+| [Home primes](https://rosettacode.org/wiki/Home_primes) | `Home_primes` | yes | 0.4 | 2 to 20; the stretch goal HP65 needs 17-digit factors of 33-digit numbers |
+| [Ramanujan primes/twins](https://rosettacode.org/wiki/Ramanujan_primes/twins) | `Ramanujan_primes_twins` | part | 5.8 | the 100,000th and 1,000,000th, with pi(x) from a bit table |
+| [First perfect square in base n with n unique digits](https://rosettacode.org/wiki/First_perfect_square_in_base_n_with_n_unique_digits) | `First_perfect_square_in_base_n_with_n_unique_digits` | part | 0.7 | bases 2 to 16 (with the optional 13 to 16), squares kept as digits in base n |
+| [Cullen and Woodall numbers](https://rosettacode.org/wiki/Cullen_and_Woodall_numbers) | `Cullen_and_Woodall_numbers` | yes | 1.0 | of the stretch goal the first 2 Cullen and 12 Woodall primes; the third Cullen prime has 1423 digits |
+| [Euclid-Mullin sequence](https://rosettacode.org/wiki/Euclid-Mullin_sequence) | `Euclid-Mullin_sequence` | yes | 1.3 | the first 16 terms, by trial division up to 60,000,000 from a segmented sieve; the stretch goal left out |
+| [Erdős–Woods numbers](https://rosettacode.org/wiki/Erd%C5%91s%E2%80%93Woods_numbers) | `Erd_s_Woods_numbers` |  | 1.2 | the first 20; the extra credit needs more than 31 primes per set |
+| [Ruth-Aaron numbers](https://rosettacode.org/wiki/Ruth-Aaron_numbers) | `Ruth-Aaron_numbers` | yes | 3.9 | with the stretch goal, by a segmented factor sieve |
+| [Fortunate numbers](https://rosettacode.org/wiki/Fortunate_numbers) | `Fortunate_numbers` | yes | 23.1 | the first 50 with bigints, for the primes up to 379 |
+| [Prime triangle](https://rosettacode.org/wiki/Prime_triangle) | `Prime_triangle` | part | 2.4 | the backtracking of the C solution counts all arrangements up to S = 20 |
+| [Sisyphus sequence](https://rosettacode.org/wiki/Sisyphus_sequence) | `Sisyphus_sequence` | yes | 5.2 | with the stretch goal up to the 100,000,000th term, by a segmented prime sieve; the extreme stretch goal left out |
+| [Cyclotomic polynomial](https://rosettacode.org/wiki/Cyclotomic_polynomial) | `Cyclotomic_polynomial` | yes | 0.5 | Phi(n) as a power series, one pass per divisor |
+| [Unprimeable numbers](https://rosettacode.org/wiki/Unprimeable_numbers) | `Unprimeable_numbers` | yes | 0.5 | with both optional parts |
+| [Ormiston triples](https://rosettacode.org/wiki/Ormiston_triples) | `Ormiston_triples` | part | 9.4 | the first 25 and the count below 10^9; the stretch goal (10^10) is beyond a 32-bit int |
+| [Left factorials](https://rosettacode.org/wiki/Left_factorials) | `Left_factorials` | yes | 0.9 | decimal numbers in groups of four digits instead of bigints |
+| [Rare numbers](https://rosettacode.org/wiki/Rare_numbers) | `Rare_numbers` |  | 11.8 | the first 8 (the optional part), by choosing the differences and sums of digit pairs; values kept as two ints |
+| [Prime numbers whose neighboring pairs are tetraprimes](https://rosettacode.org/wiki/Prime_numbers_whose_neighboring_pairs_are_tetraprimes) | `Prime_numbers_whose_neighboring_pairs_are_tetraprimes` | yes | 0.6 | with the stretch goal up to 10,000,000 |
+| [Topswops](https://rosettacode.org/wiki/Topswops) | `Topswops` | yes | 0.3 | the backward search of the C solution |
+| [Superpermutation minimisation](https://rosettacode.org/wiki/Superpermutation_minimisation) | `Superpermutation_minimisation` | part | 0.3 | the construction of the C solution for n = 0 .. 9, checked to contain every permutation for n = 1 .. 7 |

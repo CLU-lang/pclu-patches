@@ -64,13 +64,16 @@ Elementary_cellular_automaton	main	0
 Elementary_cellular_automaton_Infinite_length	main	0
 Engel_expansion	main	0
 Erd_s-Nicolas_numbers	main	0
+Erd_s_Woods_numbers	main	0
 Esthetic_numbers	main	0
+Euclid-Mullin_sequence	main	0
 Extensible_prime_generator	main	0
 Faces_from_a_mesh	main	0
 Factorial_base_numbers_indexing_permutations_of_a_collection	main	0
 Factorial_primes	main	0
 Faulhaber_s_formula	main	0
 Fermat_pseudoprimes	main	0
+First_perfect_square_in_base_n_with_n_unique_digits	main	0
 Fortunate_numbers	main	0
 Four_is_magic	main	0
 Four_is_the_number_of_letters_in_the	main	0
@@ -137,6 +140,7 @@ Numbers_which_are_not_the_sum_of_distinct_squares	main	0
 Numerical_and_alphabetical_suffixes	main	0
 One-two_primes	main	0
 Ordered_partitions	main	0
+Ormiston_triples	main	0
 P-Adic_numbers_basic	main	0
 P-Adic_square_roots	main	0
 Palindromic_gapful_numbers	main	0
@@ -163,6 +167,8 @@ Quad-power_prime_seeds	main	0
 Quine_McCluskey_algorithm	main	0
 RIPEMD-160	main	0
 RSA_code	main	0
+Ramanujan_primes_twins	main	0
+Rare_numbers	main	0
 Ray-casting_algorithm	main	0
 Rhonda_numbers	main	0
 Rosetta_Code_Fix_code_tags	main	0

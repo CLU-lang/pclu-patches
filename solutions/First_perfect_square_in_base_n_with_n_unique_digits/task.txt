@@ -1,0 +1,3 @@
+First perfect square in base n with n unique digits
+https://rosettacode.org/wiki/First_perfect_square_in_base_n_with_n_unique_digits
+revision 422212

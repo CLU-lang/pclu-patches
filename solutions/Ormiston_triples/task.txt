@@ -1,0 +1,3 @@
+Ormiston triples
+https://rosettacode.org/wiki/Ormiston_triples
+revision 422404

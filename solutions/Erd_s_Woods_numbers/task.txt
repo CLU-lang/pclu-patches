@@ -1,0 +1,3 @@
+Erdős–Woods numbers
+https://rosettacode.org/wiki/Erd%C5%91s%E2%80%93Woods_numbers
+revision 422178
