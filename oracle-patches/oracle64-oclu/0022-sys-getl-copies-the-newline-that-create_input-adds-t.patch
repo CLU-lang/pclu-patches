@@ -1,0 +1,864 @@
+From bd2ef5f16e6e2cfca85814e1d64ba5263acf2eaa Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:53:25 +0100
+Subject: [PATCH] sys: getl copies the newline that create_input adds to
+ scripts
+
+stream$create_input(s) adds a newline to the stream if s is nonempty and
+does not end with one (CLU reference manual, III.5). getc, gets and getbuf
+return that newline and copy it to the scripts of the stream; getl
+consumed it but returned before the code that copies the line end to the
+scripts. getl now copies it too.
+
+code/sysclu/Opt/stream.c is regenerated from sys/clu/stream.clu with the
+patched compiler; apart from getl, only the inline checks of + and -
+differ (exact overflow checks, as from patch "generate exact overflow
+checks for inline int arithmetic").
+---
+ code/sysclu/Opt/stream.c | 319 +++++++++++----------------------------
+ sys/clu/stream.clu       |   8 +-
+ 2 files changed, 93 insertions(+), 234 deletions(-)
+
+diff --git a/code/sysclu/Opt/stream.c b/code/sysclu/Opt/stream.c
+index c82d74e..05c3f07 100644
+--- a/code/sysclu/Opt/stream.c
++++ b/code/sysclu/Opt/stream.c
+@@ -2196,18 +2196,14 @@ streamOPrem_script(CLUREF st1, CLUREF st2)
+             CLUREF T_3_4;
+             CLUREF T_3_5;
+             CLUREF T_3_6;
+-            T_3_1.num = i.num - 1;
+-            if ((T_3_1.num >= 0 && i.num < 0 && (-1) < 0) ||
+-                (T_3_1.num <= 0 && i.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(i.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+             err = sequenceOPsubseq(scrs, CLU_1, T_3_1, &T_3_2);
+             if (err != ERR_ok)
+                 goto ex_0;
+-            T_3_3.num = i.num + 1;
+-            if ((T_3_3.num > 0 && i.num < 0 && 1 < 0) ||
+-                (T_3_3.num < 0 && i.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(i.num, 1, &T_3_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -2513,9 +2509,7 @@ streamOPgetc(CLUREF st, CLUREF *ret_1)
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = rb.vec->data[3];
+-            T_4_2.num = T_4_1.num + 1;
+-            if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) ||
+-                (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -2527,9 +2521,7 @@ streamOPgetc(CLUREF st, CLUREF *ret_1)
+   LINE(383);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = index.num + 1;
+-        if ((T_3_1.num > 0 && index.num < 0 && 1 < 0) ||
+-            (T_3_1.num < 0 && index.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -2627,9 +2619,7 @@ streamOPgetc(CLUREF st, CLUREF *ret_1)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = sb.vec->data[1];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -2649,9 +2639,7 @@ streamOPgetc(CLUREF st, CLUREF *ret_1)
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = sb.vec->data[2];
+-            T_4_2.num = T_4_1.num + 1;
+-            if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) ||
+-                (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -2828,9 +2816,7 @@ streamOPgetc_image(CLUREF st, CLUREF *ret_1)
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = rb.vec->data[3];
+-            T_4_2.num = T_4_1.num + 1;
+-            if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) ||
+-                (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -2842,9 +2828,7 @@ streamOPgetc_image(CLUREF st, CLUREF *ret_1)
+   LINE(422);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = index.num + 1;
+-        if ((T_3_1.num > 0 && index.num < 0 && 1 < 0) ||
+-            (T_3_1.num < 0 && index.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -2935,9 +2919,7 @@ streamOPgetc_image(CLUREF st, CLUREF *ret_1)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = sb.vec->data[1];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -2957,9 +2939,7 @@ streamOPgetc_image(CLUREF st, CLUREF *ret_1)
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = sb.vec->data[2];
+-            T_4_2.num = T_4_1.num + 1;
+-            if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) ||
+-                (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -4195,9 +4175,7 @@ streamOPreset(CLUREF st)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = rb.vec->data[4];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -4497,9 +4475,7 @@ streamOPflush(CLUREF st)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = tb.vec->data[11];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -5577,9 +5553,7 @@ streamOPgetl(CLUREF st, CLUREF *ret_1)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = rb.vec->data[3];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -5589,9 +5563,7 @@ streamOPgetl(CLUREF st, CLUREF *ret_1)
+   LINE(762);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = index.num + 1;
+-        if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) ||
+-            (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(index.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -5699,48 +5671,37 @@ streamOPgetl(CLUREF st, CLUREF *ret_1)
+         T_2_3.num = (index.num > T_2_2.num);
+         if (T_2_3.num == true) { /* if */
+ 
+-  LINE(775);
++  LINE(776);
+             {
+             CLUREF T_3_1;
+             T_3_1.ch = ' ';
+             sb.vec->data[3] = T_3_1.num;
+             }
++        }
++        else { /* else */
+ 
+-  LINE(776);
+-            { /* return */
++  LINE(777);
+             {
+-            ret_1->num = line.num;
++            CLUREF T_3_1;
++            if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
++                err = ERR_overflow;
++                goto ex_0;
+             }
+-            signal (ERR_ok);
++            sb.vec->data[1] = T_3_1.num;
+             }
+-        }
+-        } /* end if */
+ 
+   LINE(778);
+-        {
+-        CLUREF T_2_1;
+-        T_2_1.num = index.num + 1;
+-        if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) ||
+-            (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
+-            err = ERR_overflow;
+-            goto ex_0;
+-        }
+-        sb.vec->data[1] = T_2_1.num;
+-        }
+-
+-  LINE(779);
+-        {
+-        CLUREF T_2_1;
+-        CLUREF T_2_2;
+-        T_2_1.num = sb.vec->data[2];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
+-            err = ERR_overflow;
+-            goto ex_0;
+-        }
+-        sb.vec->data[2] = T_2_2.num;
+-        }
++            {
++            CLUREF T_3_1;
++            CLUREF T_3_2;
++            T_3_1.num = sb.vec->data[2];
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
++                err = ERR_overflow;
++                goto ex_0;
++            }
++            sb.vec->data[2] = T_3_2.num;
++            }
++        }} /* end if */
+         break;
+     }
+     }
+@@ -5942,9 +5903,7 @@ streamOPgets(CLUREF st, CLUREF term, CLUREF *ret_1)
+                 err = streamOPlines(s, i, &T_5_2);
+                 if (err != ERR_ok)
+                     goto ex_1;
+-                T_5_3.num = T_5_1.num + T_5_2.num;
+-                if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) ||
+-                    (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;
+                 }
+@@ -6217,9 +6176,7 @@ streamOPgets_image(CLUREF st, CLUREF term, CLUREF *ret_1)
+                 err = streamOPlines(s, i, &T_5_2);
+                 if (err != ERR_ok)
+                     goto ex_1;
+-                T_5_3.num = T_5_1.num + T_5_2.num;
+-                if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) ||
+-                    (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;
+                 }
+@@ -6476,9 +6433,7 @@ streamOPtty_get1(CLUREF tb, CLUREF image, CLUREF *ret_1)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[13];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -6837,9 +6792,7 @@ streamOPstr_get(CLUREF sb, CLUREF term, CLUREF *ret_1)
+             {
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+-            T_4_1.num = last.num - first.num;
+-            if ((T_4_1.num >= 0 && last.num < 0 && (-first.num) < 0) ||
+-                (T_4_1.num <= 0 && last.num > 0 && (-first.num) > 0)) {
++            if (__builtin_sub_overflow(last.num, first.num, &T_4_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -6869,9 +6822,7 @@ streamOPstr_get(CLUREF sb, CLUREF term, CLUREF *ret_1)
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = sb.vec->data[2];
+-            T_4_2.num = T_4_1.num + 1;
+-            if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) ||
+-                (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -6883,9 +6834,7 @@ streamOPstr_get(CLUREF sb, CLUREF term, CLUREF *ret_1)
+   LINE(928);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = last.num + 1;
+-        if ((T_3_1.num > 0 && last.num < 0 && 1 < 0) ||
+-            (T_3_1.num < 0 && last.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(last.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -6961,9 +6910,7 @@ streamOPstr_get(CLUREF sb, CLUREF term, CLUREF *ret_1)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = sb.vec->data[2];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -7018,9 +6965,7 @@ streamOPstr_get(CLUREF sb, CLUREF term, CLUREF *ret_1)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = sb.vec->data[2];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -7529,9 +7474,7 @@ streamOPtty_put1(CLUREF tb, CLUREF c)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = tb.vec->data[11];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -7554,9 +7497,7 @@ streamOPtty_put1(CLUREF tb, CLUREF c)
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = tb.vec->data[11];
+-        T_3_2.num = T_3_1.num + 1;
+-        if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-            (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -7573,9 +7514,7 @@ streamOPtty_put1(CLUREF tb, CLUREF c)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[11];
+-        T_2_2.num = T_2_1.num - 1;
+-        if ((T_2_2.num >= 0 && T_2_1.num < 0 && (-1) < 0) ||
+-            (T_2_2.num <= 0 && T_2_1.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -7648,9 +7587,7 @@ streamOPtty_put(CLUREF tb, CLUREF s, CLUREF image)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[11];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -7718,9 +7655,7 @@ streamOPtty_put(CLUREF tb, CLUREF s, CLUREF image)
+   LINE(1020);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = index.num + 1;
+-        if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) ||
+-            (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(index.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -7800,9 +7735,7 @@ streamOPputzero(CLUREF st, CLUREF s, CLUREF size)
+     locals.err = stringOPsize(locals.s, &T_1_1);
+     if (locals.err != ERR_ok)
+         goto ex_0;
+-    T_1_2.num = locals.size.num - T_1_1.num;
+-    if ((T_1_2.num >= 0 && locals.size.num < 0 && (-T_1_1.num) < 0) ||
+-        (T_1_2.num <= 0 && locals.size.num > 0 && (-T_1_1.num) > 0)) {
++    if (__builtin_sub_overflow(locals.size.num, T_1_1.num, &T_1_2.num)) {
+         locals.err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -7857,9 +7790,7 @@ streamOPputzero(CLUREF st, CLUREF s, CLUREF size)
+   LINE(1046);
+             {
+             CLUREF T_4_1;
+-            T_4_1.num = locals.diff.num - 1;
+-            if ((T_4_1.num >= 0 && locals.diff.num < 0 && (-1) < 0) ||
+-                (T_4_1.num <= 0 && locals.diff.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(locals.diff.num, 1, &T_4_1.num)) {
+                 locals.err = ERR_overflow;
+                 goto ex_2;
+             }
+@@ -7959,9 +7890,7 @@ streamOPputzero_IB_1(CLUREF iv_1, streamOPputzero_LOCALS_t *locals, errcode *iec
+   FB_LINE(1037);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = locals->diff.num - 1;
+-            if ((T_3_1.num >= 0 && locals->diff.num < 0 && (-1) < 0) ||
+-                (T_3_1.num <= 0 && locals->diff.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(locals->diff.num, 1, &T_3_1.num)) {
+                 locals->err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -8028,9 +7957,7 @@ streamOPputleft(CLUREF st, CLUREF s, CLUREF size)
+     err = stringOPsize(s, &T_1_1);
+     if (err != ERR_ok)
+         goto ex_0;
+-    T_1_2.num = size.num - T_1_1.num;
+-    if ((T_1_2.num >= 0 && size.num < 0 && (-T_1_1.num) < 0) ||
+-        (T_1_2.num <= 0 && size.num > 0 && (-T_1_1.num) > 0)) {
++    if (__builtin_sub_overflow(size.num, T_1_1.num, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -8119,9 +8046,7 @@ streamOPputright(CLUREF st, CLUREF s, CLUREF size)
+     err = stringOPsize(s, &T_1_1);
+     if (err != ERR_ok)
+         goto ex_0;
+-    T_1_2.num = size.num - T_1_1.num;
+-    if ((T_1_2.num >= 0 && size.num < 0 && (-T_1_1.num) < 0) ||
+-        (T_1_2.num <= 0 && size.num > 0 && (-T_1_1.num) > 0)) {
++    if (__builtin_sub_overflow(size.num, T_1_1.num, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -8221,9 +8146,7 @@ streamOPputspace(CLUREF st, CLUREF len)
+   LINE(1082);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = len.num - 1;
+-        if ((T_3_1.num >= 0 && len.num < 0 && (-1) < 0) ||
+-            (T_3_1.num <= 0 && len.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(len.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -8592,9 +8515,7 @@ streamOPgetbuf(CLUREF st, CLUREF term, CLUREF *ret_1)
+                 err = streamOPlines(s, i, &T_5_2);
+                 if (err != ERR_ok)
+                     goto ex_1;
+-                T_5_3.num = T_5_1.num + T_5_2.num;
+-                if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) ||
+-                    (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;
+                 }
+@@ -8775,9 +8696,7 @@ streamOPlines(CLUREF s, CLUREF i, CLUREF *ret_1)
+   LINE(1152);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = cnt.num + 1;
+-        if ((T_2_1.num > 0 && cnt.num < 0 && 1 < 0) ||
+-            (T_2_1.num < 0 && cnt.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(cnt.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -8792,9 +8711,7 @@ streamOPlines(CLUREF s, CLUREF i, CLUREF *ret_1)
+         CLUREF T_2_4;
+         T_2_1.ch = '\n';
+         T_2_2.num = (long)s.num;
+-        T_2_3.num = i.num + 1;
+-        if ((T_2_3.num > 0 && i.num < 0 && 1 < 0) ||
+-            (T_2_3.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_2_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -9109,9 +9026,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+   LINE(1193);
+                     {
+                     CLUREF T_8_1;
+-                    T_8_1.num = redisp.num - 1;
+-                    if ((T_8_1.num >= 0 && redisp.num < 0 && (-1) < 0) ||
+-                        (T_8_1.num <= 0 && redisp.num > 0 && (-1) > 0)) {
++                    if (__builtin_sub_overflow(redisp.num, 1, &T_8_1.num)) {
+                         err = ERR_overflow;
+                         goto ex_3;
+                     }
+@@ -9150,9 +9065,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+   LINE(1198);
+                 {
+                 CLUREF T_6_1;
+-                T_6_1.num = redisp.num + 1;
+-                if ((T_6_1.num > 0 && redisp.num < 0 && 1 < 0) ||
+-                    (T_6_1.num < 0 && redisp.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(redisp.num, 1, &T_6_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;
+                 }
+@@ -9269,9 +9182,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+             CLUREF T_5_1;
+             CLUREF T_5_2;
+             T_5_1.num = tb.vec->data[13];
+-            T_5_2.num = T_5_1.num + 1;
+-            if ((T_5_2.num > 0 && T_5_1.num < 0 && 1 < 0) ||
+-                (T_5_2.num < 0 && T_5_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_5_1.num, 1, &T_5_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;
+             }
+@@ -9513,9 +9424,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+             CLUREF T_5_1;
+             CLUREF T_5_2;
+             T_5_1.num = tb.vec->data[4];
+-            T_5_2.num = T_5_1.num + 1;
+-            if ((T_5_2.num > 0 && T_5_1.num < 0 && 1 < 0) ||
+-                (T_5_2.num < 0 && T_5_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_5_1.num, 1, &T_5_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;
+             }
+@@ -9567,9 +9476,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = tb.vec->data[11];
+-            T_3_2.num = T_3_1.num + 1;
+-            if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) ||
+-                (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -9603,9 +9510,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     T_1_1.num = tb.vec->data[11];
+-    T_1_2.num = T_1_1.num + 1;
+-    if ((T_1_2.num > 0 && T_1_1.num < 0 && 1 < 0) ||
+-        (T_1_2.num < 0 && T_1_1.num > 0 && 1 > 0)) {
++    if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -9617,9 +9522,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     T_1_1.num = tb.vec->data[4];
+-    T_1_2.num = T_1_1.num + 1;
+-    if ((T_1_2.num > 0 && T_1_1.num < 0 && 1 < 0) ||
+-        (T_1_2.num < 0 && T_1_1.num > 0 && 1 > 0)) {
++    if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -9640,7 +9543,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     T_1_2.num = max.num;
+-    for (T_1_1.num = lag.num; T_1_1.num <= T_1_2.num; T_1_1.num++
++    for (T_1_1.num = lag.num; T_1_1.num <= T_1_2.num; (T_1_1.num == T_1_2.num) ? (T_1_1.num = 1, T_1_2.num = 0) : T_1_1.num++
+     ) {
+         i.num = T_1_1.num;
+ 
+@@ -9670,9 +9573,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+             CLUREF T_3_3;
+             CLUREF T_3_4;
+             T_3_1.num = (long)bvec.num;
+-            T_3_2.num = i.num - lag.num;
+-            if ((T_3_2.num >= 0 && i.num < 0 && (-lag.num) < 0) ||
+-                (T_3_2.num <= 0 && i.num > 0 && (-lag.num) > 0)) {
++            if (__builtin_sub_overflow(i.num, lag.num, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -9688,9 +9589,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+   LINE(1272);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = i.num + 1;
+-            if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) ||
+-                (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -9722,9 +9621,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+   LINE(1276);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = i.num + 1;
+-            if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) ||
+-                (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -9746,9 +9643,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+   LINE(1279);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = max.num - nl.num;
+-        if ((T_2_1.num >= 0 && max.num < 0 && (-nl.num) < 0) ||
+-            (T_2_1.num <= 0 && max.num > 0 && (-nl.num) > 0)) {
++        if (__builtin_sub_overflow(max.num, nl.num, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -9769,9 +9664,7 @@ streamOPedit(CLUREF tb, CLUREF term, CLUREF *ret_1)
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[11];
+-        T_2_2.num = T_2_1.num + 1;
+-        if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) ||
+-            (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -9905,9 +9798,7 @@ streamOPecho(CLUREF ch, CLUREF c)
+             CLUREF T_4_5;
+             T_4_1.num = (long)(c.ch & 0xff);
+             T_4_2.num = 64;
+-            T_4_3.num = T_4_1.num - T_4_2.num;
+-            if ((T_4_3.num >= 0 && T_4_1.num < 0 && (-T_4_2.num) < 0) ||
+-                (T_4_3.num <= 0 && T_4_1.num > 0 && (-T_4_2.num) > 0)) {
++            if (__builtin_sub_overflow(T_4_1.num, T_4_2.num, &T_4_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -9938,9 +9829,7 @@ streamOPecho(CLUREF ch, CLUREF c)
+             CLUREF T_4_3;
+             T_4_1.num = (long)(c.ch & 0xff);
+             T_4_2.num = 128;
+-            T_4_3.num = T_4_1.num - T_4_2.num;
+-            if ((T_4_3.num >= 0 && T_4_1.num < 0 && (-T_4_2.num) < 0) ||
+-                (T_4_3.num <= 0 && T_4_1.num > 0 && (-T_4_2.num) > 0)) {
++            if (__builtin_sub_overflow(T_4_1.num, T_4_2.num, &T_4_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;
+             }
+@@ -10004,9 +9893,7 @@ streamOPecho(CLUREF ch, CLUREF c)
+         CLUREF T_3_3;
+         T_3_1.num = (long)(c.ch & 0xff);
+         T_3_2.num = 64;
+-        T_3_3.num = T_3_1.num + T_3_2.num;
+-        if ((T_3_3.num > 0 && T_3_1.num < 0 && T_3_2.num < 0) ||
+-            (T_3_3.num < 0 && T_3_1.num > 0 && T_3_2.num > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, T_3_2.num, &T_3_3.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -10094,9 +9981,7 @@ streamOPrubout(CLUREF tb, CLUREF *ret_1)
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     T_1_1.num = tb.vec->data[4];
+-    T_1_2.num = T_1_1.num - 1;
+-    if ((T_1_2.num >= 0 && T_1_1.num < 0 && (-1) < 0) ||
+-        (T_1_2.num <= 0 && T_1_1.num > 0 && (-1) > 0)) {
++    if (__builtin_sub_overflow(T_1_1.num, 1, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+@@ -10225,9 +10110,7 @@ streamOPrubout(CLUREF tb, CLUREF *ret_1)
+         err = intOPmod(T_2_1, CLU_8, &T_2_2);
+         if (err != ERR_ok)
+             goto ex_0;
+-        T_2_3.num = 8 - T_2_2.num;
+-        if ((T_2_3.num >= 0 && 8 < 0 && (-T_2_2.num) < 0) ||
+-            (T_2_3.num <= 0 && 8 > 0 && (-T_2_2.num) > 0)) {
++        if (__builtin_sub_overflow(8, T_2_2.num, &T_2_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -10275,7 +10158,7 @@ streamOPrubout(CLUREF tb, CLUREF *ret_1)
+     CLUREF T_1_3;
+     T_1_2.num = 1;
+     T_1_3.num = -1;
+-    for (T_1_1.num = cnt.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); T_1_1.num += T_1_3.num) {
++    for (T_1_1.num = cnt.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); __builtin_add_overflow(T_1_1.num, T_1_3.num, &T_1_1.num) ? (T_1_3.num = 1, T_1_1.num = 1, T_1_2.num = 0) : 0) {
+         i.num = T_1_1.num;
+ 
+   LINE(1330);
+@@ -10394,9 +10277,7 @@ streamOPerase(CLUREF tb, CLUREF all, CLUREF *ret_1)
+         T_2_1.ch = '\034';
+         T_2_2.num = tb.vec->data[1];
+         T_2_3.num = tb.vec->data[11];
+-        T_2_4.num = T_2_3.num + 1;
+-        if ((T_2_4.num > 0 && T_2_3.num < 0 && 1 < 0) ||
+-            (T_2_4.num < 0 && T_2_3.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_3.num, 1, &T_2_4.num)) {
+             err = ERR_overflow;
+             goto ex_0;
+         }
+@@ -10422,9 +10303,7 @@ streamOPerase(CLUREF tb, CLUREF all, CLUREF *ret_1)
+             T_3_1.ch = '\n';
+             T_3_2.num = tb.vec->data[1];
+             T_3_3.num = tb.vec->data[11];
+-            T_3_4.num = T_3_3.num + 1;
+-            if ((T_3_4.num > 0 && T_3_3.num < 0 && 1 < 0) ||
+-                (T_3_4.num < 0 && T_3_3.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_3.num, 1, &T_3_4.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -10541,9 +10420,7 @@ streamOPerase(CLUREF tb, CLUREF all, CLUREF *ret_1)
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = tb.vec->data[4];
+-                T_4_2.num = T_4_1.num - 1;
+-                if ((T_4_2.num >= 0 && T_4_1.num < 0 && (-1) < 0) ||
+-                    (T_4_2.num <= 0 && T_4_1.num > 0 && (-1) > 0)) {
++                if (__builtin_sub_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;
+                 }
+@@ -10672,9 +10549,7 @@ streamOPerase(CLUREF tb, CLUREF all, CLUREF *ret_1)
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = tb.vec->data[4];
+-            T_3_2.num = T_3_1.num - 1;
+-            if ((T_3_2.num >= 0 && T_3_1.num < 0 && (-1) < 0) ||
+-                (T_3_2.num <= 0 && T_3_1.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -10743,15 +10618,13 @@ streamOPerase(CLUREF tb, CLUREF all, CLUREF *ret_1)
+     CLUREF T_1_2;
+     CLUREF T_1_3;
+     CLUREF T_1_4;
+-    T_1_1.num = pre.num - post.num;
+-    if ((T_1_1.num >= 0 && pre.num < 0 && (-post.num) < 0) ||
+-        (T_1_1.num <= 0 && pre.num > 0 && (-post.num) > 0)) {
++    if (__builtin_sub_overflow(pre.num, post.num, &T_1_1.num)) {
+         err = ERR_overflow;
+         goto ex_0;
+     }
+     T_1_3.num = 1;
+     T_1_4.num = -1;
+-    for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++    for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+         i.num = T_1_2.num;
+ 
+   LINE(1382);
+@@ -10831,7 +10704,7 @@ streamOPcalc_pos(CLUREF tb, CLUREF *ret_1)
+     CLUREF T_1_3;
+     T_1_1.num = tb.vec->data[4];
+     T_1_3.num = T_1_1.num;
+-    for (T_1_2.num = 1; T_1_2.num <= T_1_3.num; T_1_2.num++
++    for (T_1_2.num = 1; T_1_2.num <= T_1_3.num; (T_1_2.num == T_1_3.num) ? (T_1_2.num = 1, T_1_3.num = 0) : T_1_2.num++
+     ) {
+         i.num = T_1_2.num;
+ 
+@@ -10872,9 +10745,7 @@ streamOPcalc_pos(CLUREF tb, CLUREF *ret_1)
+   LINE(1393);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = pos.num + 1;
+-            if ((T_3_1.num > 0 && pos.num < 0 && 1 < 0) ||
+-                (T_3_1.num < 0 && pos.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(pos.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -10895,18 +10766,14 @@ streamOPcalc_pos(CLUREF tb, CLUREF *ret_1)
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             CLUREF T_3_3;
+-            T_3_1.num = pos.num + 8;
+-            if ((T_3_1.num > 0 && pos.num < 0 && 8 < 0) ||
+-                (T_3_1.num < 0 && pos.num > 0 && 8 > 0)) {
++            if (__builtin_add_overflow(pos.num, 8, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+             err = intOPmod(pos, CLU_8, &T_3_2);
+             if (err != ERR_ok)
+                 goto ex_0;
+-            T_3_3.num = T_3_1.num - T_3_2.num;
+-            if ((T_3_3.num >= 0 && T_3_1.num < 0 && (-T_3_2.num) < 0) ||
+-                (T_3_3.num <= 0 && T_3_1.num > 0 && (-T_3_2.num) > 0)) {
++            if (__builtin_sub_overflow(T_3_1.num, T_3_2.num, &T_3_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -10941,9 +10808,7 @@ streamOPcalc_pos(CLUREF tb, CLUREF *ret_1)
+   LINE(1398);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = pos.num + 2;
+-            if ((T_3_1.num > 0 && pos.num < 0 && 2 < 0) ||
+-                (T_3_1.num < 0 && pos.num > 0 && 2 > 0)) {
++            if (__builtin_add_overflow(pos.num, 2, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;
+             }
+@@ -11233,9 +11098,7 @@ streamOPttydsp(CLUREF tb, CLUREF s, CLUREF *ret_1)
+   LINE(1437);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = i.num + 1;
+-        if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) ||
+-            (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -11283,9 +11146,7 @@ streamOPttydsp(CLUREF tb, CLUREF s, CLUREF *ret_1)
+   LINE(1443);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = i.num + 1;
+-        if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) ||
+-            (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;
+         }
+@@ -12843,9 +12704,7 @@ streamOP_close_all(void)
+   LINE(1638);
+             {
+             CLUREF T_4_1;
+-            T_4_1.num = i.num + 1;
+-            if ((T_4_1.num > 0 && i.num < 0 && 1 < 0) ||
+-                (T_4_1.num < 0 && i.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(i.num, 1, &T_4_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;
+             }
+diff --git a/sys/clu/stream.clu b/sys/clu/stream.clu
+index 9289f90..4ffadb2 100644
+--- a/sys/clu/stream.clu
++++ b/sys/clu/stream.clu
+@@ -772,11 +772,11 @@ getl = proc (st: cvt) returns (string)
+ 	   tag istr (sb: sbuf):
+ 		index: int := sb.index
+ 		if index > string$size(sb.chars)
+-		   then sb.newln := ' '
+-			return(line)
++		   then % the newline that create_input added: scripts get it too
++			sb.newln := ' '
++		   else sb.index := index + 1
++			sb.line := sb.line + 1
+ 		   end
+-		sb.index := index + 1
+-		sb.line := sb.line + 1
+ 	   others:
+ 	   end
+ 	if st.scripting
+-- 
+2.53.0
+

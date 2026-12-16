@@ -1,0 +1,855 @@
+From 3893c45f767f12eee69ad490feb5d1414048cfe0 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:53:25 +0100
+Subject: [PATCH] sys: getl copies the newline that create_input adds to
+ scripts
+
+stream$create_input(s) adds a newline to the stream if s is nonempty and
+does not end with one (CLU reference manual, III.5). getc, gets and getbuf
+return that newline and copy it to the scripts of the stream; getl
+consumed it but returned before the code that copies the line end to the
+scripts. getl now copies it too.
+
+code/sysclu/Opt/stream.c is regenerated from sys/clu/stream.clu with the
+patched compiler; apart from getl, only the inline checks of + and -
+differ (exact overflow checks, as from patch "generate exact overflow
+checks for inline int arithmetic").
+---
+ code/sysclu/Opt/stream.c | 316 +++++++++++----------------------------
+ sys/clu/stream.clu       |   8 +-
+ 2 files changed, 92 insertions(+), 232 deletions(-)
+
+diff --git a/code/sysclu/Opt/stream.c b/code/sysclu/Opt/stream.c
+index a6a85ad..06465ae 100644
+--- a/code/sysclu/Opt/stream.c
++++ b/code/sysclu/Opt/stream.c
+@@ -2070,16 +2070,12 @@ CLUREF st2;
+                 CLUREF T_3_4;
+                 CLUREF T_3_5;
+                 CLUREF T_3_6;
+-                T_3_1.num = i.num - 1;
+-                 if ((T_3_1.num >= 0 && i.num < 0 && (-1) < 0) || 
+-                     (T_3_1.num <= 0 && i.num > 0 && (-1) > 0)) {
++                if (__builtin_sub_overflow(i.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 err = sequenceOPsubseq(scrs, CLU_1, T_3_1, &T_3_2);
+                 if (err != ERR_ok) goto ex_0;
+-                T_3_3.num = i.num + 1;
+-                 if ((T_3_3.num > 0 && i.num < 0 && 1 < 0) || 
+-                     (T_3_3.num < 0 && i.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(i.num, 1, &T_3_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 T_3_4.num = scrs.vec->size;
+@@ -2368,9 +2364,7 @@ CLUREF *ret_1;
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = rb.vec->data[3];
+-                T_4_2.num = T_4_1.num + 1;
+-                 if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                     (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 rb.vec->data[3]  = T_4_2.num;
+@@ -2381,9 +2375,7 @@ CLUREF *ret_1;
+   LINE(383);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = index.num + 1;
+-             if ((T_3_1.num > 0 && index.num < 0 && 1 < 0) || 
+-                 (T_3_1.num < 0 && index.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             rb.vec->data[2]  = T_3_1.num;
+@@ -2474,9 +2466,7 @@ CLUREF *ret_1;
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = sb.vec->data[1];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             sb.vec->data[1]  = T_3_2.num;
+@@ -2495,9 +2485,7 @@ CLUREF *ret_1;
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = sb.vec->data[2];
+-                T_4_2.num = T_4_1.num + 1;
+-                 if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                     (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 sb.vec->data[2]  = T_4_2.num;
+@@ -2665,9 +2653,7 @@ CLUREF *ret_1;
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = rb.vec->data[3];
+-                T_4_2.num = T_4_1.num + 1;
+-                 if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                     (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 rb.vec->data[3]  = T_4_2.num;
+@@ -2678,9 +2664,7 @@ CLUREF *ret_1;
+   LINE(422);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = index.num + 1;
+-             if ((T_3_1.num > 0 && index.num < 0 && 1 < 0) || 
+-                 (T_3_1.num < 0 && index.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             rb.vec->data[2]  = T_3_1.num;
+@@ -2765,9 +2749,7 @@ CLUREF *ret_1;
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = sb.vec->data[1];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             sb.vec->data[1]  = T_3_2.num;
+@@ -2786,9 +2768,7 @@ CLUREF *ret_1;
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = sb.vec->data[2];
+-                T_4_2.num = T_4_1.num + 1;
+-                 if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                     (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_1;}
+                 sb.vec->data[2]  = T_4_2.num;
+@@ -3943,9 +3923,7 @@ CLUREF st;
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = rb.vec->data[4];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             rb.vec->data[2]  = T_3_2.num;
+@@ -4229,9 +4207,7 @@ CLUREF st;
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = tb.vec->data[11];
+-            T_3_2.num = T_3_1.num + 1;
+-             if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                 (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             tb.vec->data[4]  = T_3_2.num;
+@@ -5247,9 +5223,7 @@ CLUREF *ret_1;
+             CLUREF T_2_1;
+             CLUREF T_2_2;
+             T_2_1.num = rb.vec->data[3];
+-            T_2_2.num = T_2_1.num + 1;
+-             if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-                 (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             rb.vec->data[3]  = T_2_2.num;
+@@ -5258,9 +5232,7 @@ CLUREF *ret_1;
+   LINE(762);
+             {
+             CLUREF T_2_1;
+-            T_2_1.num = index.num + 1;
+-             if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) || 
+-                 (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(index.num, 1, &T_2_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             rb.vec->data[2]  = T_2_1.num;
+@@ -5362,45 +5334,35 @@ CLUREF *ret_1;
+             T_2_3.num = (index.num > T_2_2.num)? true : false;
+             if (T_2_3.num == true) {
+ 
+-  LINE(775);
++  LINE(776);
+                 {
+                 CLUREF T_3_1;
+                 T_3_1.ch = ' ';
+                 sb.vec->data[3]  = T_3_1.num;
+                 }
++                }
++            else {
+ 
+-  LINE(776);
+-                {
++  LINE(777);
+                 {
+-                ret_1->num = line.num;
+-                }
+-                {signal (ERR_ok);}}
++                CLUREF T_3_1;
++                if (__builtin_add_overflow(index.num, 1, &T_3_1.num)) {
++                    err = ERR_overflow;
++                    goto ex_0;}
++                sb.vec->data[1]  = T_3_1.num;
+                 }
+-                }/* end if */
+ 
+   LINE(778);
+-            {
+-            CLUREF T_2_1;
+-            T_2_1.num = index.num + 1;
+-             if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) || 
+-                 (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_0;}
+-            sb.vec->data[1]  = T_2_1.num;
+-            }
+-
+-  LINE(779);
+-            {
+-            CLUREF T_2_1;
+-            CLUREF T_2_2;
+-            T_2_1.num = sb.vec->data[2];
+-            T_2_2.num = T_2_1.num + 1;
+-             if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-                 (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
+-                err = ERR_overflow;
+-                goto ex_0;}
+-            sb.vec->data[2]  = T_2_2.num;
+-            }
++                {
++                CLUREF T_3_1;
++                CLUREF T_3_2;
++                T_3_1.num = sb.vec->data[2];
++                if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
++                    err = ERR_overflow;
++                    goto ex_0;}
++                sb.vec->data[2]  = T_3_2.num;
++                }
++                }}/* end if */
+             break;
+             }
+     default: {
+@@ -5594,9 +5556,7 @@ CLUREF *ret_1;
+                     T_5_1.num = rb.vec->data[3];
+                     err = streamOPlines(s, i, &T_5_2);
+                     if (err != ERR_ok) goto ex_1;
+-                    T_5_3.num = T_5_1.num + T_5_2.num;
+-                     if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) || 
+-                         (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                    if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                         err = ERR_overflow;
+                         goto ex_1;}
+                     rb.vec->data[3]  = T_5_3.num;
+@@ -5855,9 +5815,7 @@ CLUREF *ret_1;
+                     T_5_1.num = rb.vec->data[3];
+                     err = streamOPlines(s, i, &T_5_2);
+                     if (err != ERR_ok) goto ex_1;
+-                    T_5_3.num = T_5_1.num + T_5_2.num;
+-                     if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) || 
+-                         (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                    if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                         err = ERR_overflow;
+                         goto ex_1;}
+                     rb.vec->data[3]  = T_5_3.num;
+@@ -6097,9 +6055,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[13];
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         tb.vec->data[13]  = T_2_2.num;
+@@ -6439,9 +6395,7 @@ CLUREF *ret_1;
+             {
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+-            T_4_1.num = last.num - first.num;
+-             if ((T_4_1.num >= 0 && last.num < 0 && (-first.num) < 0) || 
+-                 (T_4_1.num <= 0 && last.num > 0 && (-first.num) > 0)) {
++            if (__builtin_sub_overflow(last.num, first.num, &T_4_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             err = stringOPsubstr(chars, first, T_4_1, &T_4_2);
+@@ -6465,9 +6419,7 @@ CLUREF *ret_1;
+             CLUREF T_4_1;
+             CLUREF T_4_2;
+             T_4_1.num = sb.vec->data[2];
+-            T_4_2.num = T_4_1.num + 1;
+-             if ((T_4_2.num > 0 && T_4_1.num < 0 && 1 < 0) || 
+-                 (T_4_2.num < 0 && T_4_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             sb.vec->data[2]  = T_4_2.num;
+@@ -6478,9 +6430,7 @@ CLUREF *ret_1;
+   LINE(928);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = last.num + 1;
+-         if ((T_3_1.num > 0 && last.num < 0 && 1 < 0) || 
+-             (T_3_1.num < 0 && last.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(last.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         last.num = T_3_1.num;
+@@ -6550,9 +6500,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = sb.vec->data[2];
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         sb.vec->data[2]  = T_2_2.num;
+@@ -6604,9 +6552,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = sb.vec->data[2];
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         sb.vec->data[2]  = T_2_2.num;
+@@ -7097,9 +7043,7 @@ CLUREF c;
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = tb.vec->data[11];
+-        T_3_2.num = T_3_1.num + 1;
+-         if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-             (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         tb.vec->data[11]  = T_3_2.num;
+@@ -7120,9 +7064,7 @@ CLUREF c;
+         CLUREF T_3_1;
+         CLUREF T_3_2;
+         T_3_1.num = tb.vec->data[11];
+-        T_3_2.num = T_3_1.num + 1;
+-         if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-             (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         tb.vec->data[4]  = T_3_2.num;
+@@ -7137,9 +7079,7 @@ CLUREF c;
+                 CLUREF T_2_1;
+                 CLUREF T_2_2;
+                 T_2_1.num = tb.vec->data[11];
+-                T_2_2.num = T_2_1.num - 1;
+-                 if ((T_2_2.num >= 0 && T_2_1.num < 0 && (-1) < 0) || 
+-                     (T_2_2.num <= 0 && T_2_1.num > 0 && (-1) > 0)) {
++                if (__builtin_sub_overflow(T_2_1.num, 1, &T_2_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 tb.vec->data[11]  = T_2_2.num;
+@@ -7210,9 +7150,7 @@ CLUREF image;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[11];
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         tb.vec->data[4]  = T_2_2.num;
+@@ -7276,9 +7214,7 @@ CLUREF image;
+   LINE(1020);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = index.num + 1;
+-         if ((T_2_1.num > 0 && index.num < 0 && 1 < 0) || 
+-             (T_2_1.num < 0 && index.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(index.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         disp.num = T_2_1.num;
+@@ -7354,9 +7290,7 @@ CLUREF size;
+         CLUREF T_1_2;
+         locals.err = stringOPsize(locals.s, &T_1_1);
+         if (locals.err != ERR_ok) goto ex_0;
+-        T_1_2.num = locals.size.num - T_1_1.num;
+-         if ((T_1_2.num >= 0 && locals.size.num < 0 && (-T_1_1.num) < 0) || 
+-             (T_1_2.num <= 0 && locals.size.num > 0 && (-T_1_1.num) > 0)) {
++        if (__builtin_sub_overflow(locals.size.num, T_1_1.num, &T_1_2.num)) {
+             locals.err = ERR_overflow;
+             goto ex_0;}
+         locals.diff.num = T_1_2.num;
+@@ -7401,9 +7335,7 @@ CLUREF size;
+   LINE(1046);
+             {
+             CLUREF T_4_1;
+-            T_4_1.num = locals.diff.num - 1;
+-             if ((T_4_1.num >= 0 && locals.diff.num < 0 && (-1) < 0) || 
+-                 (T_4_1.num <= 0 && locals.diff.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(locals.diff.num, 1, &T_4_1.num)) {
+                 locals.err = ERR_overflow;
+                 goto ex_2;}
+             locals.diff.num = T_4_1.num;
+@@ -7505,9 +7437,7 @@ struct {
+   FB_LINE(1037);
+             {
+             CLUREF T_3_1;
+-            T_3_1.num = locals->diff.num - 1;
+-             if ((T_3_1.num >= 0 && locals->diff.num < 0 && (-1) < 0) || 
+-                 (T_3_1.num <= 0 && locals->diff.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(locals->diff.num, 1, &T_3_1.num)) {
+                 locals->err = ERR_overflow;
+                 goto ex_0;}
+             locals->diff.num = T_3_1.num;
+@@ -7567,9 +7497,7 @@ CLUREF size;
+         CLUREF T_1_2;
+         err = stringOPsize(s, &T_1_1);
+         if (err != ERR_ok) goto ex_0;
+-        T_1_2.num = size.num - T_1_1.num;
+-         if ((T_1_2.num >= 0 && size.num < 0 && (-T_1_1.num) < 0) || 
+-             (T_1_2.num <= 0 && size.num > 0 && (-T_1_1.num) > 0)) {
++        if (__builtin_sub_overflow(size.num, T_1_1.num, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         diff.num = T_1_2.num;
+@@ -7652,9 +7580,7 @@ CLUREF size;
+         CLUREF T_1_2;
+         err = stringOPsize(s, &T_1_1);
+         if (err != ERR_ok) goto ex_0;
+-        T_1_2.num = size.num - T_1_1.num;
+-         if ((T_1_2.num >= 0 && size.num < 0 && (-T_1_1.num) < 0) || 
+-             (T_1_2.num <= 0 && size.num > 0 && (-T_1_1.num) > 0)) {
++        if (__builtin_sub_overflow(size.num, T_1_1.num, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         diff.num = T_1_2.num;
+@@ -7746,9 +7672,7 @@ CLUREF len;
+   LINE(1082);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = len.num - 1;
+-         if ((T_3_1.num >= 0 && len.num < 0 && (-1) < 0) || 
+-             (T_3_1.num <= 0 && len.num > 0 && (-1) > 0)) {
++        if (__builtin_sub_overflow(len.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         len.num = T_3_1.num;
+@@ -8093,9 +8017,7 @@ CLUREF *ret_1;
+                     T_5_1.num = rb.vec->data[3];
+                     err = streamOPlines(s, i, &T_5_2);
+                     if (err != ERR_ok) goto ex_1;
+-                    T_5_3.num = T_5_1.num + T_5_2.num;
+-                     if ((T_5_3.num > 0 && T_5_1.num < 0 && T_5_2.num < 0) || 
+-                         (T_5_3.num < 0 && T_5_1.num > 0 && T_5_2.num > 0)) {
++                    if (__builtin_add_overflow(T_5_1.num, T_5_2.num, &T_5_3.num)) {
+                         err = ERR_overflow;
+                         goto ex_1;}
+                     rb.vec->data[3]  = T_5_3.num;
+@@ -8266,9 +8188,7 @@ CLUREF *ret_1;
+   LINE(1152);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = cnt.num + 1;
+-         if ((T_2_1.num > 0 && cnt.num < 0 && 1 < 0) || 
+-             (T_2_1.num < 0 && cnt.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(cnt.num, 1, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         cnt.num = T_2_1.num;
+@@ -8282,9 +8202,7 @@ CLUREF *ret_1;
+         CLUREF T_2_4;
+         T_2_1.ch = '\n';
+         T_2_2.num = s.num;
+-        T_2_3.num = i.num + 1;
+-         if ((T_2_3.num > 0 && i.num < 0 && 1 < 0) || 
+-             (T_2_3.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_2_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = _bytevecOPindexc(T_2_1, T_2_2, T_2_3, &T_2_4);
+@@ -8585,9 +8503,7 @@ CLUREF *ret_1;
+   LINE(1193);
+                     {
+                     CLUREF T_8_1;
+-                    T_8_1.num = redisp.num - 1;
+-                     if ((T_8_1.num >= 0 && redisp.num < 0 && (-1) < 0) || 
+-                         (T_8_1.num <= 0 && redisp.num > 0 && (-1) > 0)) {
++                    if (__builtin_sub_overflow(redisp.num, 1, &T_8_1.num)) {
+                         err = ERR_overflow;
+                         goto ex_3;}
+                     redisp.num = T_8_1.num;
+@@ -8622,9 +8538,7 @@ CLUREF *ret_1;
+   LINE(1198);
+                 {
+                 CLUREF T_6_1;
+-                T_6_1.num = redisp.num + 1;
+-                 if ((T_6_1.num > 0 && redisp.num < 0 && 1 < 0) || 
+-                     (T_6_1.num < 0 && redisp.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(redisp.num, 1, &T_6_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_2;}
+                 redisp.num = T_6_1.num;
+@@ -8734,9 +8648,7 @@ CLUREF *ret_1;
+             CLUREF T_5_1;
+             CLUREF T_5_2;
+             T_5_1.num = tb.vec->data[13];
+-            T_5_2.num = T_5_1.num + 1;
+-             if ((T_5_2.num > 0 && T_5_1.num < 0 && 1 < 0) || 
+-                 (T_5_2.num < 0 && T_5_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_5_1.num, 1, &T_5_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;}
+             tb.vec->data[13]  = T_5_2.num;
+@@ -8952,9 +8864,7 @@ CLUREF *ret_1;
+             CLUREF T_5_1;
+             CLUREF T_5_2;
+             T_5_1.num = tb.vec->data[4];
+-            T_5_2.num = T_5_1.num + 1;
+-             if ((T_5_2.num > 0 && T_5_1.num < 0 && 1 < 0) || 
+-                 (T_5_2.num < 0 && T_5_1.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_5_1.num, 1, &T_5_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;}
+             tb.vec->data[4]  = T_5_2.num;
+@@ -9000,9 +8910,7 @@ CLUREF *ret_1;
+                     CLUREF T_3_1;
+                     CLUREF T_3_2;
+                     T_3_1.num = tb.vec->data[11];
+-                    T_3_2.num = T_3_1.num + 1;
+-                     if ((T_3_2.num > 0 && T_3_1.num < 0 && 1 < 0) || 
+-                         (T_3_2.num < 0 && T_3_1.num > 0 && 1 > 0)) {
++                    if (__builtin_add_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                         err = ERR_overflow;
+                         goto ex_0;}
+                     tb.vec->data[4]  = T_3_2.num;
+@@ -9036,9 +8944,7 @@ CLUREF *ret_1;
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+         T_1_1.num = tb.vec->data[11];
+-        T_1_2.num = T_1_1.num + 1;
+-         if ((T_1_2.num > 0 && T_1_1.num < 0 && 1 < 0) || 
+-             (T_1_2.num < 0 && T_1_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         lag.num = T_1_2.num;
+@@ -9050,9 +8956,7 @@ CLUREF *ret_1;
+         {CLUREF T_1_1;
+         CLUREF T_1_2;
+         T_1_1.num = tb.vec->data[4];
+-        T_1_2.num = T_1_1.num + 1;
+-         if ((T_1_2.num > 0 && T_1_1.num < 0 && 1 < 0) || 
+-             (T_1_2.num < 0 && T_1_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_1_1.num, 1, &T_1_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         max.num = T_1_2.num;
+@@ -9072,7 +8976,7 @@ CLUREF *ret_1;
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+         T_1_2.num = max.num;
+-        for (T_1_1.num = lag.num; T_1_1.num <= T_1_2.num; T_1_1.num++) {
++        for (T_1_1.num = lag.num; T_1_1.num <= T_1_2.num; (T_1_1.num == T_1_2.num) ? (T_1_1.num = 1, T_1_2.num = 0) : T_1_1.num++) {
+             i.num = T_1_1.num;
+ 
+   LINE(1268);
+@@ -9100,9 +9004,7 @@ CLUREF *ret_1;
+                 CLUREF T_3_3;
+                 CLUREF T_3_4;
+                 T_3_1.num = bvec.num;
+-                T_3_2.num = i.num - lag.num;
+-                 if ((T_3_2.num >= 0 && i.num < 0 && (-lag.num) < 0) || 
+-                     (T_3_2.num <= 0 && i.num > 0 && (-lag.num) > 0)) {
++                if (__builtin_sub_overflow(i.num, lag.num, &T_3_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 err = stringOPsubstr(T_3_1, lag, T_3_2, &T_3_3);
+@@ -9115,9 +9017,7 @@ CLUREF *ret_1;
+   LINE(1272);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = i.num + 1;
+-                 if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 lag.num = T_3_1.num;
+@@ -9146,9 +9046,7 @@ CLUREF *ret_1;
+   LINE(1276);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = i.num + 1;
+-                 if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 nl.num = T_3_1.num;
+@@ -9168,9 +9066,7 @@ CLUREF *ret_1;
+   LINE(1279);
+         {
+         CLUREF T_2_1;
+-        T_2_1.num = max.num - nl.num;
+-         if ((T_2_1.num >= 0 && max.num < 0 && (-nl.num) < 0) || 
+-             (T_2_1.num <= 0 && max.num > 0 && (-nl.num) > 0)) {
++        if (__builtin_sub_overflow(max.num, nl.num, &T_2_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         tb.vec->data[11]  = T_2_1.num;
+@@ -9189,9 +9085,7 @@ CLUREF *ret_1;
+         CLUREF T_2_1;
+         CLUREF T_2_2;
+         T_2_1.num = tb.vec->data[11];
+-        T_2_2.num = T_2_1.num + 1;
+-         if ((T_2_2.num > 0 && T_2_1.num < 0 && 1 < 0) || 
+-             (T_2_2.num < 0 && T_2_1.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_1.num, 1, &T_2_2.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         tb.vec->data[4]  = T_2_2.num;
+@@ -9316,9 +9210,7 @@ CLUREF c;
+             CLUREF T_4_5;
+             T_4_1.num = (long)(c.ch & 0xff);
+             T_4_2.num = 64;
+-            T_4_3.num = T_4_1.num - T_4_2.num;
+-             if ((T_4_3.num >= 0 && T_4_1.num < 0 && (-T_4_2.num) < 0) || 
+-                 (T_4_3.num <= 0 && T_4_1.num > 0 && (-T_4_2.num) > 0)) {
++            if (__builtin_sub_overflow(T_4_1.num, T_4_2.num, &T_4_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             T_4_4.num = 128;
+@@ -9345,9 +9237,7 @@ CLUREF c;
+             CLUREF T_4_3;
+             T_4_1.num = (long)(c.ch & 0xff);
+             T_4_2.num = 128;
+-            T_4_3.num = T_4_1.num - T_4_2.num;
+-             if ((T_4_3.num >= 0 && T_4_1.num < 0 && (-T_4_2.num) < 0) || 
+-                 (T_4_3.num <= 0 && T_4_1.num > 0 && (-T_4_2.num) > 0)) {
++            if (__builtin_sub_overflow(T_4_1.num, T_4_2.num, &T_4_3.num)) {
+                 err = ERR_overflow;
+                 goto ex_1;}
+             err = _chanOPputi(ch, T_4_3, CLU_0);
+@@ -9404,9 +9294,7 @@ CLUREF c;
+         CLUREF T_3_3;
+         T_3_1.num = (long)(c.ch & 0xff);
+         T_3_2.num = 64;
+-        T_3_3.num = T_3_1.num + T_3_2.num;
+-         if ((T_3_3.num > 0 && T_3_1.num < 0 && T_3_2.num < 0) || 
+-             (T_3_3.num < 0 && T_3_1.num > 0 && T_3_2.num > 0)) {
++        if (__builtin_add_overflow(T_3_1.num, T_3_2.num, &T_3_3.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         err = _chanOPputi(ch, T_3_3, CLU_0);
+@@ -9488,9 +9376,7 @@ CLUREF *ret_1;
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     T_1_1.num = tb.vec->data[4];
+-    T_1_2.num = T_1_1.num - 1;
+-     if ((T_1_2.num >= 0 && T_1_1.num < 0 && (-1) < 0) || 
+-         (T_1_2.num <= 0 && T_1_1.num > 0 && (-1) > 0)) {
++    if (__builtin_sub_overflow(T_1_1.num, 1, &T_1_2.num)) {
+         err = ERR_overflow;
+         goto ex_0;}
+     tb.vec->data[4]  = T_1_2.num;
+@@ -9607,9 +9493,7 @@ CLUREF *ret_1;
+         if (err != ERR_ok) goto ex_0;
+         err = intOPmod(T_2_1, CLU_8, &T_2_2);
+         if (err != ERR_ok) goto ex_0;
+-        T_2_3.num = 8 - T_2_2.num;
+-         if ((T_2_3.num >= 0 && 8 < 0 && (-T_2_2.num) < 0) || 
+-             (T_2_3.num <= 0 && 8 > 0 && (-T_2_2.num) > 0)) {
++        if (__builtin_sub_overflow(8, T_2_2.num, &T_2_3.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         cnt.num = T_2_3.num;
+@@ -9653,7 +9537,7 @@ CLUREF *ret_1;
+     CLUREF T_1_3;
+         T_1_2.num = 1;
+         T_1_3.num = -1;
+-        for (T_1_1.num = cnt.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); T_1_1.num += T_1_3.num) {
++        for (T_1_1.num = cnt.num; ((T_1_3.num == 0) || ((T_1_3.num > 0)? (T_1_1.num <= T_1_2.num) : (T_1_1.num >= T_1_2.num))); __builtin_add_overflow(T_1_1.num, T_1_3.num, &T_1_1.num) ? (T_1_3.num = 1, T_1_1.num = 1, T_1_2.num = 0) : 0) {
+             i.num = T_1_1.num;
+ 
+   LINE(1330);
+@@ -9768,9 +9652,7 @@ CLUREF *ret_1;
+         T_2_1.ch = '\034';
+         T_2_2.num = tb.vec->data[1];
+         T_2_3.num = tb.vec->data[11];
+-        T_2_4.num = T_2_3.num + 1;
+-         if ((T_2_4.num > 0 && T_2_3.num < 0 && 1 < 0) || 
+-             (T_2_4.num < 0 && T_2_3.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(T_2_3.num, 1, &T_2_4.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         err = _bytevecOPindexc(T_2_1, T_2_2, T_2_4, &T_2_5);
+@@ -9794,9 +9676,7 @@ CLUREF *ret_1;
+             T_3_1.ch = '\n';
+             T_3_2.num = tb.vec->data[1];
+             T_3_3.num = tb.vec->data[11];
+-            T_3_4.num = T_3_3.num + 1;
+-             if ((T_3_4.num > 0 && T_3_3.num < 0 && 1 < 0) || 
+-                 (T_3_4.num < 0 && T_3_3.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(T_3_3.num, 1, &T_3_4.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             err = _bytevecOPindexc(T_3_1, T_3_2, T_3_4, &T_3_5);
+@@ -9907,9 +9787,7 @@ CLUREF *ret_1;
+                 CLUREF T_4_1;
+                 CLUREF T_4_2;
+                 T_4_1.num = tb.vec->data[4];
+-                T_4_2.num = T_4_1.num - 1;
+-                 if ((T_4_2.num >= 0 && T_4_1.num < 0 && (-1) < 0) || 
+-                     (T_4_2.num <= 0 && T_4_1.num > 0 && (-1) > 0)) {
++                if (__builtin_sub_overflow(T_4_1.num, 1, &T_4_2.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 tb.vec->data[4]  = T_4_2.num;
+@@ -10028,9 +9906,7 @@ CLUREF *ret_1;
+             CLUREF T_3_1;
+             CLUREF T_3_2;
+             T_3_1.num = tb.vec->data[4];
+-            T_3_2.num = T_3_1.num - 1;
+-             if ((T_3_2.num >= 0 && T_3_1.num < 0 && (-1) < 0) || 
+-                 (T_3_2.num <= 0 && T_3_1.num > 0 && (-1) > 0)) {
++            if (__builtin_sub_overflow(T_3_1.num, 1, &T_3_2.num)) {
+                 err = ERR_overflow;
+                 goto ex_0;}
+             tb.vec->data[4]  = T_3_2.num;
+@@ -10094,14 +9970,12 @@ CLUREF *ret_1;
+     CLUREF T_1_2;
+     CLUREF T_1_3;
+     CLUREF T_1_4;
+-        T_1_1.num = pre.num - post.num;
+-         if ((T_1_1.num >= 0 && pre.num < 0 && (-post.num) < 0) || 
+-             (T_1_1.num <= 0 && pre.num > 0 && (-post.num) > 0)) {
++        if (__builtin_sub_overflow(pre.num, post.num, &T_1_1.num)) {
+             err = ERR_overflow;
+             goto ex_0;}
+         T_1_3.num = 1;
+         T_1_4.num = -1;
+-        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); T_1_2.num += T_1_4.num) {
++        for (T_1_2.num = T_1_1.num; ((T_1_4.num == 0) || ((T_1_4.num > 0)? (T_1_2.num <= T_1_3.num) : (T_1_2.num >= T_1_3.num))); __builtin_add_overflow(T_1_2.num, T_1_4.num, &T_1_2.num) ? (T_1_4.num = 1, T_1_2.num = 1, T_1_3.num = 0) : 0) {
+             i.num = T_1_2.num;
+ 
+   LINE(1382);
+@@ -10177,7 +10051,7 @@ CLUREF *ret_1;
+     CLUREF T_1_3;
+         T_1_1.num = tb.vec->data[4];
+         T_1_3.num = T_1_1.num;
+-        for (T_1_2.num = 1; T_1_2.num <= T_1_3.num; T_1_2.num++) {
++        for (T_1_2.num = 1; T_1_2.num <= T_1_3.num; (T_1_2.num == T_1_3.num) ? (T_1_2.num = 1, T_1_3.num = 0) : T_1_2.num++) {
+             i.num = T_1_2.num;
+ 
+   LINE(1391);
+@@ -10215,9 +10089,7 @@ CLUREF *ret_1;
+   LINE(1393);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = pos.num + 1;
+-                 if ((T_3_1.num > 0 && pos.num < 0 && 1 < 0) || 
+-                     (T_3_1.num < 0 && pos.num > 0 && 1 > 0)) {
++                if (__builtin_add_overflow(pos.num, 1, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 pos.num = T_3_1.num;
+@@ -10235,16 +10107,12 @@ CLUREF *ret_1;
+                 CLUREF T_3_1;
+                 CLUREF T_3_2;
+                 CLUREF T_3_3;
+-                T_3_1.num = pos.num + 8;
+-                 if ((T_3_1.num > 0 && pos.num < 0 && 8 < 0) || 
+-                     (T_3_1.num < 0 && pos.num > 0 && 8 > 0)) {
++                if (__builtin_add_overflow(pos.num, 8, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 err = intOPmod(pos, CLU_8, &T_3_2);
+                 if (err != ERR_ok) goto ex_0;
+-                T_3_3.num = T_3_1.num - T_3_2.num;
+-                 if ((T_3_3.num >= 0 && T_3_1.num < 0 && (-T_3_2.num) < 0) || 
+-                     (T_3_3.num <= 0 && T_3_1.num > 0 && (-T_3_2.num) > 0)) {
++                if (__builtin_sub_overflow(T_3_1.num, T_3_2.num, &T_3_3.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 pos.num = T_3_3.num;
+@@ -10276,9 +10144,7 @@ CLUREF *ret_1;
+   LINE(1398);
+                 {
+                 CLUREF T_3_1;
+-                T_3_1.num = pos.num + 2;
+-                 if ((T_3_1.num > 0 && pos.num < 0 && 2 < 0) || 
+-                     (T_3_1.num < 0 && pos.num > 0 && 2 > 0)) {
++                if (__builtin_add_overflow(pos.num, 2, &T_3_1.num)) {
+                     err = ERR_overflow;
+                     goto ex_0;}
+                 pos.num = T_3_1.num;
+@@ -10556,9 +10422,7 @@ CLUREF *ret_1;
+   LINE(1437);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = i.num + 1;
+-         if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) || 
+-             (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         i.num = T_3_1.num;
+@@ -10603,9 +10467,7 @@ CLUREF *ret_1;
+   LINE(1443);
+         {
+         CLUREF T_3_1;
+-        T_3_1.num = i.num + 1;
+-         if ((T_3_1.num > 0 && i.num < 0 && 1 < 0) || 
+-             (T_3_1.num < 0 && i.num > 0 && 1 > 0)) {
++        if (__builtin_add_overflow(i.num, 1, &T_3_1.num)) {
+             err = ERR_overflow;
+             goto ex_1;}
+         i.num = T_3_1.num;
+@@ -12080,9 +11942,7 @@ errcode streamOP_close_all()
+   LINE(1638);
+             {
+             CLUREF T_4_1;
+-            T_4_1.num = i.num + 1;
+-             if ((T_4_1.num > 0 && i.num < 0 && 1 < 0) || 
+-                 (T_4_1.num < 0 && i.num > 0 && 1 > 0)) {
++            if (__builtin_add_overflow(i.num, 1, &T_4_1.num)) {
+                 err = ERR_overflow;
+                 goto ex_2;}
+             i.num = T_4_1.num;
+diff --git a/sys/clu/stream.clu b/sys/clu/stream.clu
+index 9289f90..4ffadb2 100644
+--- a/sys/clu/stream.clu
++++ b/sys/clu/stream.clu
+@@ -772,11 +772,11 @@ getl = proc (st: cvt) returns (string)
+ 	   tag istr (sb: sbuf):
+ 		index: int := sb.index
+ 		if index > string$size(sb.chars)
+-		   then sb.newln := ' '
+-			return(line)
++		   then % the newline that create_input added: scripts get it too
++			sb.newln := ' '
++		   else sb.index := index + 1
++			sb.line := sb.line + 1
+ 		   end
+-		sb.index := index + 1
+-		sb.line := sb.line + 1
+ 	   others:
+ 	   end
+ 	if st.scripting
+-- 
+2.53.0
+
