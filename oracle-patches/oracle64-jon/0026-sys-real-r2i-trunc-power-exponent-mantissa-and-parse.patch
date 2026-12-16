@@ -1,0 +1,176 @@
+From f9d997b4249ba98055b6e06c7ac1c00a72f3654a Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:01:48 +0100
+Subject: [PATCH] sys: real$r2i, trunc, power, exponent, mantissa and parse
+ signal as specified
+
+The CLU reference manual (Appendix I) specifies signals that the
+implementation of real did not raise:
+
+- r2i and trunc signal overflow when the truncated value is not an int.
+  r2i never signaled, and trunc only above maxint; both returned the
+  least int instead. The signal of r2i was misspelled "oveflow" in
+  basic.types (and in debug/libinfo.h); it is now overflow.
+- power signals complex_result for a negative number to a power that is
+  not whole, and zero_divide for zero to a negative power. The first
+  signaled overflow, the second returned infinity.
+- exponent and mantissa normalize the mantissa to 1 <= m < 10; at a
+  power of ten they stopped at 10 (exponent(1000.0) was 2, mantissa
+  10.0).
+- parse accepts the whole string only if it is a real: an optional
+  sign, digits with an optional point and fraction or a point and
+  digits, and an optional exponent. Trailing characters ("1.5x"), blanks,
+  "inf", "nan" and hexadecimal numbers signal bad_format. A value too
+  large for a real signals overflow, a nonzero value too small signals
+  underflow.
+---
+ cmpclu/basic.types     |  2 +-
+ code/cmp/basic.types   |  2 +-
+ code/sysasm/Opt/real.c | 49 ++++++++++++++++++++++++++++++++++++------
+ debug/libinfo.h        |  2 +-
+ 4 files changed, 45 insertions(+), 10 deletions(-)
+
+diff --git a/cmpclu/basic.types b/cmpclu/basic.types
+index 85d0207..d6ac67e 100644
+--- a/cmpclu/basic.types
++++ b/cmpclu/basic.types
+@@ -240,7 +240,7 @@ max = proc (r1, r2: real) returns (real)
+ i2r = proc (i: int) returns (real) signals (overflow)
+ 	end i2r
+ 
+-r2i = proc (r: real) returns (int) signals (oveflow)
++r2i = proc (r: real) returns (int) signals (overflow)
+ 	end r2i
+ 
+ trunc = proc (r: real) returns (int) signals (overflow)
+diff --git a/code/cmp/basic.types b/code/cmp/basic.types
+index d8c38a5..19b5390 100644
+--- a/code/cmp/basic.types
++++ b/code/cmp/basic.types
+@@ -242,7 +242,7 @@ max = proc (r1, r2: real) returns (real)
+ i2r = proc (i: int) returns (real) signals (overflow)
+ 	end i2r
+ 
+-r2i = proc (r: real) returns (int) signals (oveflow)
++r2i = proc (r: real) returns (int) signals (overflow)
+ 	end r2i
+ 
+ trunc = proc (r: real) returns (int) signals (overflow)
+diff --git a/code/sysasm/Opt/real.c b/code/sysasm/Opt/real.c
+index 03ba25a..39c44be 100644
+--- a/code/sysasm/Opt/real.c
++++ b/code/sysasm/Opt/real.c
+@@ -43,6 +43,9 @@ static char rcsid[] = "$Header: /pm/src/site/pclu/code/base/RCS/real.c,v 1.8 91/
+ /*						*/
+ 
+ #include <stdio.h>
++#include <ctype.h>
++#include <math.h>
++#include <stdlib.h>
+ #include "pclu_err.h"
+ #include "pclu_sys.h"
+ 
+@@ -120,6 +123,9 @@ double temp, dr, dexp;
+ 
+ 	dr = (double) r.real;
+ 	dexp = (double) exp.real;
++	/* a negative number to a power that is not whole has a complex result */
++	if (dr < 0.0 && dexp != floor(dexp)) signal(ERR_complex_result);
++	if (dr == 0.0 && dexp < 0.0) signal(ERR_zero_divide);
+ 	temp = pow(dr, dexp);
+ 	if (isnan(temp)) signal(ERR_overflow);
+ 	ans->real = temp; 
+@@ -160,6 +166,10 @@ CLUREF i, *ans;
+ errcode realOPr2i(r, ans)
+ CLUREF r, *ans;
+ {
++	/* overflow if the truncated value is not an int (NaN included) */
++	if (!((double)r.real >= (double)(long)intOPleastint
++	      && (double)r.real < -(double)(long)intOPleastint))
++		signal(ERR_overflow);
+ 	ans->num = (long)r.real;
+ 	signal(ERR_ok);
+ 	}
+@@ -169,7 +179,10 @@ CLUREF x, *ans;
+ {
+ long temp;
+ 
+-	if (x.real > intOPmaxint) signal(ERR_overflow);
++	/* overflow if the truncated value is not an int (NaN included) */
++	if (!((double)x.real >= (double)(long)intOPleastint
++	      && (double)x.real < -(double)(long)intOPleastint))
++		signal(ERR_overflow);
+ 	temp = (long) x.real;
+ 	ans->num = temp;
+ 	signal(ERR_ok);
+@@ -188,7 +201,7 @@ float mant;
+ 	if (r.real < 0.0) r.real = -r.real;
+ 	exp.num = 0;
+ 	mant = r.real;
+-	for(; mant > 10.0;) {
++	for(; mant >= 10.0;) {
+ 		mant = mant/10.0;
+ 		exp.num += 1;
+ 		}
+@@ -215,7 +228,7 @@ bool minus;
+ 	if (r.real < 0.0) {minus = true; r.real = -r.real;}
+ 		else {minus = false;}
+ 	mant = r.real;
+-	for(; mant > 10.0;) {
++	for(; mant >= 10.0;) {
+ 		mant = mant/10.0;
+ 		}
+ 	for(; mant < 1.0;) {
+@@ -230,10 +243,32 @@ errcode realOPparse(s, ans)
+ CLUREF s, *ans;
+ {
+ float temp;
+-int cnt;
+-
+-	cnt = sscanf(s.str->data, "%f", &temp);
+-	if (cnt != 1 /* 0, or EOF for an empty or blank string */) signal(ERR_bad_format);
++long i, n, digits;
++bool nonzero;
++char *p;
++
++	/* the whole string must be a real: [sign] digits [. [digits]] or
++	   [sign] . digits, then [e or E [sign] digits]; no blanks, no inf or nan */
++	p = s.str->data;
++	n = s.str->size;
++	i = 0; digits = 0; nonzero = false;
++	if (i < n && (p[i] == '+' || p[i] == '-')) i++;
++	for (; i < n && isdigit((unsigned char) p[i]); i++, digits++)
++		if (p[i] != '0') nonzero = true;
++	if (i < n && p[i] == '.')
++		for (i++; i < n && isdigit((unsigned char) p[i]); i++, digits++)
++			if (p[i] != '0') nonzero = true;
++	if (digits == 0) signal(ERR_bad_format);
++	if (i < n && (p[i] == 'e' || p[i] == 'E')) {
++		i++;
++		if (i < n && (p[i] == '+' || p[i] == '-')) i++;
++		if (i == n || !isdigit((unsigned char) p[i])) signal(ERR_bad_format);
++		while (i < n && isdigit((unsigned char) p[i])) i++;
++		}
++	if (i != n) signal(ERR_bad_format);
++	temp = strtof(p, NULL);
++	if (isinf(temp)) signal(ERR_overflow);
++	if (temp == 0.0 && nonzero) signal(ERR_underflow);
+ 	ans->real = temp;
+ 	signal(ERR_ok);
+ }
+diff --git a/debug/libinfo.h b/debug/libinfo.h
+index 9eca95c..c6a0bd4 100644
+--- a/debug/libinfo.h
++++ b/debug/libinfo.h
+@@ -926,7 +926,7 @@ dbg_info_generic dbg_info_realOPi2r_data = {0, 14, "real$i2r", "real", 0, 0, rea
+ struct dbg_info* dbg_info_realOPi2r = (struct dbg_info*)&dbg_info_realOPi2r_data;
+ extern errcode realOPr2i();
+ static Vlist1 vals_realOPr2i = {0, 1, {0, 2, "", &int_ops, ""}};
+-static sig_desc0 sig_realOPr2i_1 = {0, 2, "oveflow", {0,0}};
++static sig_desc0 sig_realOPr2i_1 = {0, 2, "overflow", {0,0}};
+ static siglist1 sigs_realOPr2i = {0, 1, (sig_desc*)&sig_realOPr2i_1};
+ dbg_info_generic dbg_info_realOPr2i_data = {0, 14, "real$r2i", "real", 0, 0, realOPr2i, 1, (Vlist0*)&vals_realOPr2i, (siglist0*)&sigs_realOPr2i,&NO_VALS,&NO_VALS,&NO_VALS,&NO_VALS,&NO_PARMS,&NO_PARMS};
+ struct dbg_info* dbg_info_realOPr2i = (struct dbg_info*)&dbg_info_realOPr2i_data;
+-- 
+2.53.0
+

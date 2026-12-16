@@ -1,0 +1,68 @@
+From 59cc25c60e285141f27ce54115d5790dbe6e85d5 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:00:16 +0100
+Subject: [PATCH] sys: gets on a string stream adds no newline the string did
+ not lack
+
+stream$create_input(s) adds a newline to the stream only if s is
+nonempty and does not end with one (CLU reference manual, III.5). When
+gets read to the end of such a stream with terminators that do not
+include a newline, it appended a newline whether or not one had been
+added: create_input("a\nb\n") and gets(st, "x") gave "a\nb\n\n". It now
+appends the newline only if create_input added one.
+
+code/sysclu/Opt/stream.c is regenerated from sys/clu/stream.clu with the
+patched compiler.
+---
+ code/sysclu/Opt/stream.c | 21 ++++++++++++++++-----
+ sys/clu/stream.clu       |  2 +-
+ 2 files changed, 17 insertions(+), 6 deletions(-)
+
+diff --git a/code/sysclu/Opt/stream.c b/code/sysclu/Opt/stream.c
+index 06465ae..b784d82 100644
+--- a/code/sysclu/Opt/stream.c
++++ b/code/sysclu/Opt/stream.c
+@@ -6534,11 +6534,22 @@ CLUREF *ret_1;
+     CLUREF T_1_1;
+     CLUREF T_1_2;
+     CLUREF T_1_3;
+-    T_1_1.ch = '\n';
+-    err = stringOPindexc(T_1_1, term, &T_1_2);
+-    if (err != ERR_ok) goto ex_0;
+-    T_1_3.num = (T_1_2.num == 0)? true : false;
+-    if (T_1_3.num == true) {
++    CLUREF T_1_4;
++    CLUREF T_1_5;
++    CLUREF T_1_6;
++    CLUREF T_1_7;
++    T_1_2.num = sb.vec->data[3];
++    T_1_3.ch = '\n';
++    T_1_4.num = (T_1_2.ch == T_1_3.ch)? true : false;
++    T_1_1.num = T_1_4.num;
++    if (T_1_4.num) {
++        T_1_5.ch = '\n';
++        err = stringOPindexc(T_1_5, term, &T_1_6);
++        if (err != ERR_ok) goto ex_0;
++        T_1_7.num = (T_1_6.num == 0)? true : false;
++        T_1_1.num = T_1_7.num;
++    }
++    if (T_1_1.num == true) {
+ 
+   LINE(943);
+         {
+diff --git a/sys/clu/stream.clu b/sys/clu/stream.clu
+index 4ffadb2..58d3345 100644
+--- a/sys/clu/stream.clu
++++ b/sys/clu/stream.clu
+@@ -939,7 +939,7 @@ str_get = proc (sb: sbuf, term: string) returns (string) signals (end_of_file)
+ 	   end
+ 	sb.index := last
+ 	s: string := string$rest(chars, first)
+-	if string$indexc('\n', term) = 0
++	if sb.newln = '\n'  cand  string$indexc('\n', term) = 0 % added by create_input
+ 	   then sb.newln := ' '
+ 		sb.line := sb.line + 1
+ 		s := string$append(s, '\n')
+-- 
+2.53.0
+

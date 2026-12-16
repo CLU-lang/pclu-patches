@@ -1,0 +1,44 @@
+From 78779662591b4c211150b25f2f79a3fca640e990 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:00:41 +0100
+Subject: [PATCH] lib: link_file and symlink_file pass the characters of the
+ names
+
+link_file and symlink_file passed the CLU string objects of the two file
+names to link(2) and symlink(2) instead of their characters, so both
+always signaled not_possible("No such file or directory"). They now pass
+the characters.
+---
+ code/libasm/Opt/link_file.c    | 2 +-
+ code/libasm/Opt/symlink_file.c | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/code/libasm/Opt/link_file.c b/code/libasm/Opt/link_file.c
+index 2a1f970..91919a7 100644
+--- a/code/libasm/Opt/link_file.c
++++ b/code/libasm/Opt/link_file.c
+@@ -43,7 +43,7 @@ CLUREF wd, oname, nname, home;
+ 	err = file_nameOPunparse(nname, &nname);
+ 	if (err != ERR_ok) resignal(err);
+ 
+-	uerr = link(oname.ref, nname.ref);
++	uerr = link(oname.str->data, nname.str->data);
+ 	if (uerr == 0) {
+ 		signal(ERR_ok);
+ 		}
+diff --git a/code/libasm/Opt/symlink_file.c b/code/libasm/Opt/symlink_file.c
+index c82cff0..36a369c 100644
+--- a/code/libasm/Opt/symlink_file.c
++++ b/code/libasm/Opt/symlink_file.c
+@@ -43,7 +43,7 @@ CLUREF wd, oname, nname, home;
+ 	err = file_nameOPunparse(nname, &nname);
+ 	if (err != ERR_ok) resignal(err);
+ 
+-	uerr = symlink(oname.ref, nname.ref);
++	uerr = symlink(oname.str->data, nname.str->data);
+ 	if (uerr == 0) {
+ 		signal(ERR_ok);
+ 		}
+-- 
+2.53.0
+

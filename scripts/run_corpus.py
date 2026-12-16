@@ -78,12 +78,15 @@ def sh(cmd, cwd, env, timeout, stdin=subprocess.DEVNULL):
 
 
 # Fallback ladder: plain compile; spec first (forward references); + misc.lib (bigint);
-# + useful.lib (get_argv, log, ...).  The first variant that links wins.
+# + useful.lib (get_argv, log, ...); + lowlev.lib (set_argv, _local_time).  The first
+# variant that links wins.
 LADDER = [
     ("plain", []),
     ("spec", ["-spec", "src"]),
     ("misc", ["-merge", "~CLU/lib/misc", "-spec", "src"]),
     ("misc+useful", ["-merge", "~CLU/lib/misc", "-merge", "~CLU/lib/useful", "-spec", "src"]),
+    ("misc+useful+lowlev", ["-merge", "~CLU/lib/misc", "-merge", "~CLU/lib/useful",
+                            "-merge", "~CLU/lib/lowlev", "-spec", "src"]),
 ]
 
 

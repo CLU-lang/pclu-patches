@@ -1,0 +1,50 @@
+From 5ceaa82dbc33b7e03b4cdfe180507da1f879f6dc Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:00:42 +0100
+Subject: [PATCH 25/27] lib: link_file and symlink_file pass the characters of
+ the names
+
+link_file and symlink_file passed the CLU string objects of the two file
+names to link(2) and symlink(2) instead of their characters, so both
+always signaled not_possible("No such file or directory"). They now pass
+the characters.
+
+In this source, link_file also tested the result of link(2) the wrong way
+round: it signaled not_possible when the link was made and returned
+normally when it failed. It now signals only when link(2) fails.
+---
+ code/libasm/Opt/link_file.c    | 4 ++--
+ code/libasm/Opt/symlink_file.c | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/code/libasm/Opt/link_file.c b/code/libasm/Opt/link_file.c
+index 5737f9f..674c92a 100644
+--- a/code/libasm/Opt/link_file.c
++++ b/code/libasm/Opt/link_file.c
+@@ -39,8 +39,8 @@ link_file(CLUREF ofn, CLUREF nfn)
+     if (err != ERR_ok)
+ 	goto ex_0;
+ 
+-    status = link(oname.ref, nname.ref);
+-    if (status == 0) {
++    status = link(oname.str->data, nname.str->data);
++    if (status != 0) {
+ 	elist[0] = _unix_erstr(errno);
+ 	signal(ERR_not_possible);
+     }
+diff --git a/code/libasm/Opt/symlink_file.c b/code/libasm/Opt/symlink_file.c
+index 9cf6c3e..3a2e42a 100644
+--- a/code/libasm/Opt/symlink_file.c
++++ b/code/libasm/Opt/symlink_file.c
+@@ -39,7 +39,7 @@ symlink_file(CLUREF ofn, CLUREF nfn)
+     if (err != ERR_ok)
+ 	goto ex_0;
+ 
+-    status = symlink(oname.ref, nname.ref);
++    status = symlink(oname.str->data, nname.str->data);
+     if (status != 0) {
+ 	elist[0] = _unix_erstr(errno);
+ 	signal(ERR_not_possible);
+-- 
+2.53.0
+

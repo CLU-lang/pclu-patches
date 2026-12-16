@@ -1,0 +1,164 @@
+From d77d055ee0b2bd9fe1161cd17a39c933373d5a05 Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:01:49 +0100
+Subject: [PATCH 27/27] sys: real$r2i, trunc, power, exponent, mantissa and
+ parse signal as specified
+
+The CLU reference manual (Appendix I) specifies signals that the
+implementation of real did not raise:
+
+- r2i and trunc signal overflow when the truncated value is not an int.
+  r2i never signaled, and trunc only above maxint; both returned the
+  least int instead. The signal of r2i was misspelled "oveflow" in
+  basic.types (and in debug/libinfo.h); it is now overflow.
+- power signals complex_result for a negative number to a power that is
+  not whole, and zero_divide for zero to a negative power. The first
+  signaled overflow, the second returned infinity.
+- exponent and mantissa normalize the mantissa to 1 <= m < 10; at a
+  power of ten they stopped at 10 (exponent(1000.0) was 2, mantissa
+  10.0).
+- parse accepts the whole string only if it is a real: an optional
+  sign, digits with an optional point and fraction or a point and
+  digits, and an optional exponent. Trailing characters ("1.5x"), blanks,
+  "inf", "nan" and hexadecimal numbers signal bad_format. A value too
+  large for a real signals overflow, a nonzero value too small signals
+  underflow.
+---
+ cmp/basic.types        |  2 +-
+ code/sysasm/Opt/real.c | 63 +++++++++++++++++++++++++++++++++++++-----
+ 2 files changed, 57 insertions(+), 8 deletions(-)
+
+diff --git a/cmp/basic.types b/cmp/basic.types
+index 2896a1a..b029f31 100644
+--- a/cmp/basic.types
++++ b/cmp/basic.types
+@@ -240,7 +240,7 @@ max = proc (r1, r2: real) returns (real)
+ i2r = proc (i: int) returns (real) signals (overflow)
+ 	end i2r
+ 
+-r2i = proc (r: real) returns (int) signals (oveflow)
++r2i = proc (r: real) returns (int) signals (overflow)
+ 	end r2i
+ 
+ trunc = proc (r: real) returns (int) signals (overflow)
+diff --git a/code/sysasm/Opt/real.c b/code/sysasm/Opt/real.c
+index 71275e0..570886a 100644
+--- a/code/sysasm/Opt/real.c
++++ b/code/sysasm/Opt/real.c
+@@ -7,7 +7,9 @@
+ /*						*/
+ 
+ /* Include this early b/c of "log" */
++#include <ctype.h>
+ #include <math.h>
++#include <stdlib.h>
+ #include <stdint.h>
+ #include <string.h>
+ 
+@@ -93,6 +95,12 @@ realOPpower(CLUREF r, CLUREF exp, CLUREF *ans)
+ 
+     dr = (double) r.real;
+     dexp = (double) exp.real;
++    /* a negative number to a power that is not whole has a complex result */
++    if (dr < 0.0 && dexp != floor(dexp))
++	signal(ERR_complex_result);
++    if (dr == 0.0 && dexp < 0.0)
++	signal(ERR_zero_divide);
++
+     temp = pow(dr, dexp);
+     if (isnan(temp))
+ 	signal(ERR_overflow);
+@@ -148,6 +156,11 @@ realOPi2r(CLUREF i, CLUREF *ans)
+ errcode
+ realOPr2i(CLUREF r, CLUREF *ans)
+ {
++    /* overflow if the truncated value is not an int (NaN included) */
++    if (!((double)r.real >= (double)intOPleastint
++	  && (double)r.real < -(double)intOPleastint))
++	signal(ERR_overflow);
++
+     ans->num = (long)r.real;
+     signal(ERR_ok);
+ }
+@@ -158,7 +171,9 @@ realOPtrunc(CLUREF r, CLUREF *ans)
+ {
+     long temp;
+ 
+-    if (r.real > intOPmaxint)
++    /* overflow if the truncated value is not an int (NaN included) */
++    if (!((double)r.real >= (double)intOPleastint
++	  && (double)r.real < -(double)intOPleastint))
+ 	signal(ERR_overflow);
+ 
+     temp = (long) r.real;
+@@ -183,7 +198,7 @@ realOPexponent(CLUREF r, CLUREF *ans)
+ 
+     exp.num = 0;
+     mant = r.real;
+-    for(; mant > 10.0;) {
++    for(; mant >= 10.0;) {
+ 	mant = mant/10.0;
+ 	++exp.num;
+     }
+@@ -219,7 +234,7 @@ realOPmantissa(CLUREF r, CLUREF *ans)
+     }
+ 
+     mant = r.real;
+-    for(; mant > 10.0;) {
++    for(; mant >= 10.0;) {
+ 	mant = mant/10.0;
+     }
+     for(; mant < 1.0;) {
+@@ -238,11 +253,45 @@ errcode
+ realOPparse(CLUREF s, CLUREF *ans)
+ {
+     float temp;
+-    int cnt;
+-
+-    cnt = sscanf(s.str->data, "%f", &temp);
+-    if (cnt != 1 /* 0, or EOF for an empty or blank string */)
++    long i, n, digits;
++    bool nonzero;
++    char *p;
++
++    /* the whole string must be a real: [sign] digits [. [digits]] or
++       [sign] . digits, then [e or E [sign] digits]; no blanks, no inf or nan */
++    p = s.str->data;
++    n = s.str->size;
++    i = 0;
++    digits = 0;
++    nonzero = false;
++    if (i < n && (p[i] == '+' || p[i] == '-'))
++	i++;
++    for (; i < n && isdigit((unsigned char) p[i]); i++, digits++)
++	if (p[i] != '0')
++	    nonzero = true;
++    if (i < n && p[i] == '.')
++	for (i++; i < n && isdigit((unsigned char) p[i]); i++, digits++)
++	    if (p[i] != '0')
++		nonzero = true;
++    if (digits == 0)
+ 	signal(ERR_bad_format);
++    if (i < n && (p[i] == 'e' || p[i] == 'E')) {
++	i++;
++	if (i < n && (p[i] == '+' || p[i] == '-'))
++	    i++;
++	if (i == n || !isdigit((unsigned char) p[i]))
++	    signal(ERR_bad_format);
++	while (i < n && isdigit((unsigned char) p[i]))
++	    i++;
++    }
++    if (i != n)
++	signal(ERR_bad_format);
++
++    temp = strtof(p, NULL);
++    if (isinf(temp))
++	signal(ERR_overflow);
++    if (temp == 0.0 && nonzero)
++	signal(ERR_underflow);
+ 
+     ans->real = temp;
+     signal(ERR_ok);
+-- 
+2.53.0
+

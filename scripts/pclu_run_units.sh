@@ -28,7 +28,8 @@ for f in "$case"/lib/*.clu; do
 done
 cp "$case/src.clu" "$w/"; names="$names src"; objects="$objects src.o"
 for f in "$case"/*.equ "$case"/lib/*.equ; do [ -f "$f" ] && cp "$f" "$w/"; done
-for flags in "" "-merge ~CLU/lib/misc" "-merge ~CLU/lib/misc -merge ~CLU/lib/useful"; do
+for flags in "" "-merge ~CLU/lib/misc" "-merge ~CLU/lib/misc -merge ~CLU/lib/useful" \
+             "-merge ~CLU/lib/misc -merge ~CLU/lib/useful -merge ~CLU/lib/lowlev"; do
   (cd "$w" && rm -f $objects prog &&
      "$CLUHOME/exe/pclu" $flags -spec $names -opt -compile $names &&
      "$CLUHOME/exe/plink" -opt -o prog $objects) >> "$w/compile.log" 2>&1

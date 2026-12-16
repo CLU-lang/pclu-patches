@@ -16,7 +16,8 @@ cp "$src" "$w/src.clu"
 # Equate files next to the source, for "# include".
 for f in "$(dirname "$src")"/*.equ; do [ -f "$f" ] && cp "$f" "$w/"; done
 for flags in "" "-spec src" "-merge ~CLU/lib/misc -spec src" \
-             "-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src"; do
+             "-merge ~CLU/lib/misc -merge ~CLU/lib/useful -spec src" \
+             "-merge ~CLU/lib/misc -merge ~CLU/lib/useful -merge ~CLU/lib/lowlev -spec src"; do
   rm -f "$w/src.o" "$w/prog"
   # $flags is unquoted on purpose (word splitting); pclu expands ~CLU itself.
   (cd "$w" && "$CLUHOME/exe/pclu" $flags -opt -compile src &&
