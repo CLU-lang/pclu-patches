@@ -1,0 +1,55 @@
+From 921e30030935dcc086f6ce9ab02af7b3d10e7dbc Mon Sep 17 00:00:00 2001
+From: stefan-zobel <stefan-zobel@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 12:49:19 +0100
+Subject: [PATCH] lib: date_sub moves a day the month lacks after subtracting
+ years
+
+date_sub checked the day against its month again only when months were
+subtracted. With years alone it returned at once, so one year before
+29 February 2024 was 29 February 2023, a date that does not exist. The
+second pass now also runs when years are subtracted, so such a day moves
+into the next month (1 March 2023), as it already did for months.
+
+code/libclu/Opt/dparse.c is regenerated from lib/clu/dparse.clu with the
+patched compiler.
+---
+ code/libclu/Opt/dparse.c | 9 ++++++++-
+ lib/clu/dparse.clu       | 2 +-
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/code/libclu/Opt/dparse.c b/code/libclu/Opt/dparse.c
+index aa4480f..ff21deb 100644
+--- a/code/libclu/Opt/dparse.c
++++ b/code/libclu/Opt/dparse.c
+@@ -1449,7 +1449,14 @@ date_sub(CLUREF d, CLUREF days, CLUREF months, CLUREF years, CLUREF *ret_1)
+   LINE(178);
+         { /* if */
+         CLUREF T_3_1;
+-        T_3_1.num = (months.num == 0);
++        CLUREF T_3_2;
++        CLUREF T_3_3;
++        T_3_2.num = (months.num == 0);
++        T_3_1.num = T_3_2.num;
++        if (T_3_2.num) {
++            T_3_3.num = (years.num == 0);
++            T_3_1.num = T_3_3.num;
++        }
+         if (T_3_1.num == true) { /* if */
+ 
+   LINE(179);
+diff --git a/lib/clu/dparse.clu b/lib/clu/dparse.clu
+index 97bd168..cf37be1 100644
+--- a/lib/clu/dparse.clu
++++ b/lib/clu/dparse.clu
+@@ -175,7 +175,7 @@ date_sub = proc (d: date, days, months, years: int) returns (date)
+ 	month := month - 1 - months
+ 	year := year - years + month / 12
+ 	month := month // 12 + 1
+-	if months = 0 then
++	if months = 0 cand years = 0 then
+ 	       return (date$create(day, month, year, hour, min, sec))
+ 	   end
+ 	months := 0
+-- 
+2.53.0
+
