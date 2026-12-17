@@ -137,9 +137,16 @@ these programs were written for a 64-bit PCLU and overflow on 32 bits. They
 are useful precisely because the JVM implementation has to fail in the same
 way.
 
-## License of the corpus
+## License
+
+Unless noted below, the files of this repository are licensed under the
+Apache License, Version 2.0 (`LICENSE`).
+
+The patches in `oracle-patches/` modify Portable CLU, which is copyright 1995
+Massachusetts Institute of Technology. They are distributed under the same
+terms as PCLU; see `COPYRIGHT-PCLU`.
 
 The programs and outputs in `corpus/rosetta/` were taken from
 [Rosetta Code](https://rosettacode.org/wiki/Category:CLU) and are available
-under the GNU Free Documentation License 1.3; `golden/*/*/src.clu` are copies
-of them. See `corpus/README.md`.
+under the GNU Free Documentation License 1.3; `golden/*/*/src.clu` and
+`golden64/*/*/src.clu` are copies of them. See `corpus/README.md`.
