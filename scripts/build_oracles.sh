@@ -3,7 +3,7 @@
 #   oracle32        jon2allen/pclu master          (32-bit, -m32, gnu89)  <- semantic reference
 #   oracle64-jon    jon2allen/pclu 64_bit_branch   (LP64)  <- 64-bit reference
 #   oracle64-oclu   OpenCLU/pclu default           (LP64, gcc15 needs gnu17 + relaxed errors)
-# The sources are cloned from private mirrors of these repositories in the CLU-lang
+# The sources are cloned from mirrors of these repositories in the CLU-lang
 # organization (see clone_mirror below); the originals stay reachable as "upstream".
 # Usage: build_oracles.sh [name...]   (default: all)
 set -u
@@ -23,9 +23,9 @@ done
 
 # clone_mirror DIR MIRROR BRANCH UPSTREAM: replaces DIR with a clone of BRANCH from the
 # mirror CLU-lang/MIRROR and adds UPSTREAM, the original repository, as the remote
-# "upstream" (BRANCH only). The mirrors are private: git needs a credential helper for
-# github.com. It is taken from $GIT_CREDENTIAL or else from the checkout being
-# replaced, and it is set in the new checkout only.
+# "upstream" (BRANCH only). Cloning needs no credentials. A credential helper for
+# pushing to the mirror, if any, is taken from $GIT_CREDENTIAL or else from the
+# checkout being replaced, and it is set in the new checkout only.
 clone_mirror() {
   local d=$1 m=$2 b=$3 u=$4 helper cred=()
   helper=${GIT_CREDENTIAL:-$(git -C "$d" config --local --get credential.helper 2>/dev/null)}
