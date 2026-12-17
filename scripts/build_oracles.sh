@@ -3,6 +3,8 @@
 #   oracle32        jon2allen/pclu master          (32-bit, -m32, gnu89)  <- semantic reference
 #   oracle64-jon    jon2allen/pclu 64_bit_branch   (LP64)  <- 64-bit reference
 #   oracle64-oclu   OpenCLU/pclu default           (LP64, gcc15 needs gnu17 + relaxed errors)
+# The sources are cloned from private mirrors of these repositories in the CLU-lang
+# organization (see clone_mirror below); the originals stay reachable as "upstream".
 # Usage: build_oracles.sh [name...]   (default: all)
 set -u
 # Other work may share this machine: cap memory and run at low priority.
@@ -19,8 +21,21 @@ for c in cc gcc; do
   chmod +x "$R/deps/bin/$c"
 done
 
+# clone_mirror DIR MIRROR BRANCH UPSTREAM: replaces DIR with a clone of BRANCH from the
+# mirror CLU-lang/MIRROR and adds UPSTREAM, the original repository, as the remote
+# "upstream" (BRANCH only). The mirrors are private: git needs a credential helper for
+# github.com. It is taken from $GIT_CREDENTIAL or else from the checkout being
+# replaced, and it is set in the new checkout only.
+clone_mirror() {
+  local d=$1 m=$2 b=$3 u=$4 helper cred=()
+  helper=${GIT_CREDENTIAL:-$(git -C "$d" config --local --get credential.helper 2>/dev/null)}
+  [ -n "$helper" ] && cred=(-c "credential.helper=$helper")
+  rm -rf "$d" && git clone -q "${cred[@]}" -b "$b" "https://github.com/CLU-lang/$m" "$d" &&
+    git -C "$d" remote add -t "$b" upstream "$u"
+}
+
 build_oracle32() {
-  rm -rf oracle32 && git clone -q -b master https://github.com/jon2allen/pclu oracle32 || return 1
+  clone_mirror oracle32 pclu-mirror-jon2allen master https://github.com/jon2allen/pclu || return 1
   # Local branch "oracle" = master + oracle-patches/oracle32/*.patch: SSE2 instead of
   # x87 floating point, int arithmetic as specified by the CLU reference manual, bit
   # operations that work as documented, and fixes of the library and the compiler
@@ -30,7 +45,7 @@ build_oracle32() {
   (cd oracle32 && export CLUHOME=$PWD && make all) > logs/oracle32.log 2>&1
 }
 build_oracle64_jon() {
-  rm -rf oracle64-jon && git clone -q -b 64_bit_branch https://github.com/jon2allen/pclu oracle64-jon || return 1
+  clone_mirror oracle64-jon pclu-mirror-jon2allen 64_bit_branch https://github.com/jon2allen/pclu || return 1
   # Local branch "oracle" = 64_bit_branch 8d10308 + oracle-patches/oracle64-jon/*.patch:
   # the patches of oracle32 except the 32-bit build flags, ported to the 64-bit branch.
   ( cd oracle64-jon && git checkout -q -b oracle 8d1030837cb17d1c440c1b32cf2f6d4cf51f5a1a &&
@@ -49,7 +64,7 @@ build_oracle64_oclu() {
       (cd gc-8.2.12 && ./configure -q --enable-static=yes --enable-shared=no --enable-threads=no --prefix="$HOME_OCLU/local" && make -s && make -s install)
     ) > logs/deps.log 2>&1 || return 1
   fi
-  rm -rf oracle64-oclu && git clone -q https://github.com/OpenCLU/pclu oracle64-oclu || return 1
+  clone_mirror oracle64-oclu pclu-mirror-openclu default https://github.com/OpenCLU/pclu || return 1
   # Local branch "oracle" = default 5211b19 + oracle-patches/oracle64-oclu/*.patch: the
   # patches of oracle32 except the 32-bit build flags, rewritten for OpenCLU's sources,
   # plus the 64-bit range for leastint, maxint and sqrtmax.
