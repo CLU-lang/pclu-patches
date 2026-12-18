@@ -4,7 +4,8 @@
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, and a second set of 100 drawn on in the same order by the same
 rules. Then 26 of the 27 drawn tasks that had been rejected for their
-computing time (see the last section).
+computing time (see the section on them). Then solutions written outside
+the draw (see the last section).
 
 ## Procedure
 
@@ -385,3 +386,13 @@ compiling, as recorded in the golden case.
 | [Prime numbers whose neighboring pairs are tetraprimes](https://rosettacode.org/wiki/Prime_numbers_whose_neighboring_pairs_are_tetraprimes) | `Prime_numbers_whose_neighboring_pairs_are_tetraprimes` | yes | 0.6 | with the stretch goal up to 10,000,000 |
 | [Topswops](https://rosettacode.org/wiki/Topswops) | `Topswops` | yes | 0.3 | the backward search of the C solution |
 | [Superpermutation minimisation](https://rosettacode.org/wiki/Superpermutation_minimisation) | `Superpermutation_minimisation` | part | 0.3 | the construction of the C solution for n = 0 .. 9, checked to contain every permutation for n = 1 .. 7 |
+
+## Solutions outside the draw
+
+Tasks solved on their own, not drawn by the rules above (the trivial ones
+among them were excluded from the candidates). Each is checked and turned
+into golden cases like the others.
+
+| Task | Directory | Page output | Shows |
+|---|---|---|---|
+| [Parametric polymorphism](https://rosettacode.org/wiki/Parametric_polymorphism) | `Parametric_polymorphism` | yes | a parameterized cluster (a binary tree) whose `insert` has a `where` clause of its own, and a procedure `map[a, b]` with two type parameters |

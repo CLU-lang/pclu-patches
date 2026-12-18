@@ -1,0 +1,3 @@
+Parametric polymorphism
+https://rosettacode.org/wiki/Parametric_polymorphism
+revision 422983
