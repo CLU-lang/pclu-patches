@@ -1,0 +1,2 @@
+word32
+digest

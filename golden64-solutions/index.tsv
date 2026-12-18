@@ -63,10 +63,12 @@ Dijkstra_s_algorithm	main	0
 Display_an_outline_as_a_nested_table	main	0
 Doubly-linked_list_Definition	main	0
 Duffinian_numbers	main	0
+EKG_sequence_convergence	main	0
 Earliest_difference_between_prime_gaps	main	0
 Eertree	main	0
 Elementary_cellular_automaton	main	0
 Elementary_cellular_automaton_Infinite_length	main	0
+Elliptic_Curve_Digital_Signature_Algorithm	main	0
 Engel_expansion	main	0
 Erd_s-Nicolas_numbers	main	0
 Erd_s_Woods_numbers	main	0
@@ -89,12 +91,15 @@ French_Republican_calendar	main	0
 Functional_coverage_tree	main	0
 Gauss-Jordan_matrix_inversion	main	0
 Gaussian_primes	main	0
+Greatest_prime_dividing_the_n-th_cubefree_number	main	0
 Greedy_algorithm_for_Egyptian_fractions	main	0
+Hamming_numbers	main	0
 Heronian_triangles	main	0
 Hex_dump	main	0
 Holidays_related_to_Easter	main	0
 Home_primes	main	0
 Hopcroft-Karp_Algorithm	main	0
+Huffman_coding	main	0
 IBAN	main	0
 I_m_a_software_engineer_get_me_out_of_here	main	0
 Imaginary_base_numbers	main	0
@@ -107,11 +112,13 @@ JSON_pointer	main	0
 Jaro-Winkler_distance	main	0
 Johnson_s_algorithm	main	0
 Jordan-P_lya_numbers	main	0
+K-d_tree	main	0
 Kirkpatrick_Seidel_algorithm	main	0
 Knapsack_problem_0-1	main	0
 Knapsack_problem_Bounded	main	0
 Knapsack_problem_Unbounded	main	0
 Knight_s_tour	main	0
+Knuth_s_power_tree	main	0
 Kosaraju	main	0
 LZW_compression	main	0
 Lah_numbers	main	0
@@ -164,6 +171,7 @@ Parsing_Shunting-yard_algorithm	main	0
 Peaceful_chess_queen_armies	main	0
 Pell_numbers	main	0
 Penta-power_prime_seeds	main	0
+Pentomino_tiling	main	0
 Percolation_Bond_percolation	main	0
 Percolation_Site_percolation	main	0
 Permutations_Derangements	main	0
@@ -172,6 +180,7 @@ Permutations_by_swapping	main	0
 Pi	main	0
 Pierpont_primes	main	0
 Pisano_period	main	0
+Playfair_cipher	main	0
 Polynomial_regression	main	0
 Prime_conspiracy	main	0
 Prime_numbers_whose_neighboring_pairs_are_tetraprimes	main	0
@@ -215,6 +224,7 @@ Stable_marriage_problem	main	0
 Statistics_Normal_distribution	main	0
 Stirling_numbers_of_the_first_kind	main	0
 Stirling_numbers_of_the_second_kind	main	0
+Straddling_checkerboard	main	0
 Strassen_s_algorithm	main	0
 Subtractive_generator	main	0
 Super-Poulet_numbers	main	0

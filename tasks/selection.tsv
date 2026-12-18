@@ -569,3 +569,26 @@ Apply a digital filter (direct form II transposed)	rejected:real-precision	the f
 Solve a Numbrix puzzle	accepted	
 Experimental Verification of the NKTg Law Using NASA Neptune Data (2023–2024)	rejected:real-precision	computations on measured data in double precision
 Gauss-Jordan matrix inversion	accepted	
+Elliptic Curve Digital Signature Algorithm	accepted	
+Sort a list of object identifiers	rejected:trivial	one sort with a comparison
+Straddling checkerboard	accepted	
+Pentomino tiling	accepted	
+Hamming numbers	accepted	
+Memory layout of a data structure	rejected:language-feature	asks for bit fields in a given memory layout
+Main step of GOST 28147-89	rejected:trivial	one round function
+Cuban primes	rejected:compute	the 100,000th cuban prime needs some 770,000 primality tests of numbers up to 1.8 * 10^12
+Permutations	rejected:trivial	one permutation generator
+Next highest int from digits	rejected:trivial	one next-permutation step
+Test a function	rejected:language-feature	asks for a testing library
+Greatest prime dividing the n-th cubefree number	accepted	
+Knuth's power tree	accepted	
+Huffman coding	accepted	
+Playfair cipher	accepted	
+Pairs with common factors	rejected:trivial	one totient sieve and a formula
+Probabilistic choice	rejected:trivial	one weighted random selection
+Iccanobif primes	rejected:trivial	one reversal and primality test per Fibonacci number
+EKG sequence convergence	accepted	
+Draw a rotating cube	rejected:graphics	the task asks for an animation
+Numeric error propagation	rejected:real-precision	the uncertainties need double precision
+Symmetric difference	rejected:trivial	two set differences
+K-d tree	accepted	

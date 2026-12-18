@@ -1,0 +1,3 @@
+Hamming numbers
+https://rosettacode.org/wiki/Hamming_numbers
+revision 419918

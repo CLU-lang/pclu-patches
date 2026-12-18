@@ -1,0 +1,3 @@
+Knuth's power tree
+https://rosettacode.org/wiki/Knuth%27s_power_tree
+revision 422285

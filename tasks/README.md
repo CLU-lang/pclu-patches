@@ -1,9 +1,9 @@
 # New Rosetta Code solutions
 
-220 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+230 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, a second set of 100 drawn on in the same order by the same
-rules, and a third set of 50 drawn on in the same way (20 so far). Then 26 of the 27 drawn tasks that had been rejected for their
+rules, and a third set of 50 drawn on in the same way (30 so far). Then 26 of the 27 drawn tasks that had been rejected for their
 computing time (see the section on them). Then solutions written outside
 the draw (see the last section).
 
@@ -58,13 +58,13 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, first set | 100 |
 | drawn and judged, second set (draws 213 to 527) | 315 |
 | accepted, second set | 100 |
-| drawn and judged, third set so far (draws 528 to 570) | 43 |
-| accepted, third set so far | 20 |
+| drawn and judged, third set so far (draws 528 to 593) | 66 |
+| accepted, third set so far | 30 |
 
-The reasons for rejecting a drawn task, in all sets: trivial 200,
-floating point precision beyond single precision `real` 36, a demonstration
-of a language feature 32, too much computation for the interpreted JVM
-implementation 27, platform services 20, graphics 19, data not on the page
+The reasons for rejecting a drawn task, in all sets: trivial 208,
+floating point precision beyond single precision `real` 37, a demonstration
+of a language feature 34, too much computation for the interpreted JVM
+implementation 28, platform services 20, graphics 20, data not on the page
 8, unsigned 64-bit arithmetic 4, others 4.
 
 ## Findings
@@ -147,7 +147,7 @@ and on the JVM implementation with either width of `int`.
 
 ## The solutions
 
-In draw order. "Page output" marks the 101 solutions whose output
+In draw order. "Page output" marks the 103 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -375,6 +375,16 @@ cases).
 | 218 | [Rational calculator](https://rosettacode.org/wiki/Rational_calculator) | `Rational_calculator` |  |
 | 219 | [Solve a Numbrix puzzle](https://rosettacode.org/wiki/Solve_a_Numbrix_puzzle) | `Solve_a_Numbrix_puzzle` | yes |
 | 220 | [Gauss-Jordan matrix inversion](https://rosettacode.org/wiki/Gauss-Jordan_matrix_inversion) | `Gauss-Jordan_matrix_inversion` |  |
+| 221 | [Elliptic Curve Digital Signature Algorithm](https://rosettacode.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) | `Elliptic_Curve_Digital_Signature_Algorithm` |  |
+| 222 | [Straddling checkerboard](https://rosettacode.org/wiki/Straddling_checkerboard) | `Straddling_checkerboard` |  |
+| 223 | [Pentomino tiling](https://rosettacode.org/wiki/Pentomino_tiling) | `Pentomino_tiling` |  |
+| 224 | [Hamming numbers](https://rosettacode.org/wiki/Hamming_numbers) | `Hamming_numbers` | yes |
+| 225 | [Greatest prime dividing the n-th cubefree number](https://rosettacode.org/wiki/Greatest_prime_dividing_the_n-th_cubefree_number) | `Greatest_prime_dividing_the_n-th_cubefree_number` | yes |
+| 226 | [Knuth's power tree](https://rosettacode.org/wiki/Knuth%27s_power_tree) | `Knuth_s_power_tree` |  |
+| 227 | [Huffman coding](https://rosettacode.org/wiki/Huffman_coding) | `Huffman_coding` |  |
+| 228 | [Playfair cipher](https://rosettacode.org/wiki/Playfair_cipher) | `Playfair_cipher` |  |
+| 229 | [EKG sequence convergence](https://rosettacode.org/wiki/EKG_sequence_convergence) | `EKG_sequence_convergence` | yes |
+| 230 | [K-d tree](https://rosettacode.org/wiki/K-d_tree) | `K-d_tree` |  |
 
 ## Tasks once rejected for their computing time
 

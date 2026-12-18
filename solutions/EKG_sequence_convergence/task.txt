@@ -1,0 +1,3 @@
+EKG sequence convergence
+https://rosettacode.org/wiki/EKG_sequence_convergence
+revision 417262

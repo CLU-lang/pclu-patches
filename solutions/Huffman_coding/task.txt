@@ -1,0 +1,3 @@
+Huffman coding
+https://rosettacode.org/wiki/Huffman_coding
+revision 422258

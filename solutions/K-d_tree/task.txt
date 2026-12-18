@@ -1,0 +1,3 @@
+K-d tree
+https://rosettacode.org/wiki/K-d_tree
+revision 422280

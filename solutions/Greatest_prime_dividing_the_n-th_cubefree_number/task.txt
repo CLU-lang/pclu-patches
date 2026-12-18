@@ -1,0 +1,3 @@
+Greatest prime dividing the n-th cubefree number
+https://rosettacode.org/wiki/Greatest_prime_dividing_the_n-th_cubefree_number
+revision 422240
