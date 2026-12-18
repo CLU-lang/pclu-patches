@@ -1,0 +1,3 @@
+Erdös-Selfridge categorization of primes
+https://rosettacode.org/wiki/Erd%C3%B6s-Selfridge_categorization_of_primes
+revision 422175

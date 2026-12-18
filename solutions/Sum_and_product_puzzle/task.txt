@@ -1,0 +1,3 @@
+Sum and product puzzle
+https://rosettacode.org/wiki/Sum_and_product_puzzle
+revision 422613

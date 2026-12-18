@@ -605,3 +605,24 @@ Sum to 100	accepted
 Graph colouring	accepted	
 Hamiltonian Cycle via Chvátal Closure	accepted	
 Mian-Chowla sequence	accepted	
+Textonyms	accepted	
+Y combinator	rejected:language-feature	needs functions that close over their arguments
+Sum and product puzzle	accepted	
+Knuth's algorithm S	rejected:trivial	one sampling loop
+Floyd-Warshall algorithm	rejected:trivial	one triple loop
+Own digits power sum	accepted	
+Word search	accepted	
+Summarize primes	rejected:trivial	one running sum of primes
+Held–Karp algorithm	accepted	
+Motor	rejected:real-precision	geometric algebra in double precision
+Long literals, with continuations	rejected:language-feature	about the syntax of literals
+Safe addition	rejected:real-precision	needs directed rounding of floating point numbers
+Abbreviations, simple	rejected:trivial	one prefix match per word
+Evaluate binomial coefficients	rejected:trivial	one product
+Christofides algorithm	accepted	
+Monads/Writer monad	rejected:language-feature	needs functions that close over their arguments
+Erdös-Selfridge categorization of primes	accepted	
+Magic squares of doubly even order	rejected:trivial	one fill rule
+Solve a Holy Knight's tour	accepted	
+Faulhaber's triangle	accepted	
+Blossom algorithm	accepted	

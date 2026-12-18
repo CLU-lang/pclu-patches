@@ -1,0 +1,3 @@
+Word search
+https://rosettacode.org/wiki/Word_search
+revision 422683

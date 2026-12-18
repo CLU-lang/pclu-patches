@@ -1,0 +1,3 @@
+Blossom algorithm
+https://rosettacode.org/wiki/Blossom_algorithm
+revision 420679

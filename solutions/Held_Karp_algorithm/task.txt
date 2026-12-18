@@ -1,0 +1,3 @@
+Held–Karp algorithm
+https://rosettacode.org/wiki/Held%E2%80%93Karp_algorithm
+revision 422245

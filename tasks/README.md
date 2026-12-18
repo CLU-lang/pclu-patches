@@ -1,11 +1,12 @@
 # New Rosetta Code solutions
 
-240 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+250 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, a second set of 100 drawn on in the same order by the same
-rules, and a third set of 50 drawn on in the same way (40 so far). Then 26 of the 27 drawn tasks that had been rejected for their
-computing time (see the section on them). Then solutions written outside
-the draw (see the last section).
+rules, and a third set of 50 drawn on in the same way. Then 26 of the 27
+drawn tasks that had been rejected for their computing time (see the
+section on them). Then solutions written outside the draw (see the last
+section).
 
 ## Procedure
 
@@ -58,12 +59,12 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, first set | 100 |
 | drawn and judged, second set (draws 213 to 527) | 315 |
 | accepted, second set | 100 |
-| drawn and judged, third set so far (draws 528 to 606) | 79 |
-| accepted, third set so far | 40 |
+| drawn and judged, third set (draws 528 to 627) | 100 |
+| accepted, third set | 50 |
 
-The reasons for rejecting a drawn task, in all sets: trivial 211,
-floating point precision beyond single precision `real` 37, a demonstration
-of a language feature 34, too much computation for the interpreted JVM
+The reasons for rejecting a drawn task, in all sets: trivial 217,
+floating point precision beyond single precision `real` 39, a demonstration
+of a language feature 37, too much computation for the interpreted JVM
 implementation 28, platform services 20, graphics 20, data not on the page
 8, unsigned 64-bit arithmetic 4, others 4.
 
@@ -121,12 +122,14 @@ the 19th factorial prime, and Lucas-Lehmer test at exponent 300.
 
 ### Third set
 
-One program compiled on the JVM implementation but not with PCLU: a
-procedure named `div` at the top level becomes a C function of that name,
-which clashes with `div` of the C library, so the C compiler stops
-(`conflicting types for 'div'`). The JVM implementation has no such
-restriction. The solution (Continued fraction/Arithmetic/G) names its
-operations `cf_add`, `cf_sub`, `cf_mul` and `cf_div` instead.
+The third 50 solutions ran byte for byte the same on the JVM
+implementation and on the oracles, with both int widths. One program
+compiled on the JVM implementation but not with PCLU: a procedure named
+`div` at the top level becomes a C function of that name, which clashes
+with `div` of the C library, so the C compiler stops (`conflicting types
+for 'div'`). The JVM implementation has no such restriction. The solution
+(Continued fraction/Arithmetic/G) names its operations `cf_add`, `cf_sub`,
+`cf_mul` and `cf_div` instead.
 
 One task page is wrong: Berlekamp-Massey algorithm says that the
 sequence 0 0 1 1 0 1 0 over GF(2) has the connection polynomial
@@ -154,7 +157,7 @@ and on the JVM implementation with either width of `int`.
 
 ## The solutions
 
-In draw order. "Page output" marks the 106 solutions whose output
+In draw order. "Page output" marks the 110 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -402,6 +405,16 @@ cases).
 | 238 | [Graph colouring](https://rosettacode.org/wiki/Graph_colouring) | `Graph_colouring` |  |
 | 239 | [Hamiltonian Cycle via Chvátal Closure](https://rosettacode.org/wiki/Hamiltonian_Cycle_via_Chv%C3%A1tal_Closure) | `Hamiltonian_Cycle_via_Chv_tal_Closure` |  |
 | 240 | [Mian-Chowla sequence](https://rosettacode.org/wiki/Mian-Chowla_sequence) | `Mian-Chowla_sequence` | yes |
+| 241 | [Textonyms](https://rosettacode.org/wiki/Textonyms) | `Textonyms` |  |
+| 242 | [Sum and product puzzle](https://rosettacode.org/wiki/Sum_and_product_puzzle) | `Sum_and_product_puzzle` |  |
+| 243 | [Own digits power sum](https://rosettacode.org/wiki/Own_digits_power_sum) | `Own_digits_power_sum` | yes |
+| 244 | [Word search](https://rosettacode.org/wiki/Word_search) | `Word_search` |  |
+| 245 | [Held–Karp algorithm](https://rosettacode.org/wiki/Held%E2%80%93Karp_algorithm) | `Held_Karp_algorithm` |  |
+| 246 | [Christofides algorithm](https://rosettacode.org/wiki/Christofides_algorithm) | `Christofides_algorithm` |  |
+| 247 | [Erdös-Selfridge categorization of primes](https://rosettacode.org/wiki/Erd%C3%B6s-Selfridge_categorization_of_primes) | `Erd_s-Selfridge_categorization_of_primes` | yes |
+| 248 | [Solve a Holy Knight's tour](https://rosettacode.org/wiki/Solve_a_Holy_Knight%27s_tour) | `Solve_a_Holy_Knight_s_tour` | yes |
+| 249 | [Faulhaber's triangle](https://rosettacode.org/wiki/Faulhaber%27s_triangle) | `Faulhaber_s_triangle` | yes |
+| 250 | [Blossom algorithm](https://rosettacode.org/wiki/Blossom_algorithm) | `Blossom_algorithm` |  |
 
 ## Tasks once rejected for their computing time
 

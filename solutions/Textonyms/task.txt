@@ -1,0 +1,3 @@
+Textonyms
+https://rosettacode.org/wiki/Textonyms
+revision 422632
