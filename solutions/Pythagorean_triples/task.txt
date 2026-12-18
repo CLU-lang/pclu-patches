@@ -1,0 +1,3 @@
+Pythagorean triples
+https://rosettacode.org/wiki/Pythagorean_triples
+revision 422481

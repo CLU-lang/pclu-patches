@@ -592,3 +592,16 @@ Draw a rotating cube	rejected:graphics	the task asks for an animation
 Numeric error propagation	rejected:real-precision	the uncertainties need double precision
 Symmetric difference	rejected:trivial	two set differences
 K-d tree	accepted	
+Berlekamp–Massey algorithm	accepted	
+GSTrans string conversion	rejected:trivial	one encoding and one decoding loop
+Percolation/Mean cluster density	accepted	
+Pythagorean triples	accepted	
+Verify distribution uniformity/Naive	rejected:trivial	one count and a comparison
+Random Latin squares	rejected:trivial	one random construction
+Tonelli-Shanks algorithm	accepted	
+Parsing/RPN to infix conversion	accepted	
+Tarjan	accepted	
+Sum to 100	accepted	
+Graph colouring	accepted	
+Hamiltonian Cycle via Chvátal Closure	accepted	
+Mian-Chowla sequence	accepted	

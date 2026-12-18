@@ -1,0 +1,3 @@
+Percolation/Mean cluster density
+https://rosettacode.org/wiki/Percolation/Mean_cluster_density
+revision 422434

@@ -1,0 +1,3 @@
+Tonelli-Shanks algorithm
+https://rosettacode.org/wiki/Tonelli-Shanks_algorithm
+revision 422635

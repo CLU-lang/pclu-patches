@@ -1,0 +1,3 @@
+Tarjan
+https://rosettacode.org/wiki/Tarjan
+revision 422625

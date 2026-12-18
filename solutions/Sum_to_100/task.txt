@@ -1,0 +1,3 @@
+Sum to 100
+https://rosettacode.org/wiki/Sum_to_100
+revision 422617

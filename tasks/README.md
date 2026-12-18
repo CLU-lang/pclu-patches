@@ -1,9 +1,9 @@
 # New Rosetta Code solutions
 
-230 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+240 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, a second set of 100 drawn on in the same order by the same
-rules, and a third set of 50 drawn on in the same way (30 so far). Then 26 of the 27 drawn tasks that had been rejected for their
+rules, and a third set of 50 drawn on in the same way (40 so far). Then 26 of the 27 drawn tasks that had been rejected for their
 computing time (see the section on them). Then solutions written outside
 the draw (see the last section).
 
@@ -58,10 +58,10 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, first set | 100 |
 | drawn and judged, second set (draws 213 to 527) | 315 |
 | accepted, second set | 100 |
-| drawn and judged, third set so far (draws 528 to 593) | 66 |
-| accepted, third set so far | 30 |
+| drawn and judged, third set so far (draws 528 to 606) | 79 |
+| accepted, third set so far | 40 |
 
-The reasons for rejecting a drawn task, in all sets: trivial 208,
+The reasons for rejecting a drawn task, in all sets: trivial 211,
 floating point precision beyond single precision `real` 37, a demonstration
 of a language feature 34, too much computation for the interpreted JVM
 implementation 28, platform services 20, graphics 20, data not on the page
@@ -128,6 +128,13 @@ which clashes with `div` of the C library, so the C compiler stops
 restriction. The solution (Continued fraction/Arithmetic/G) names its
 operations `cf_add`, `cf_sub`, `cf_mul` and `cf_div` instead.
 
+One task page is wrong: Berlekamp-Massey algorithm says that the
+sequence 0 0 1 1 0 1 0 over GF(2) has the connection polynomial
+1 + x + x^3, but that LFSR continues 0 0 1 1 1; the shortest LFSRs for
+the sequence have length 4 (the Python solution on the page gets length 3
+because it skips the first element). The solution explains this in its
+comment.
+
 ## Libraries
 
 Seven solutions shared the arithmetic of 32-bit words, three of them SHA-256
@@ -147,7 +154,7 @@ and on the JVM implementation with either width of `int`.
 
 ## The solutions
 
-In draw order. "Page output" marks the 103 solutions whose output
+In draw order. "Page output" marks the 106 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -385,6 +392,16 @@ cases).
 | 228 | [Playfair cipher](https://rosettacode.org/wiki/Playfair_cipher) | `Playfair_cipher` |  |
 | 229 | [EKG sequence convergence](https://rosettacode.org/wiki/EKG_sequence_convergence) | `EKG_sequence_convergence` | yes |
 | 230 | [K-d tree](https://rosettacode.org/wiki/K-d_tree) | `K-d_tree` |  |
+| 231 | [Berlekamp–Massey algorithm](https://rosettacode.org/wiki/Berlekamp%E2%80%93Massey_algorithm) | `Berlekamp_Massey_algorithm` |  |
+| 232 | [Percolation/Mean cluster density](https://rosettacode.org/wiki/Percolation/Mean_cluster_density) | `Percolation_Mean_cluster_density` |  |
+| 233 | [Pythagorean triples](https://rosettacode.org/wiki/Pythagorean_triples) | `Pythagorean_triples` |  |
+| 234 | [Tonelli-Shanks algorithm](https://rosettacode.org/wiki/Tonelli-Shanks_algorithm) | `Tonelli-Shanks_algorithm` | yes |
+| 235 | [Parsing/RPN to infix conversion](https://rosettacode.org/wiki/Parsing/RPN_to_infix_conversion) | `Parsing_RPN_to_infix_conversion` | yes |
+| 236 | [Tarjan](https://rosettacode.org/wiki/Tarjan) | `Tarjan` |  |
+| 237 | [Sum to 100](https://rosettacode.org/wiki/Sum_to_100) | `Sum_to_100` |  |
+| 238 | [Graph colouring](https://rosettacode.org/wiki/Graph_colouring) | `Graph_colouring` |  |
+| 239 | [Hamiltonian Cycle via Chvátal Closure](https://rosettacode.org/wiki/Hamiltonian_Cycle_via_Chv%C3%A1tal_Closure) | `Hamiltonian_Cycle_via_Chv_tal_Closure` |  |
+| 240 | [Mian-Chowla sequence](https://rosettacode.org/wiki/Mian-Chowla_sequence) | `Mian-Chowla_sequence` | yes |
 
 ## Tasks once rejected for their computing time
 

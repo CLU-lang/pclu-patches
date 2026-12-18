@@ -1,0 +1,3 @@
+Hamiltonian Cycle via Chvátal Closure
+https://rosettacode.org/wiki/Hamiltonian_Cycle_via_Chv%C3%A1tal_Closure
+revision 417352

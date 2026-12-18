@@ -1,0 +1,3 @@
+Mian-Chowla sequence
+https://rosettacode.org/wiki/Mian-Chowla_sequence
+revision 422336

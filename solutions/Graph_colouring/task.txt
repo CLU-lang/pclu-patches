@@ -1,0 +1,3 @@
+Graph colouring
+https://rosettacode.org/wiki/Graph_colouring
+revision 422238
