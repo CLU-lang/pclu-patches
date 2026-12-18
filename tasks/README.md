@@ -415,6 +415,14 @@ cases).
 | 248 | [Solve a Holy Knight's tour](https://rosettacode.org/wiki/Solve_a_Holy_Knight%27s_tour) | `Solve_a_Holy_Knight_s_tour` | yes |
 | 249 | [Faulhaber's triangle](https://rosettacode.org/wiki/Faulhaber%27s_triangle) | `Faulhaber_s_triangle` | yes |
 | 250 | [Blossom algorithm](https://rosettacode.org/wiki/Blossom_algorithm) | `Blossom_algorithm` |  |
+| 251 | [MD5/Implementation](https://rosettacode.org/wiki/MD5/Implementation) | `MD5_Implementation` | yes |
+| 252 | [Topological sort](https://rosettacode.org/wiki/Topological_sort) | `Topological_sort` |  |
+| 253 | [Fermat numbers](https://rosettacode.org/wiki/Fermat_numbers) | `Fermat_numbers` |  |
+| 254 | [Non-transitive dice](https://rosettacode.org/wiki/Non-transitive_dice) | `Non-transitive_dice` |  |
+| 255 | [Find largest left truncatable prime in a given base](https://rosettacode.org/wiki/Find_largest_left_truncatable_prime_in_a_given_base) | `Find_largest_left_truncatable_prime_in_a_given_base` |  |
+| 256 | [Last letter-first letter](https://rosettacode.org/wiki/Last_letter-first_letter) | `Last_letter-first_letter` | yes |
+| 257 | [State name puzzle](https://rosettacode.org/wiki/State_name_puzzle) | `State_name_puzzle` | yes |
+| 258 | [Find palindromic numbers in both binary and ternary bases](https://rosettacode.org/wiki/Find_palindromic_numbers_in_both_binary_and_ternary_bases) | `Find_palindromic_numbers_in_both_binary_and_ternary_bases` | yes |
 
 ## Tasks once rejected for their computing time
 

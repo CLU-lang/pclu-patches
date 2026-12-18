@@ -1,0 +1,3 @@
+Non-transitive dice
+https://rosettacode.org/wiki/Non-transitive_dice
+revision 422375

@@ -85,7 +85,10 @@ Factorial_base_numbers_indexing_permutations_of_a_collection	main	0
 Factorial_primes	main	0
 Faulhaber_s_formula	main	0
 Faulhaber_s_triangle	main	0
+Fermat_numbers	main	0
 Fermat_pseudoprimes	main	0
+Find_largest_left_truncatable_prime_in_a_given_base	main	0
+Find_palindromic_numbers_in_both_binary_and_ternary_bases	main	0
 First_perfect_square_in_base_n_with_n_unique_digits	main	0
 Formal_power_series	main	0
 Fortunate_numbers	main	0
@@ -132,6 +135,7 @@ LZW_compression	main	0
 Lah_numbers	main	0
 Langton_s_ant	main	0
 Largest_number_divisible_by_its_digits	main	0
+Last_letter-first_letter	main	0
 Latin_Squares_in_reduced_form	main	0
 Latin_Squares_in_reduced_form_Randomizing_using_Jacobson_and_Matthews_technique	main	0
 Left_factorials	main	0
@@ -145,6 +149,7 @@ Ludic_numbers	main	0
 Lychrel_numbers	main	0
 MD4	main	0
 MD5	main	0
+MD5_Implementation	main	0
 Magic_numbers	main	0
 Magic_squares_of_singly_even_order	main	0
 Matrix_chain_multiplication	main	0
@@ -160,6 +165,7 @@ Multiplicative_order	main	0
 N-smooth_numbers	main	0
 Narcissistic_decimal_number	main	0
 Natural_sorting	main	0
+Non-transitive_dice	main	0
 Nonoblock	main	0
 Nonogram_solver	main	0
 Number_names	main	0
@@ -235,6 +241,7 @@ Spelling_of_ordinal_numbers	main	0
 Sphenic_numbers	main	0
 Square_form_factorization	main	0
 Stable_marriage_problem	main	0
+State_name_puzzle	main	0
 Statistics_Normal_distribution	main	0
 Stirling_numbers_of_the_first_kind	main	0
 Stirling_numbers_of_the_second_kind	main	0
@@ -250,6 +257,7 @@ Taxicab_numbers	main	0
 Teacup_rim_text	main	0
 Textonyms	main	0
 Tonelli-Shanks_algorithm	main	0
+Topological_sort	main	0
 Topswops	main	0
 Tree_datastructures	main	0
 Tupper_s_self-referential_formula	main	0

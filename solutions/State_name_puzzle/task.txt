@@ -1,0 +1,3 @@
+State name puzzle
+https://rosettacode.org/wiki/State_name_puzzle
+revision 422594

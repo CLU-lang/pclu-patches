@@ -1,0 +1,3 @@
+Fermat numbers
+https://rosettacode.org/wiki/Fermat_numbers
+revision 422198

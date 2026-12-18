@@ -626,3 +626,33 @@ Magic squares of doubly even order	rejected:trivial	one fill rule
 Solve a Holy Knight's tour	accepted	
 Faulhaber's triangle	accepted	
 Blossom algorithm	accepted	
+Variable-length quantity	rejected:trivial	one encoding loop
+Merge and aggregate datasets	rejected:trivial	one join and grouping of two small tables
+Modified random distribution	rejected:trivial	one rejection sampling loop
+Descending primes	rejected:trivial	digit subsets with a primality test
+Harmonic series	rejected:trivial	one running sum
+Sorensen–Dice coefficient	rejected:data	needs the list of task names, which is not on the page
+Cumulative standard deviation	rejected:trivial	one running accumulator
+Padovan sequence	rejected:real-precision	compares 64 terms with a formula in the plastic ratio
+SHA-256 Merkle tree	rejected:data	needs a binary file that is not on the page
+Factorize string into Lyndon words	rejected:trivial	one pass of Duval's algorithm
+UTF-8 encode and decode	rejected:trivial	one encoding loop per code point
+Equal prime and composite sums	rejected:trivial	one merge of two running sums
+Two bullet roulette	rejected:trivial	a random simulation of four strategies
+MD5/Implementation	accepted	
+Topological sort	accepted	
+Fermat numbers	accepted	factors F0 to F6; F7 is out of reach of Pollard's rho here
+Non-transitive dice	accepted	
+Koch curve	rejected:graphics	the task asks for a drawing
+Biorhythms	rejected:trivial	one day count and three sines
+Jury stability criterion	rejected:trivial	one table of 2x2 determinants, no test data given
+Executable library	rejected:language-feature	about a module that is also a program
+Find largest left truncatable prime in a given base	accepted	
+Total circles area	rejected:real-precision	the area is asked to six digits after the point
+Prime reciprocal sum	rejected:compute	needs primality tests of numbers with hundreds of digits
+Last letter-first letter	accepted	
+Consecutive primes with ascending or descending differences	rejected:trivial	one sieve and two scans
+Verify distribution uniformity/Chi-squared test	rejected:real-precision	the p-value needs the incomplete gamma function in double precision
+State name puzzle	accepted	
+Factorions	rejected:trivial	one digit loop per base
+Find palindromic numbers in both binary and ternary bases	accepted	

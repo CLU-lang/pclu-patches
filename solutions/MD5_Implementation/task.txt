@@ -1,0 +1,3 @@
+MD5/Implementation
+https://rosettacode.org/wiki/MD5/Implementation
+revision 422315
