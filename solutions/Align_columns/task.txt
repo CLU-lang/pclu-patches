@@ -1,0 +1,3 @@
+Align columns
+https://rosettacode.org/wiki/Align_columns
+revision 420318

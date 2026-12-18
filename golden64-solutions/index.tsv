@@ -6,10 +6,12 @@ AVL_tree	main	0
 Achilles_numbers	main	0
 Aho_Corasick_algorithm	main	0
 Algebraic_data_types	main	0
+Align_columns	main	0
 Almkvist-Giullera_formula_for_pi	main	0
 Anagram_generator	main	0
 Anagrams_Deranged_anagrams	main	0
 Anaprimes	main	0
+Arithmetic_Rational	main	0
 Arithmetic_evaluation	main	0
 Arithmetic_numbers	main	0
 Balanced_ternary	main	0
@@ -27,6 +29,7 @@ Brace_expansion	main	0
 Brazilian_numbers	main	0
 Bron_Kerbosch_algorithm	main	0
 Burrows_Wheeler_transform	main	0
+CRC-32	main	0
 Calkin-Wilf_sequence	main	0
 Chaocipher	main	0
 Check_Machin-like_formulas	main	0
@@ -44,6 +47,7 @@ Compiler_lexical_analyzer	main	0
 Compiler_virtual_machine_interpreter	main	0
 Composite_numbers_k_with_no_single_digit_factors_whose_factors_are_all_substrings_of_k	main	0
 Continued_fraction_Arithmetic_Construct_from_rational_number	main	0
+Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n1_continued_fraction_n2	main	0
 Convex_hull	main	0
 Cullen_and_Woodall_numbers	main	0
 Curzon_numbers	main	0
@@ -51,6 +55,7 @@ Cut_a_rectangle	main	0
 Cycles_of_a_permutation	main	0
 Cyclops_numbers	main	0
 Cyclotomic_polynomial	main	0
+Deconvolution_1D	main	0
 Deming_s_funnel	main	0
 Determinant_and_permanent	main	0
 Determine_if_two_triangles_overlap	main	0
@@ -67,6 +72,7 @@ Erd_s-Nicolas_numbers	main	0
 Erd_s_Woods_numbers	main	0
 Esthetic_numbers	main	0
 Euclid-Mullin_sequence	main	0
+Execute_SNUSP	main	0
 Extensible_prime_generator	main	0
 Faces_from_a_mesh	main	0
 Factorial_base_numbers_indexing_permutations_of_a_collection	main	0
@@ -107,6 +113,7 @@ Kosaraju	main	0
 LZW_compression	main	0
 Lah_numbers	main	0
 Langton_s_ant	main	0
+Largest_number_divisible_by_its_digits	main	0
 Latin_Squares_in_reduced_form	main	0
 Latin_Squares_in_reduced_form_Randomizing_using_Jacobson_and_Matthews_technique	main	0
 Left_factorials	main	0
@@ -124,6 +131,7 @@ Magic_squares_of_singly_even_order	main	0
 Matrix_chain_multiplication	main	0
 Mayan_calendar	main	0
 Metallic_ratios	main	0
+Miller-Rabin_primality_test	main	0
 Minimal_steps_down_to_1	main	0
 Minimum_positive_multiple_in_base_10_using_only_0_and_1	main	0
 Modular_arithmetic	main	0
@@ -160,6 +168,7 @@ Pi	main	0
 Pierpont_primes	main	0
 Pisano_period	main	0
 Polynomial_regression	main	0
+Prime_conspiracy	main	0
 Prime_numbers_whose_neighboring_pairs_are_tetraprimes	main	0
 Prime_triangle	main	0
 Primes_-_allocate_descendants_to_their_ancestors	main	0
@@ -219,6 +228,7 @@ Vampire_number	main	0
 Vogel_s_approximation_method	main	0
 Wasteful_equidigital_and_frugal_numbers	main	0
 Wavelet_Matrix	main	0
+Weird_numbers	main	0
 Wilson_primes_of_order_n	main	0
 Word_ladder	main	0
 World_Cup_group_stage	main	0

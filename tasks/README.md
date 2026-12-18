@@ -1,9 +1,9 @@
 # New Rosetta Code solutions
 
-200 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+210 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
-set of 100, and a second set of 100 drawn on in the same order by the same
-rules. Then 26 of the 27 drawn tasks that had been rejected for their
+set of 100, a second set of 100 drawn on in the same order by the same
+rules, and a third set of 50 drawn on in the same way (10 so far). Then 26 of the 27 drawn tasks that had been rejected for their
 computing time (see the section on them). Then solutions written outside
 the draw (see the last section).
 
@@ -24,7 +24,8 @@ the draw (see the last section).
    candidates.
 3. `scripts/draw_tasks.py tasks/candidates.tsv tasks/selection.tsv` shuffles
    the candidates with a fixed seed. The drawn tasks are judged by hand, in
-   draw order, until 100 are accepted (and then another 100): the task must be solvable with the
+   draw order, until 100 are accepted (then another 100, then another 50):
+   the task must be solvable with the
    CLU language and libraries (no threads, no regular expression library,
    no Unicode, `real` is single precision), its output must be
    deterministic, and it must be more than a formula or a demonstration of a
@@ -57,11 +58,13 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, first set | 100 |
 | drawn and judged, second set (draws 213 to 527) | 315 |
 | accepted, second set | 100 |
+| drawn and judged, third set so far (draws 528 to 548) | 21 |
+| accepted, third set so far | 10 |
 
-The reasons for rejecting a drawn task, in both sets: trivial 188,
-floating point precision beyond single precision `real` 31, a demonstration
-of a language feature CLU lacks 30, too much computation for the
-interpreted JVM implementation 27, graphics 18, platform services 18, data
+The reasons for rejecting a drawn task, in all sets: trivial 196,
+floating point precision beyond single precision `real` 32, a demonstration
+of a language feature CLU lacks 31, too much computation for the
+interpreted JVM implementation 27, platform services 19, graphics 18, data
 not on the page 7, unsigned 64-bit arithmetic 4, others 4.
 
 ## Findings
@@ -116,6 +119,15 @@ Two solutions were cut back so that the JVM implementation stays well
 inside the 20 second limit of the golden tests: Factorial primes stops at
 the 19th factorial prime, and Lucas-Lehmer test at exponent 300.
 
+### Third set
+
+One program compiled on the JVM implementation but not with PCLU: a
+procedure named `div` at the top level becomes a C function of that name,
+which clashes with `div` of the C library, so the C compiler stops
+(`conflicting types for 'div'`). The JVM implementation has no such
+restriction. The solution (Continued fraction/Arithmetic/G) names its
+operations `cf_add`, `cf_sub`, `cf_mul` and `cf_div` instead.
+
 ## Libraries
 
 Seven solutions shared the arithmetic of 32-bit words, three of them SHA-256
@@ -135,7 +147,7 @@ and on the JVM implementation with either width of `int`.
 
 ## The solutions
 
-In draw order. "Page output" marks the 93 solutions whose output
+In draw order. "Page output" marks the 98 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -343,6 +355,16 @@ cases).
 | 198 | [Wasteful, equidigital and frugal numbers](https://rosettacode.org/wiki/Wasteful%2C_equidigital_and_frugal_numbers) | `Wasteful_equidigital_and_frugal_numbers` | yes |
 | 199 | [Bifid cipher](https://rosettacode.org/wiki/Bifid_cipher) | `Bifid_cipher` | yes |
 | 200 | [Number names](https://rosettacode.org/wiki/Number_names) | `Number_names` | yes |
+| 201 | [Largest number divisible by its digits](https://rosettacode.org/wiki/Largest_number_divisible_by_its_digits) | `Largest_number_divisible_by_its_digits` | yes |
+| 202 | [Prime conspiracy](https://rosettacode.org/wiki/Prime_conspiracy) | `Prime_conspiracy` |  |
+| 203 | [Weird numbers](https://rosettacode.org/wiki/Weird_numbers) | `Weird_numbers` | yes |
+| 204 | [Miller-Rabin primality test](https://rosettacode.org/wiki/Miller-Rabin_primality_test) | `Miller-Rabin_primality_test` |  |
+| 205 | [Deconvolution/1D](https://rosettacode.org/wiki/Deconvolution/1D) | `Deconvolution_1D` | yes |
+| 206 | [CRC-32](https://rosettacode.org/wiki/CRC-32) | `CRC-32` |  |
+| 207 | [Align columns](https://rosettacode.org/wiki/Align_columns) | `Align_columns` | yes |
+| 208 | [Continued fraction/Arithmetic/G(matrix ng, continued fraction n1, continued fraction n2)](https://rosettacode.org/wiki/Continued_fraction/Arithmetic/G(matrix_ng%2C_continued_fraction_n1%2C_continued_fraction_n2)) | `Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n1_continued_fraction_n2` |  |
+| 209 | [Arithmetic/Rational](https://rosettacode.org/wiki/Arithmetic/Rational) | `Arithmetic_Rational` | yes |
+| 210 | [Execute SNUSP](https://rosettacode.org/wiki/Execute_SNUSP) | `Execute_SNUSP` |  |
 
 ## Tasks once rejected for their computing time
 

@@ -526,3 +526,24 @@ Percolation/Site percolation	accepted
 Wasteful, equidigital and frugal numbers	accepted	
 Bifid cipher	accepted	
 Number names	accepted	
+Repeat a string	rejected:trivial	one concatenation loop
+Video display modes	rejected:platform	needs the video hardware
+Largest number divisible by its digits	accepted	
+Prime conspiracy	accepted	
+Weird numbers	accepted	
+Display a linear combination	rejected:trivial	one formatting loop over the coefficients
+Metaprogramming	rejected:language-feature	asks for metaprogramming support
+Miller-Rabin primality test	accepted	
+Matrix multiplication	rejected:trivial	one triple loop
+Deconvolution/1D	accepted	
+CRC-32	accepted	
+Remove lines from a file	rejected:trivial	one copy loop
+Align columns	accepted	
+Continued fraction/Arithmetic/G(matrix ng, continued fraction n1, continued fraction n2)	accepted	
+Conjugate transpose	rejected:real-precision	the complex test matrices need double precision
+Passphrase generator	rejected:trivial	one random selection
+Append a record to the end of a text file	rejected:trivial	two writes and one append
+Read entire file	rejected:trivial	one file read
+Arithmetic/Rational	accepted	
+Proper divisors	rejected:trivial	one divisor loop
+Execute SNUSP	accepted	
