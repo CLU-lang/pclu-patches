@@ -547,3 +547,25 @@ Read entire file	rejected:trivial	one file read
 Arithmetic/Rational	accepted	
 Proper divisors	rejected:trivial	one divisor loop
 Execute SNUSP	accepted	
+Golden ratio/Convergence	rejected:real-precision	the convergence test needs double precision
+Search a list of records	rejected:trivial	one search loop with a predicate
+Solve a Hopido puzzle	accepted	
+Smith–Waterman algorithm	accepted	
+IBAN	accepted	
+Lucky and even lucky numbers	accepted	
+Ranking methods	rejected:trivial	one loop per ranking method
+Pell numbers	accepted	
+Draw a sphere	rejected:graphics	the task asks for a rendered sphere
+Vigenère cipher/Cryptanalysis	accepted	
+Experimental Verification of the NKT Law: Interpolating the Masses of 8 Planets Using NASA Data as of 30–31/12/2024	rejected:real-precision	interpolation of measured data in double precision
+Formal power series	accepted	
+Rational calculator	accepted	
+Find duplicate files	rejected:platform	needs the file system
+Shortest common supersequence	rejected:trivial	one longest common subsequence table
+Generator/Exponential	rejected:language-feature	a demonstration of generators
+General FizzBuzz	rejected:trivial	one loop over the factors
+Text processing/Max licenses in use	rejected:data	needs a log file that is not on the page
+Apply a digital filter (direct form II transposed)	rejected:real-precision	the filter output needs double precision
+Solve a Numbrix puzzle	accepted	
+Experimental Verification of the NKTg Law Using NASA Neptune Data (2023–2024)	rejected:real-precision	computations on measured data in double precision
+Gauss-Jordan matrix inversion	accepted	

@@ -1,0 +1,3 @@
+Vigenère cipher/Cryptanalysis
+https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis
+revision 421300

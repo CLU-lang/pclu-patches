@@ -1,0 +1,3 @@
+Formal power series
+https://rosettacode.org/wiki/Formal_power_series
+revision 422217

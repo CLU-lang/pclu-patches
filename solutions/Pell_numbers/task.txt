@@ -1,0 +1,3 @@
+Pell numbers
+https://rosettacode.org/wiki/Pell_numbers
+revision 422428

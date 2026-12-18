@@ -1,0 +1,3 @@
+Rational calculator
+https://rosettacode.org/wiki/Rational_calculator
+revision 422500

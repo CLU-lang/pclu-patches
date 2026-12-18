@@ -1,9 +1,9 @@
 # New Rosetta Code solutions
 
-210 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+220 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, a second set of 100 drawn on in the same order by the same
-rules, and a third set of 50 drawn on in the same way (10 so far). Then 26 of the 27 drawn tasks that had been rejected for their
+rules, and a third set of 50 drawn on in the same way (20 so far). Then 26 of the 27 drawn tasks that had been rejected for their
 computing time (see the section on them). Then solutions written outside
 the draw (see the last section).
 
@@ -58,14 +58,14 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, first set | 100 |
 | drawn and judged, second set (draws 213 to 527) | 315 |
 | accepted, second set | 100 |
-| drawn and judged, third set so far (draws 528 to 548) | 21 |
-| accepted, third set so far | 10 |
+| drawn and judged, third set so far (draws 528 to 570) | 43 |
+| accepted, third set so far | 20 |
 
-The reasons for rejecting a drawn task, in all sets: trivial 196,
-floating point precision beyond single precision `real` 32, a demonstration
-of a language feature CLU lacks 31, too much computation for the
-interpreted JVM implementation 27, platform services 19, graphics 18, data
-not on the page 7, unsigned 64-bit arithmetic 4, others 4.
+The reasons for rejecting a drawn task, in all sets: trivial 200,
+floating point precision beyond single precision `real` 36, a demonstration
+of a language feature 32, too much computation for the interpreted JVM
+implementation 27, platform services 20, graphics 19, data not on the page
+8, unsigned 64-bit arithmetic 4, others 4.
 
 ## Findings
 
@@ -147,7 +147,7 @@ and on the JVM implementation with either width of `int`.
 
 ## The solutions
 
-In draw order. "Page output" marks the 98 solutions whose output
+In draw order. "Page output" marks the 101 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -365,6 +365,16 @@ cases).
 | 208 | [Continued fraction/Arithmetic/G(matrix ng, continued fraction n1, continued fraction n2)](https://rosettacode.org/wiki/Continued_fraction/Arithmetic/G(matrix_ng%2C_continued_fraction_n1%2C_continued_fraction_n2)) | `Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n1_continued_fraction_n2` |  |
 | 209 | [Arithmetic/Rational](https://rosettacode.org/wiki/Arithmetic/Rational) | `Arithmetic_Rational` | yes |
 | 210 | [Execute SNUSP](https://rosettacode.org/wiki/Execute_SNUSP) | `Execute_SNUSP` |  |
+| 211 | [Solve a Hopido puzzle](https://rosettacode.org/wiki/Solve_a_Hopido_puzzle) | `Solve_a_Hopido_puzzle` |  |
+| 212 | [Smith–Waterman algorithm](https://rosettacode.org/wiki/Smith%E2%80%93Waterman_algorithm) | `Smith_Waterman_algorithm` | yes |
+| 213 | [IBAN](https://rosettacode.org/wiki/IBAN) | `IBAN` |  |
+| 214 | [Lucky and even lucky numbers](https://rosettacode.org/wiki/Lucky_and_even_lucky_numbers) | `Lucky_and_even_lucky_numbers` |  |
+| 215 | [Pell numbers](https://rosettacode.org/wiki/Pell_numbers) | `Pell_numbers` |  |
+| 216 | [Vigenère cipher/Cryptanalysis](https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis) | `Vigen_re_cipher_Cryptanalysis` |  |
+| 217 | [Formal power series](https://rosettacode.org/wiki/Formal_power_series) | `Formal_power_series` |  |
+| 218 | [Rational calculator](https://rosettacode.org/wiki/Rational_calculator) | `Rational_calculator` |  |
+| 219 | [Solve a Numbrix puzzle](https://rosettacode.org/wiki/Solve_a_Numbrix_puzzle) | `Solve_a_Numbrix_puzzle` | yes |
+| 220 | [Gauss-Jordan matrix inversion](https://rosettacode.org/wiki/Gauss-Jordan_matrix_inversion) | `Gauss-Jordan_matrix_inversion` |  |
 
 ## Tasks once rejected for their computing time
 
