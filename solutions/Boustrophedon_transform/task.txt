@@ -1,0 +1,3 @@
+Boustrophedon transform
+https://rosettacode.org/wiki/Boustrophedon_transform
+revision 422088

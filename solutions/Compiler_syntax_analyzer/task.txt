@@ -1,0 +1,3 @@
+Compiler/syntax analyzer
+https://rosettacode.org/wiki/Compiler/syntax_analyzer
+revision 417764

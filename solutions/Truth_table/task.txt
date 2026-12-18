@@ -1,0 +1,3 @@
+Truth table
+https://rosettacode.org/wiki/Truth_table
+revision 422650

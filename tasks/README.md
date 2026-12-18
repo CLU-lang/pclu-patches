@@ -1,9 +1,10 @@
 # New Rosetta Code solutions
 
-250 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
+266 Rosetta Code tasks without a CLU solution, drawn at random, solved in CLU
 and checked on the JVM implementation, `oracle32` and `oracle64-jon`: a first
 set of 100, a second set of 100 drawn on in the same order by the same
-rules, and a third set of 50 drawn on in the same way. Then 26 of the 27
+rules, a third set of 50 drawn on in the same way, and a fourth set of 16,
+the accepted ones among the 61 candidates that were left. Then 26 of the 27
 drawn tasks that had been rejected for their computing time (see the
 section on them). Then solutions written outside the draw (see the last
 section).
@@ -25,7 +26,8 @@ section).
    candidates.
 3. `scripts/draw_tasks.py tasks/candidates.tsv tasks/selection.tsv` shuffles
    the candidates with a fixed seed. The drawn tasks are judged by hand, in
-   draw order, until 100 are accepted (then another 100, then another 50):
+   draw order, until 100 are accepted (then another 100, then another 50,
+   then the rest of the candidates):
    the task must be solvable with the
    CLU language and libraries (no threads, no regular expression library,
    no Unicode, `real` is single precision), its output must be
@@ -61,12 +63,15 @@ scripts/make_solution_golden.py solutions golden64-solutions --oracle oracle64-j
 | accepted, second set | 100 |
 | drawn and judged, third set (draws 528 to 627) | 100 |
 | accepted, third set | 50 |
+| drawn and judged, fourth set (draws 628 to 688, the last candidates) | 61 |
+| accepted, fourth set | 16 |
 
-The reasons for rejecting a drawn task, in all sets: trivial 217,
-floating point precision beyond single precision `real` 39, a demonstration
-of a language feature 37, too much computation for the interpreted JVM
-implementation 28, platform services 20, graphics 20, data not on the page
-8, unsigned 64-bit arithmetic 4, others 4.
+All 688 candidates are drawn and judged; 266 of them (39%) are accepted.
+The reasons for rejecting a drawn task, in all sets: trivial 249,
+floating point precision beyond single precision `real` 42, a demonstration
+of a language feature 41, too much computation for the interpreted JVM
+implementation 29, graphics 22, platform services 21, data not on the page
+10, unsigned 64-bit arithmetic 4, others 4.
 
 ## Findings
 
@@ -138,6 +143,19 @@ the sequence have length 4 (the Python solution on the page gets length 3
 because it skips the first element). The solution explains this in its
 comment.
 
+### Fourth set
+
+The last 16 solutions ran byte for byte the same on the JVM implementation
+and on the oracles, with both int widths; they found nothing new. The
+longest is Boustrophedon transform (10 seconds on `oracle32`): the 1000th
+terms of its six sequences need half a million additions of bigints with
+about 2400 digits each.
+
+The solutions on the Autogram checker page disagree about the third
+sentence; counted with its punctuation, as the task asks, it is an
+autogram (the FreeBASIC solution says that the count of c is wrong; it is
+not).
+
 ## Libraries
 
 Seven solutions shared the arithmetic of 32-bit words, three of them SHA-256
@@ -146,18 +164,19 @@ CLU-digest (`libraries/`), and the solutions name them in `libs.txt`:
 
 | Solution | Libraries | Uses |
 |---|---|---|
-| `MD4`, `MD5`, `SHA-1` | CLU-word32, CLU-digest | words, padding, hexadecimal output |
+| `MD4`, `MD5`, `MD5_Implementation`, `SHA-1` | CLU-word32, CLU-digest | words, padding, hexadecimal output |
 | `SHA-256`, `Bitcoin_address_validation` | CLU-digest | `digest$sha256` |
 | `RIPEMD-160` | CLU-digest | `digest$ripemd160` |
 | `Bitcoin_public_point_to_address` | CLU-digest | `digest$sha256`, `digest$ripemd160` |
 
 The tasks SHA-256 and RIPEMD-160 allow a library, so their solutions call it.
 The output of all seven is byte for byte what it was before, on both oracles
-and on the JVM implementation with either width of `int`.
+and on the JVM implementation with either width of `int`. MD5/Implementation,
+from the fourth set, uses the two libraries in the same way.
 
 ## The solutions
 
-In draw order. "Page output" marks the 110 solutions whose output
+In draw order. "Page output" marks the 119 solutions whose output
 reproduces the output shown on the task page byte for byte (their
 `expected.txt`); the others solve the task with output of their own (for
 example their own random generator, ASCII instead of Unicode, or more test
@@ -423,6 +442,14 @@ cases).
 | 256 | [Last letter-first letter](https://rosettacode.org/wiki/Last_letter-first_letter) | `Last_letter-first_letter` | yes |
 | 257 | [State name puzzle](https://rosettacode.org/wiki/State_name_puzzle) | `State_name_puzzle` | yes |
 | 258 | [Find palindromic numbers in both binary and ternary bases](https://rosettacode.org/wiki/Find_palindromic_numbers_in_both_binary_and_ternary_bases) | `Find_palindromic_numbers_in_both_binary_and_ternary_bases` | yes |
+| 259 | [Execute Computer/Zero](https://rosettacode.org/wiki/Execute_Computer/Zero) | `Execute_Computer_Zero` | yes |
+| 260 | [Compiler/syntax analyzer](https://rosettacode.org/wiki/Compiler/syntax_analyzer) | `Compiler_syntax_analyzer` | yes |
+| 261 | [Autogram checker](https://rosettacode.org/wiki/Autogram_checker) | `Autogram_checker` |  |
+| 262 | [Truth table](https://rosettacode.org/wiki/Truth_table) | `Truth_table` | yes |
+| 263 | [Continued fraction/Arithmetic/G(matrix ng, continued fraction n)](https://rosettacode.org/wiki/Continued_fraction/Arithmetic/G(matrix_ng%2C_continued_fraction_n)) | `Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n` |  |
+| 264 | [Wolstenholme numbers](https://rosettacode.org/wiki/Wolstenholme_numbers) | `Wolstenholme_numbers` | yes |
+| 265 | [Boustrophedon transform](https://rosettacode.org/wiki/Boustrophedon_transform) | `Boustrophedon_transform` | yes |
+| 266 | [Calendar](https://rosettacode.org/wiki/Calendar) | `Calendar` |  |
 
 ## Tasks once rejected for their computing time
 

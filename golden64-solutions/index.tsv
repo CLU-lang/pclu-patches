@@ -14,6 +14,7 @@ Anaprimes	main	0
 Arithmetic_Rational	main	0
 Arithmetic_evaluation	main	0
 Arithmetic_numbers	main	0
+Autogram_checker	main	0
 Balanced_ternary	main	0
 Berlekamp_Massey_algorithm	main	0
 Bernoulli_numbers	main	0
@@ -26,12 +27,14 @@ Bitcoin_public_point_to_address	main	0
 Bitwise_IO	main	0
 Blossom_algorithm	main	0
 Bor_vka_algorithm	main	0
+Boustrophedon_transform	main	0
 Boyer-Moore_string_search	main	0
 Brace_expansion	main	0
 Brazilian_numbers	main	0
 Bron_Kerbosch_algorithm	main	0
 Burrows_Wheeler_transform	main	0
 CRC-32	main	0
+Calendar	main	0
 Calkin-Wilf_sequence	main	0
 Chaocipher	main	0
 Check_Machin-like_formulas	main	0
@@ -47,9 +50,11 @@ Compiler_AST_interpreter	main	0
 Compiler_Simple_file_inclusion_pre_processor	main	0
 Compiler_code_generator	main	0
 Compiler_lexical_analyzer	main	0
+Compiler_syntax_analyzer	main	0
 Compiler_virtual_machine_interpreter	main	0
 Composite_numbers_k_with_no_single_digit_factors_whose_factors_are_all_substrings_of_k	main	0
 Continued_fraction_Arithmetic_Construct_from_rational_number	main	0
+Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n	main	0
 Continued_fraction_Arithmetic_G_matrix_ng_continued_fraction_n1_continued_fraction_n2	main	0
 Convex_hull	main	0
 Cullen_and_Woodall_numbers	main	0
@@ -78,6 +83,7 @@ Erd_s-Selfridge_categorization_of_primes	main	0
 Erd_s_Woods_numbers	main	0
 Esthetic_numbers	main	0
 Euclid-Mullin_sequence	main	0
+Execute_Computer_Zero	main	0
 Execute_SNUSP	main	0
 Extensible_prime_generator	main	0
 Faces_from_a_mesh	main	0
@@ -260,6 +266,7 @@ Tonelli-Shanks_algorithm	main	0
 Topological_sort	main	0
 Topswops	main	0
 Tree_datastructures	main	0
+Truth_table	main	0
 Tupper_s_self-referential_formula	main	0
 Twelve_statements	main	0
 UPC	main	0
@@ -277,6 +284,7 @@ Wasteful_equidigital_and_frugal_numbers	main	0
 Wavelet_Matrix	main	0
 Weird_numbers	main	0
 Wilson_primes_of_order_n	main	0
+Wolstenholme_numbers	main	0
 Word_ladder	main	0
 Word_search	main	0
 World_Cup_group_stage	main	0

@@ -656,3 +656,34 @@ Verify distribution uniformity/Chi-squared test	rejected:real-precision	the p-va
 State name puzzle	accepted	
 Factorions	rejected:trivial	one digit loop per base
 Find palindromic numbers in both binary and ternary bases	accepted	
+Box the compass	rejected:trivial	one table lookup per heading
+Unix/ls	rejected:platform	lists a directory of the file system
+Set of real numbers	rejected:trivial	membership tests of four interval sets
+Arithmetic/Complex	rejected:trivial	the operators of complex numbers
+Execute Computer/Zero	accepted	
+Compiler/syntax analyzer	accepted	
+Emirp primes	rejected:trivial	one sieve and a digit reversal
+Brilliant numbers	rejected:trivial	products of primes of the same length, sorted
+Exceptions	rejected:language-feature	a demonstration of exception handling
+Pan base non-primes	rejected:trivial	one primality loop over the bases
+Semiprime	rejected:trivial	trial division
+Autogram checker	accepted	
+Stem-and-leaf plot	rejected:trivial	one sort and grouping
+Truth table	accepted	
+Triangular numbers	rejected:trivial	closed formulas and their inverses
+Continued fraction/Arithmetic/G(matrix ng, continued fraction n)	accepted	
+Count in factors	rejected:trivial	trial division
+Apéry's constant	rejected:trivial	three series summed in fixed point
+Sorting algorithms/Bead sort	rejected:trivial	one sorting loop
+Wolstenholme numbers	accepted	
+Boustrophedon transform	accepted	
+Sorting algorithms/Pancake sort	rejected:trivial	one sorting loop
+Knapsack problem/Continuous	rejected:trivial	one sort by price per weight
+Chaos game	rejected:graphics	the task asks for an image
+Egyptian division	rejected:trivial	one doubling table
+Function prototype	rejected:language-feature	about declarations of the language
+Averages/Mode	rejected:trivial	one count
+Calendar	accepted	
+Man or boy test	rejected:language-feature	needs closures and call by name
+Kolakoski sequence	rejected:trivial	one generation loop and a run-length check
+Circles of given radius through two points	rejected:trivial	one formula

@@ -1,0 +1,3 @@
+Autogram checker
+https://rosettacode.org/wiki/Autogram_checker
+revision 422065

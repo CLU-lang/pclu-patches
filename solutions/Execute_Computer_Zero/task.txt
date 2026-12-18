@@ -1,0 +1,3 @@
+Execute Computer/Zero
+https://rosettacode.org/wiki/Execute_Computer/Zero
+revision 421308

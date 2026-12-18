@@ -1,0 +1,3 @@
+Wolstenholme numbers
+https://rosettacode.org/wiki/Wolstenholme_numbers
+revision 422681
