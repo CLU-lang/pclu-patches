@@ -159,15 +159,15 @@ not).
 ## Libraries
 
 Seven solutions shared the arithmetic of 32-bit words, three of them SHA-256
-and two RIPEMD-160. These parts are now the libraries CLU-word32 and
-CLU-digest (`libraries/`), and the solutions name them in `libs.txt`:
+and two RIPEMD-160. These parts are now the libraries CLU word32 and
+CLU digest (`libraries/`), and the solutions name them in `libs.txt`:
 
 | Solution | Libraries | Uses |
 |---|---|---|
-| `MD4`, `MD5`, `MD5_Implementation`, `SHA-1` | CLU-word32, CLU-digest | words, padding, hexadecimal output |
-| `SHA-256`, `Bitcoin_address_validation` | CLU-digest | `digest$sha256` |
-| `RIPEMD-160` | CLU-digest | `digest$ripemd160` |
-| `Bitcoin_public_point_to_address` | CLU-digest | `digest$sha256`, `digest$ripemd160` |
+| `MD4`, `MD5`, `MD5_Implementation`, `SHA-1` | CLU word32, CLU digest | words, padding, hexadecimal output |
+| `SHA-256`, `Bitcoin_address_validation` | CLU digest | `digest$sha256` |
+| `RIPEMD-160` | CLU digest | `digest$ripemd160` |
+| `Bitcoin_public_point_to_address` | CLU digest | `digest$sha256`, `digest$ripemd160` |
 
 The tasks SHA-256 and RIPEMD-160 allow a library, so their solutions call it.
 The output of all seven is byte for byte what it was before, on both oracles

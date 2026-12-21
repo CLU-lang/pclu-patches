@@ -6,8 +6,8 @@ is one CLU source file; it runs the same with a 32-bit and with a 64-bit
 
 | Library | Cluster | Contents | Requires | Test |
 |---|---|---|---|---|
-| CLU-word32 | `word32` | unsigned 32-bit words: arithmetic modulo 2^32, bitwise operations, shifts, rotations, unsigned comparisons, hexadecimal and byte conversions | – | `tests/units/word32_ops` (1972 cases against Python) |
-| CLU-digest | `digest` | SHA-256, RIPEMD-160, the padding of the MD4 family, hexadecimal output of bytes | CLU-word32 | `tests/units/digest_vectors` (81 messages against `hashlib`) |
+| CLU word32 | `word32` | unsigned 32-bit words: arithmetic modulo 2^32, bitwise operations, shifts, rotations, unsigned comparisons, hexadecimal and byte conversions | – | `tests/units/word32_ops` (1972 cases against Python) |
+| CLU digest | `digest` | SHA-256, RIPEMD-160, the padding of the MD4 family, hexadecimal output of bytes | CLU word32 | `tests/units/digest_vectors` (81 messages against `hashlib`) |
 
 ## Layout
 
@@ -25,10 +25,10 @@ units (`lib/`); the golden cases hold a copy in `<case>/main/lib/`.
 ## Use
 
 With PCLU, take the specifications of all units first, then compile them in
-the same session and link (the bitwise operations of CLU-word32 come from the
+the same session and link (the bitwise operations of CLU word32 come from the
 useful library):
 
-    pclu -merge ~CLU/lib/useful -spec word32 digest prog -opt -compile word32 digest prog
+    pclu -merge '~CLU/lib/useful' -spec word32 digest prog -opt -compile word32 digest prog
     plink -opt -o prog word32.o digest.o prog.o
 
 With the JVM implementation:
@@ -41,6 +41,12 @@ interface alone. The `.spc` files are written for a 32-bit `int`; for a 64-bit
 
 ## Rosetta Code pages
 
-`scripts/make_library_page.py <name>` prints the wiki text of the library's
-page: `about.wiki` followed by the source. These are drafts; nothing has been
-published.
+Both libraries are published on Rosetta Code, as `Category:CLU word32` and
+`Category:CLU digest`. The category page describes the library; its source is
+on the discussion page (`Category talk:CLU word32`, `Category talk:CLU
+digest`). Solutions name them with `{{libheader|CLU word32}}` and
+`{{libheader|CLU digest}}`.
+
+`scripts/make_library_page.py <name>` prints the wiki text of the category
+page (`about.wiki`); `scripts/make_library_page.py --source <name>` prints the
+discussion page with the source.

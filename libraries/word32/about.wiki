@@ -1,34 +1,153 @@
 {{library}}
-'''CLU-word32''' is a [[CLU]] cluster of unsigned 32-bit words. A <code>word32</code> is an immutable value in 0 .. 2<sup>32</sup> - 1; arithmetic is modulo 2<sup>32</sup> and comparisons are unsigned. Inside, a word is kept as two 16-bit halves, so that no operation overflows an <code>int</code> and the library gives the same results with 32-bit and with 64-bit integers.
+'''CLU word32''' is a small [[CLU]] library that provides unsigned 32-bit words: the type <code>word32</code>, with arithmetic modulo 2<sup>32</sup>, unsigned comparisons, bitwise operations, shifts and rotations. Tasks such as CRC-32, MD4, MD5, SHA-1, SHA-256 and RIPEMD-160 need these operations, and so does the [[:Category:CLU_digest|CLU digest]] library, which is built on top of it.
 
-The operations that CLU's operator syntax uses let a program write <code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>a & b</code>, <code>a | b</code>, <code>~a</code>, <code>a < b</code>, <code>a <= b</code> and <code>a = b</code> for words. Exclusive or, shifts and rotations are called by name: <code>word32$xor(a, b)</code>, <code>word32$shl(a, n)</code>, <code>word32$rotl(a, n)</code>.
+The library is written in plain CLU. Internally a word is kept as two 16-bit halves, so no operation ever overflows an <code>int</code>. This means it gives the same results whether <code>int</code> is 32 bits wide (the reference language, and the default of both implementations below) or 64 bits wide.
 
-{| class="wikitable"
-! Operation !! Meaning
-|-
-| <code>make(hi, lo)</code> || the word hi * 2<sup>16</sup> + lo; signals <code>overflow</code> unless both are in 0 .. 65535
-|-
-| <code>from_int(n)</code>, <code>to_int(w)</code> || conversion from and to <code>int</code>; signal <code>overflow</code> if the value does not fit
-|-
-| <code>parse(s)</code>, <code>unparse(w)</code> || from 1 to 8 hexadecimal digits (signals <code>bad_format</code>), to 8 lower-case hexadecimal digits
-|-
-| <code>from_bytes(b3, b2, b1, b0)</code>, <code>byte(w, k)</code> || from four bytes, b3 the most significant; byte k, 0 the least significant
-|-
-| <code>add</code>, <code>sub</code>, <code>mul</code> || arithmetic modulo 2<sup>32</sup>
-|-
-| <code>and</code>, <code>or</code>, <code>xor</code>, <code>not</code> || bitwise operations
-|-
-| <code>shl(w, n)</code>, <code>shr(w, n)</code> || shifts; 0 from n = 32 on, <code>negative_shift</code> for n < 0
-|-
-| <code>rotl(w, n)</code>, <code>rotr(w, n)</code> || rotations, n taken modulo 32
-|-
-| <code>lt</code>, <code>le</code>, <code>gt</code>, <code>ge</code>, <code>equal</code>, <code>similar</code>, <code>copy</code> || unsigned comparisons and the usual operations of an immutable type
-|}
+It works with these implementations:
+* '''PCLU''', the CLU compiler from MIT (binary releases: [https://github.com/CLU-lang/pclu-bin pclu-bin]);
+* '''clu-jvm''', a CLU implementation for the Java virtual machine ([https://github.com/CLU-lang/CLU-jvm/releases releases]; it needs Java 25 or later).
 
-With PCLU, compile the library in the same session as the program, after the specifications of both; the bitwise operations come from the useful library:
+===Using the library===
+Copy the source code from the discussion page into a file named <code>word32.clu</code>, next to the program that uses it. The program needs no import or include statement: it uses the type <code>word32</code> directly, and you name the library file on the command line.
+
+The commands below assume a program in <code>prog.clu</code>.
+
+====PCLU====
+The library uses the bit operations <code>i_and</code>, <code>i_or</code>, <code>i_xor</code> and <code>i_not</code>, which are in PCLU's <code>useful</code> library. So the session must merge that library. Quote <code>~CLU</code>, so that the shell leaves the tilde alone.
+
+Compile the library and the program in one session, then link both object files:
 <pre>
-pclu -merge ~CLU/lib/useful -spec word32 prog -opt -compile word32 prog
+pclu -merge '~CLU/lib/useful' -spec word32 prog -opt -compile word32 prog
+plink -opt -o prog word32.o prog.o
+./prog
+</pre>
+
+You can also compile the library just once. <code>-dump</code> writes its interface to the type library <code>word32.lib</code>, together with the object file <code>word32.o</code>:
+<pre>
+pclu -merge '~CLU/lib/useful' -spec word32 -dump word32 -opt -compile word32
+</pre>
+A program then merges <code>word32.lib</code> instead of reading the source, and links <code>word32.o</code>:
+<pre>
+pclu -merge '~CLU/lib/useful' -merge word32 -spec prog -opt -compile prog
 plink -opt -o prog word32.o prog.o
 </pre>
 
-===Source===
+====clu-jvm====
+clu-jvm takes library units with <code>--lib</code>. The bit operations of <code>useful</code> are built in, so it needs no merge:
+<pre>
+java -jar clu-jvm.jar --lib word32.clu prog.clu
+</pre>
+Add <code>--int-bits=64</code> to run with 64-bit integers. <code>--lib</code> also accepts a directory: <code>--lib lib</code> uses every <code>.clu</code> file in <code>lib/</code>.
+
+To compile the library ahead of time, write it to a <code>.jar</code> file and pass that file with <code>--lib</code>:
+<pre>
+java -jar clu-jvm.jar --compile word32.jar word32.clu
+java -jar clu-jvm.jar --lib word32.jar prog.clu
+</pre>
+A compiled unit records the width of <code>int</code> it was compiled for. A unit compiled for 32 bits cannot be used with <code>--int-bits=64</code>: compile it again with that option.
+
+===Operations===
+A <code>word32</code> is an immutable value in the range 0 .. 2<sup>32</sup> - 1. The operations that CLU's operator syntax maps to let a program write
+<code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>a & b</code>, <code>a | b</code>, <code>~a</code>, <code>a < b</code>, <code>a <= b</code>, <code>a > b</code>, <code>a >= b</code> and <code>a = b</code>. Other operations are called by name, for example <code>word32$xor(a, b)</code> or <code>word32$rotl(a, n)</code>.
+
+====Creating and converting words====
+; <code>make(hi, lo: int) returns (word32) signals (overflow)</code>
+: the word hi * 2<sup>16</sup> + lo, built from its 16-bit halves; signals <code>overflow</code> unless both are in 0 .. 65535
+; <code>from_int(n: int) returns (word32) signals (overflow)</code>
+: the word n; signals <code>overflow</code> unless 0 <= n < 2<sup>32</sup>
+; <code>to_int(w: word32) returns (int) signals (overflow)</code>
+: the word as an <code>int</code>; with 32-bit integers, it signals <code>overflow</code> for words from 2<sup>31</sup> up
+; <code>parse(s: string) returns (word32) signals (bad_format)</code>
+: the word written as 1 to 8 hexadecimal digits, in either case
+; <code>unparse(w: word32) returns (string)</code>
+: the word as exactly 8 lower-case hexadecimal digits
+; <code>from_bytes(b3, b2, b1, b0: int) returns (word32) signals (overflow)</code>
+: the word with the bytes b3 b2 b1 b0, where b3 is the most significant; signals <code>overflow</code> unless every byte is in 0 .. 255
+; <code>byte(w: word32, k: int) returns (int) signals (bounds)</code>
+: byte k of the word, where 0 is the least significant; signals <code>bounds</code> unless 0 <= k <= 3
+
+====Arithmetic (modulo 2<sup>32</sup>)====
+; <code>add(a, b: word32) returns (word32)</code>
+: <code>a + b</code>
+; <code>sub(a, b: word32) returns (word32)</code>
+: <code>a - b</code>
+; <code>mul(a, b: word32) returns (word32)</code>
+: <code>a * b</code>
+
+====Bitwise operations====
+; <code>and(a, b: word32) returns (word32)</code>
+: <code>a & b</code>
+; <code>or(a, b: word32) returns (word32)</code>
+: <code>a | b</code>
+; <code>xor(a, b: word32) returns (word32)</code>
+: exclusive or
+; <code>not(a: word32) returns (word32)</code>
+: <code>~a</code>, the complement
+; <code>shl(a: word32, n: int) returns (word32) signals (negative_shift)</code>
+: shift left by n bits; the result is 0 if n >= 32
+; <code>shr(a: word32, n: int) returns (word32) signals (negative_shift)</code>
+: shift right by n bits, filling with zeros; the result is 0 if n >= 32
+; <code>rotl(a: word32, n: int) returns (word32)</code>
+: rotate left by n bits; n is taken modulo 32, so it may be any <code>int</code>
+; <code>rotr(a: word32, n: int) returns (word32)</code>
+: rotate right by n bits; n is taken modulo 32
+
+====Comparisons====
+; <code>lt</code>, <code>le</code>, <code>gt</code>, <code>ge(a, b: word32) returns (bool)</code>
+: <code>a < b</code>, <code>a <= b</code>, <code>a > b</code>, <code>a >= b</code>, compared as unsigned numbers
+; <code>equal</code>, <code>similar(a, b: word32) returns (bool)</code>
+: <code>a = b</code>
+; <code>copy(a: word32) returns (word32)</code>
+: the word itself, because words are immutable
+
+===Example===
+<syntaxhighlight lang="clu">
+% Unsigned 32-bit arithmetic with CLU word32.
+
+start_up = proc ()
+    po: stream := stream$primary_output()
+    a: word32 := word32$parse("DEADBEEF")
+    b: word32 := word32$from_int(305419896)
+    stream$putl(po, "a          = " || word32$unparse(a))
+    stream$putl(po, "b          = " || word32$unparse(b))
+    stream$putl(po, "a + b      = " || word32$unparse(a + b))
+    stream$putl(po, "b - a      = " || word32$unparse(b - a))
+    stream$putl(po, "a * b      = " || word32$unparse(a * b))
+    stream$putl(po, "a & b      = " || word32$unparse(a & b))
+    stream$putl(po, "a | b      = " || word32$unparse(a | b))
+    stream$putl(po, "~a         = " || word32$unparse(~a))
+    stream$putl(po, "a xor b    = " || word32$unparse(word32$xor(a, b)))
+    stream$putl(po, "a shl 4    = " || word32$unparse(word32$shl(a, 4)))
+    stream$putl(po, "a shr 4    = " || word32$unparse(word32$shr(a, 4)))
+    stream$putl(po, "a rotl 8   = " || word32$unparse(word32$rotl(a, 8)))
+    stream$putl(po, "a rotr 8   = " || word32$unparse(word32$rotr(a, 8)))
+    if a > b then stream$putl(po, "a > b      (unsigned)") end
+    stream$putl(po, "top byte   = " || int$unparse(word32$byte(a, 3)))
+    stream$putl(po, "b as int   = " || int$unparse(word32$to_int(b)))
+    stream$putl(po, "a as int   = " || int$unparse(word32$to_int(a)))
+        except when overflow: stream$putl(po, "a as int   = overflow")
+        end
+end start_up
+</syntaxhighlight>
+{{out}}
+With 32-bit integers:
+<pre>
+a          = deadbeef
+b          = 12345678
+a + b      = f0e21567
+b - a      = 33869789
+a * b      = 5621ca08
+a & b      = 12241668
+a | b      = debdfeff
+~a         = 21524110
+a xor b    = cc99e897
+a shl 4    = eadbeef0
+a shr 4    = 0deadbee
+a rotl 8   = adbeefde
+a rotr 8   = efdeadbe
+a > b      (unsigned)
+top byte   = 222
+b as int   = 305419896
+a as int   = overflow
+</pre>
+With 64-bit integers, the last line is <code>a as int   = 3735928559</code>.

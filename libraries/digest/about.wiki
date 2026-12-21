@@ -1,24 +1,81 @@
 {{library}}
-'''CLU-digest''' is a [[CLU]] cluster of message digests: SHA-256 (FIPS 180-4) and RIPEMD-160. Messages and digests are arrays of bytes, <code>array[int]</code> with every element in 0 .. 255. It is written on top of [[:Category:CLU-word32|CLU-word32]] and gives the same results with 32-bit and with 64-bit integers.
+'''CLU digest''' is a small [[CLU]] library for message digests. It provides SHA-256 (FIPS 180-4) and RIPEMD-160, the padding step that MD4, MD5, SHA-1, SHA-256 and RIPEMD-160 share, and helpers to convert strings to bytes and bytes to hexadecimal text.
 
-{| class="wikitable"
-! Operation !! Meaning
-|-
-| <code>sha256(m)</code> || the 32 bytes of the SHA-256 digest of m
-|-
-| <code>ripemd160(m)</code> || the 20 bytes of the RIPEMD-160 digest of m
-|-
-| <code>pad(m, big_endian)</code> || m padded as MD4, MD5, SHA-1, SHA-256 and RIPEMD-160 do: a 1 bit, zeros, and the length in bits as 8 bytes
-|-
-| <code>hex(b)</code> || the bytes as lower-case hexadecimal digits
-|-
-| <code>string_bytes(s)</code> || the character codes of s
-|}
+The library is written in plain CLU on top of the 32-bit words of [[:Category:CLU_word32|CLU word32]], which it needs. Like CLU word32, it gives the same results whether <code>int</code> is 32 bits wide (the reference language, and the default of both implementations below) or 64 bits wide.
 
-<code>digest</code> has no values of its own; it only groups these procedures. With PCLU:
+It works with these implementations:
+* '''PCLU''', the CLU compiler from MIT (binary releases: [https://github.com/CLU-lang/pclu-bin pclu-bin]);
+* '''clu-jvm''', a CLU implementation for the Java virtual machine ([https://github.com/CLU-lang/CLU-jvm/releases releases]; it needs Java 25 or later).
+
+===Using the library===
+Copy the source code from the discussion page into a file named <code>digest.clu</code>. Copy the source of [[:Category:CLU_word32|CLU word32]] into <code>word32.clu</code>. Put both files next to the program that uses them. The program needs no import or include statement: it calls the operations of <code>digest</code> directly, and you name the library files on the command line.
+
+The commands below assume a program in <code>prog.clu</code>.
+
+====PCLU====
+CLU word32 uses the bit operations of PCLU's <code>useful</code> library, so the session must merge that library. Quote <code>~CLU</code>, so that the shell leaves the tilde alone.
+
+Compile both libraries and the program in one session, then link the three object files:
 <pre>
-pclu -merge ~CLU/lib/useful -spec word32 digest prog -opt -compile word32 digest prog
+pclu -merge '~CLU/lib/useful' -spec word32 digest prog -opt -compile word32 digest prog
+plink -opt -o prog word32.o digest.o prog.o
+./prog
+</pre>
+
+You can also compile the libraries just once:
+<pre>
+pclu -merge '~CLU/lib/useful' -spec word32 digest -opt -compile word32 digest
+</pre>
+After that, a program only reads the headings of the libraries with <code>-spec</code>, and links their object files:
+<pre>
+pclu -merge '~CLU/lib/useful' -spec word32 digest prog -opt -compile prog
 plink -opt -o prog word32.o digest.o prog.o
 </pre>
 
-===Source===
+====clu-jvm====
+clu-jvm takes library units with <code>--lib</code>. The bit operations of <code>useful</code> are built in, so it needs no merge:
+<pre>
+java -jar clu-jvm.jar --lib word32.clu --lib digest.clu prog.clu
+</pre>
+Add <code>--int-bits=64</code> to run with 64-bit integers. <code>--lib</code> also accepts a directory: with both files in <code>lib/</code>, <code>--lib lib</code> is enough.
+
+To compile the libraries ahead of time, write each one to a <code>.jar</code> file. The <code>digest</code> unit is compiled against the compiled <code>word32</code>. Then pass both files with <code>--lib</code>:
+<pre>
+java -jar clu-jvm.jar --compile word32.jar word32.clu
+java -jar clu-jvm.jar --compile digest.jar --lib word32.jar digest.clu
+java -jar clu-jvm.jar --lib word32.jar --lib digest.jar prog.clu
+</pre>
+A compiled unit records the width of <code>int</code> it was compiled for. Units compiled for 32 bits cannot be used with <code>--int-bits=64</code>: compile them again with that option.
+
+===Operations===
+Messages and digests are arrays of bytes: an <code>array[int]</code> in which every element is in 0 .. 255. A message array may start at any low bound. The library defines the cluster <code>digest</code>. It has no values of its own and only groups the procedures, so they are called as <code>digest$sha256(m)</code> and so on.
+
+; <code>sha256(m: array[int]) returns (array[int])</code>
+: the 32 bytes of the SHA-256 digest of m
+; <code>ripemd160(m: array[int]) returns (array[int])</code>
+: the 20 bytes of the RIPEMD-160 digest of m
+; <code>pad(m: array[int], big_endian: bool) returns (array[int])</code>
+: a new array, low bound 1: m padded to a multiple of 64 bytes as MD4, MD5, SHA-1, SHA-256 and RIPEMD-160 do. That is, a 1 bit, then zeros, then the length of m in bits as 8 bytes: big-endian if <code>big_endian</code> is true (SHA-1, SHA-256), else little-endian (MD4, MD5, RIPEMD-160). Use it to implement other digests of this family.
+; <code>hex(b: array[int]) returns (string)</code>
+: the bytes as lower-case hexadecimal digits, two per byte
+; <code>string_bytes(s: string) returns (array[int])</code>
+: the character codes of s, low bound 1
+
+For the operations on 32-bit words used inside the compression functions (<code>+</code>, <code>&</code>, <code>word32$xor</code>, <code>word32$rotl</code>, <code>word32$from_bytes</code>, ...), see [[:Category:CLU_word32|CLU word32]].
+
+===Example===
+<syntaxhighlight lang="clu">
+% SHA-256 and RIPEMD-160 with CLU digest.
+
+start_up = proc ()
+    po: stream := stream$primary_output()
+    m: array[int] := digest$string_bytes("Rosetta Code")
+    stream$putl(po, "SHA-256:    " || digest$hex(digest$sha256(m)))
+    stream$putl(po, "RIPEMD-160: " || digest$hex(digest$ripemd160(m)))
+end start_up
+</syntaxhighlight>
+{{out}}
+<pre>
+SHA-256:    e6f9ed0d22b4a06ba71d2b1de43371b2bc14dfc7698150cf6bdb4b7ff3ee8bba
+RIPEMD-160: b3be159860842cebaa7174c8fff0aa9e50a5199f
+</pre>
