@@ -1,0 +1,3 @@
+Iterators
+https://rosettacode.org/wiki/Iterators
+revision 423342
