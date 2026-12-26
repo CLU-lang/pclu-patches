@@ -1,0 +1,3 @@
+Bitmap
+https://rosettacode.org/wiki/Bitmap
+revision 415673

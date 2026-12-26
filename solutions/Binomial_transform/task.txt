@@ -1,0 +1,3 @@
+Binomial transform
+https://rosettacode.org/wiki/Binomial_transform
+revision 417150

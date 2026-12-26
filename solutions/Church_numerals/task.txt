@@ -1,0 +1,3 @@
+Church numerals
+https://rosettacode.org/wiki/Church_numerals
+revision 422114

@@ -1,0 +1,3 @@
+Anonymous recursion
+https://rosettacode.org/wiki/Anonymous_recursion
+revision 422057
