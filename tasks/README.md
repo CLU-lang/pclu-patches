@@ -503,4 +503,5 @@ into golden cases like the others.
 | Task | Directory | Page output | Shows |
 |---|---|---|---|
 | [Iterators](https://rosettacode.org/wiki/Iterators) | `Iterators` | yes | a procedure that takes an iterator as an `itertype` argument, used on an array and a linked-list cluster in both directions; the list's backward iterator is recursive |
+| [Man or boy test](https://rosettacode.org/wiki/Man_or_boy_test) | `Man_or_boy_test` | yes | Knuth's test without closures: B's activation record is an explicit mutable record in a cluster, shared by every copy of the argument; the draw rejected the task as needing closures |
 | [Parametric polymorphism](https://rosettacode.org/wiki/Parametric_polymorphism) | `Parametric_polymorphism` | yes | a parameterized cluster (a binary tree) whose `insert` has a `where` clause of its own, and a procedure `map[a, b]` with two type parameters |
