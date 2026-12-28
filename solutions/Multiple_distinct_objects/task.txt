@@ -1,0 +1,3 @@
+Multiple distinct objects
+https://rosettacode.org/wiki/Multiple_distinct_objects
+revision 422351

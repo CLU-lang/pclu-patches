@@ -1,0 +1,3 @@
+Constrained genericity
+https://rosettacode.org/wiki/Constrained_genericity
+revision 416890
